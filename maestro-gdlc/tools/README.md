@@ -10,7 +10,7 @@ generated asset in `assets/generated/` is reproducible.
 Framework-level helpers already ship in `scripts/`:
 
 ```bash
-python3 scripts/ideate.py --count 5 --seed 42           # concept cards from verb × twist × theme × feeling decks
-python3 scripts/palette.py --hue 205 --mood dusk        # original OKLCH palette + CSS/JSON tokens
-python3 scripts/asset-check.py                          # every asset has provenance + allowed license
+python3 .workspace/framework/scripts/ideate.py --count 5 --seed 42           # concept cards from verb × twist × theme × feeling decks
+python3 .workspace/framework/scripts/palette.py --hue 205 --mood dusk        # original OKLCH palette + CSS/JSON tokens
+python3 .workspace/framework/scripts/asset-check.py                          # every asset has provenance + allowed license
 ```

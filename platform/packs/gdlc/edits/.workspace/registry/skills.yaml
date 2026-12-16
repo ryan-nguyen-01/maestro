@@ -1,0 +1,19 @@
+<<<<<<< core
+skill_groups:
+=======
+skill_groups:
+  game_runtime:
+    selection_rule: "The engine or renderer the project already uses: one of them, never several."
+    default_skills: [game-architecture]
+    conditional_skills: [phaser, pixijs, canvas2d-game, threejs-games, godot, unity]
+  game_systems:
+    selection_rule: "The system the assignment builds."
+    conditional_skills: [core-loop-prototyping, game-input-controls, game-feel-juice, gameplay-ai, level-design, procedural-generation, game-balance-economy, multiplayer-netcode, game-ui-hud, game-accessibility, game-narrative]
+  game_assets:
+    selection_rule: "Original art, motion, sound, or shaders made with code or tools."
+    default_skills: [asset-pipeline-cli]
+    conditional_skills: [pixel-art-sprites, blender-3d-pipeline, game-art-direction, game-animation-motion, game-shaders-vfx, game-audio, game-originality-ip]
+  game_delivery:
+    selection_rule: "Design, testing, performance, and release work around the build."
+    conditional_skills: [game-ideation, game-design-document, playtesting, game-testing-automation, game-performance, game-launch-publishing]
+>>>>>>> pack

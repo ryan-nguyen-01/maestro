@@ -27,9 +27,9 @@ After QC_DONE, write qc-delivery-report.md with link to Postman collection
 Generate after QC_DONE so the user can replay API tests independently.
 
 ```text
-Read:  .maestro/work/tasks/<task-id>/qc-handoff.md  (section: API changes)
-Read:  .maestro/work/tasks/<task-id>/coder-results.yaml  (endpoint details if handoff is thin)
-Write: .maestro/work/tasks/<task-id>/postman-collection.json
+Read:  .workspace/work/tasks/<task-id>/qc-handoff.md  (section: API changes)
+Read:  .workspace/work/tasks/<task-id>/coder-results.yaml  (endpoint details if handoff is thin)
+Write: .workspace/work/tasks/<task-id>/postman-collection.json
 
 Format: Postman Collection v2.1
   info.schema: https://schema.getpostman.com/json/collection/v2.1.0/collection.json
@@ -71,7 +71,7 @@ Include:
   - Hướng dẫn verify cho User: concrete steps user can run to verify
   - Đề xuất tiếp theo: recommendations for future work
 
-Template: .maestro/engine/templates/qc-delivery-report.template.md
+Template: .workspace/framework/templates/qc-delivery-report.template.md
 Target audience: the USER (not other agents)
 ```
 

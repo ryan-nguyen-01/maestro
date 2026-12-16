@@ -1,0 +1,14 @@
+<<<<<<< core
+  scan_roots: []
+=======
+  scan_roots:
+    - path: "agents"
+      kinds: ["agent"]
+    - path: "evals"
+      kinds: ["eval-suite"]
+    - path: "app"
+      kinds: ["application", "service", "worker", "gateway"]
+    - path: "tests"
+      kinds: ["test-suite"]
+
+>>>>>>> pack

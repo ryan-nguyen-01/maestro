@@ -17,7 +17,7 @@ project_doc_fallback_filenames = ["CLAUDE.md"]
 approval_policy = "on-request"
 # Codex may write in this workspace and in the temp folders; .git/, .codex/ and .agents/ stay read-only.
 # Which product files a coder may change is decided by the scope guard (.codex/hooks.json), from
-# .maestro/registry/agents.yaml.
+# .workspace/registry/agents.yaml.
 sandbox_mode = "workspace-write"
 
 # ── Model ────────────────────────────────────────────────────────────────────

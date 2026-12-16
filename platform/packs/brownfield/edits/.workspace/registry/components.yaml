@@ -1,0 +1,7 @@
+<<<<<<< core
+  scan_roots: []
+=======
+  scan_roots:
+    - path: "source"
+      kinds: ["service", "worker", "gateway", "app", "package", "module"]
+>>>>>>> pack

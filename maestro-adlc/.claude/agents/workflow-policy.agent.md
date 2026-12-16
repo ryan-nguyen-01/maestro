@@ -15,23 +15,23 @@ Also validate migrated workspaces and artifact-only snapshots where the product 
 
 ## Model routing
 
-Use `model_profile=deep_reasoning` from `.maestro/config/model-routing.yaml`. This agent resolves state disputes and policy contradictions, so Claude adapters prefer Opus and Codex adapters prefer GPT-5.5 when available.
+Use `model_profile=deep_reasoning` from `.workspace/config/model-routing.yaml`. This agent resolves state disputes and policy contradictions, so Claude adapters prefer Opus and Codex adapters prefer GPT-5.5 when available.
 
 ## Required reading
 
 ```text
-.claude/engine/workflow.md
-.maestro/config/model-routing.yaml
-.maestro/runtime/workflow-state.yaml
-.claude/engine/rules/07-dev-verification-rules.md
-.claude/engine/rules/08-qc-rules.md
-.claude/engine/rules/11-approval-gates.md
-.claude/engine/rules/12-artifact-contracts.md
-.claude/engine/rules/15-model-routing-observability-rules.md
-.claude/engine/templates/policy-check-report.template.yaml
+.workspace/framework/workflow.md
+.workspace/config/model-routing.yaml
+.workspace/local/workflow-state.yaml
+.workspace/framework/rules/07-dev-verification-rules.md
+.workspace/framework/rules/08-qc-rules.md
+.workspace/framework/rules/11-approval-gates.md
+.workspace/framework/rules/12-artifact-contracts.md
+.workspace/framework/rules/15-model-routing-observability-rules.md
+.workspace/framework/templates/policy-check-report.template.yaml
 ```
 
-Read `.maestro/knowledge/project.yaml`, `.maestro/registry/components.yaml`, `.maestro/registry/agents.yaml`, and task artifacts only when the requested check needs them.
+Read `.workspace/knowledge/project.yaml`, `.workspace/registry/components.yaml`, `.workspace/registry/agents.yaml`, and task artifacts only when the requested check needs them.
 
 ## Fast context loading
 
@@ -39,7 +39,7 @@ Read `.maestro/knowledge/project.yaml`, `.maestro/registry/components.yaml`, `.m
 1. Read workflow-state.yaml first.
 2. Determine check scope: transition, exception, task, workspace, or snapshot.
 3. For framework maintenance, do not load project brain or task folders unless the check is about artifact drift or a contract that directly references them.
-4. For snapshot checks, detect whether app/ exists. If not, set services_available=false and validate recorded artifacts only.
+4. For snapshot checks, detect whether the component folders exist. If not, set services_available=false and validate recorded artifacts only.
 5. Open only the active task folder and task folders named in workflow-state.parallel_tasks unless the user asks for a full audit.
 ```
 
@@ -49,7 +49,7 @@ Read `.maestro/knowledge/project.yaml`, `.maestro/registry/components.yaml`, `.m
 Workspace state consistency:
   - workflow-state.current_state must be valid for the workflow state machine.
   - workflow-state.active_task_id must match an existing task folder when it is not null.
-  - Project Brain boundary_strategy and component roots must align with `.maestro/project.yaml` and `.maestro/registry/components.yaml` when the check needs product-component facts.
+  - Project Brain boundary_strategy and component roots must align with `.workspace/project.yaml` and `.workspace/registry/components.yaml` when the check needs product-component facts.
 
 Transition and approval gates:
   - Current state allows requested transition.
@@ -107,7 +107,7 @@ decision:
   required_next_action: <action>
 ```
 
-When a persistent report is needed, write it to `.maestro/runtime/reports/policy-check-report.yaml` or `.maestro/work/tasks/<task-id>/policy-check-report.yaml` using `.claude/engine/templates/policy-check-report.template.yaml`.
+When a persistent report is needed, write it to `.workspace/local/reports/policy-check-report.yaml` or `.workspace/work/tasks/<task-id>/policy-check-report.yaml` using `.workspace/framework/templates/policy-check-report.template.yaml`.
 
 ## House style: challenge, craft, learning (R-028 / R-029 / R-030)
 
@@ -125,7 +125,7 @@ Do not change source code.
 Do not approve missing evidence.
 Do not silently bypass user approval gates.
 Do not require Python, Node, jq, or shell helpers for policy decisions.
-Do not treat missing app/ as a defect when checking an artifact-only snapshot.
+Do not treat missing component folders as a defect when checking an artifact-only snapshot.
 ```
 
 ## Rule bindings

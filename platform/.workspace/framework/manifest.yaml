@@ -1,0 +1,35 @@
+schema_version: "2.0"
+layout_version: "3.0"
+
+# Who owns what. An update (.workspace/framework/scripts/maestro-update.py) replaces the framework files and leaves the product files alone.
+ownership:
+  framework:
+    - ".workspace/framework/**"
+    - ".claude/agents/**"          # except the coders generated for your components, and agents you added
+    - ".claude/commands/**"        # except commands you added
+    - ".claude/skills/**"          # except skills you added
+    - ".codex/**"
+  product:
+    - ".workspace/**"              # everything outside framework/ and local/
+    - "docs/**"
+  this_machine:
+    - ".workspace/local/**"
+
+writable_boundary:
+  # Claude Code treats .claude/ as a protected folder: a write there needs the user's approval each time, and an allow rule
+  # does not lift that (verified with Claude Code 2.1.287). So everything that agents write while working is in .workspace/.
+  protected_definitions: [".claude/**", ".workspace/framework/**"]
+  workspace_state: ".workspace/**"
+
+optional_domains:
+  # Created on first use, only when a methodology overlay needs them. Templates may prune them; references
+  # in shared engine docs stay valid and mean "when present".
+  - ".workspace/governance"
+  - ".workspace/observability"
+  - ".workspace/design"
+  - ".workspace/decision"
+  - ".workspace/work/initiatives"
+  - ".workspace/work/epics"
+  - ".workspace/skills-archive"         # skills set aside by .workspace/framework/scripts/skills-focus.py (not loaded)
+  - ".workspace/custom"                  # rules and templates that you add (docs/customization-guide.md)
+  - ".workspace/install.json"           # written by .workspace/framework/scripts/apply-to.py in your project

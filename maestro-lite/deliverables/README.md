@@ -12,4 +12,4 @@ deliverables/
 
 Rules of the room: every deliverable traces to a purpose_ref (R-024), claims cite sources, and QC
 verifies the acceptance criteria for its work_type just like it does for code (R-008/R-022-08).
-Register deliverable roots in `.maestro/registry/components.yaml` when agents need scoped write access.
+Register deliverable roots in `.workspace/registry/components.yaml` when agents need scoped write access.

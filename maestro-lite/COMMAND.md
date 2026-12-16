@@ -50,15 +50,15 @@ Use natural-language intents such as `coord: framework <request>` when you want 
 CLI mirror for tools that do not expose project slash commands:
 
 ```bash
-python3 scripts/status-dashboard.py --mode <compact|concise|dashboard|models|json>
-python3 scripts/status-dashboard.py --mode dashboard --write
-python3 scripts/agent-activity.py start --agent-id <agent> --phase <phase> --current-action <summary>
-python3 scripts/architecture-health-check.py --strict --write-report
+python3 .workspace/framework/scripts/status-dashboard.py --mode <compact|concise|dashboard|models|json>
+python3 .workspace/framework/scripts/status-dashboard.py --mode dashboard --write
+python3 .workspace/framework/scripts/agent-activity.py start --agent-id <agent> --phase <phase> --current-action <summary>
+python3 .workspace/framework/scripts/architecture-health-check.py --strict --write-report
 ```
 
 ## Fast Maintenance
 
-Trivial framework maintenance may use the lightweight fast-track path from `.maestro/engine/workflow.md` §6.2. It can skip onboarding, generated coder selection, implementation-plan/service-assignments, and QC artifacts when the change does not affect approval gates, security rules, workflow state machine, generated coder scopes, destructive behavior, or product code.
+Trivial framework maintenance may use the lightweight fast-track path from `.workspace/framework/workflow.md` §6.2. It can skip onboarding, generated coder selection, implementation-plan/service-assignments, and QC artifacts when the change does not affect approval gates, security rules, workflow state machine, generated coder scopes, destructive behavior, or product code.
 
 ## Maintenance Commands
 
@@ -74,12 +74,12 @@ Use these intentionally; they are not part of normal feature implementation:
 /manage-skills refresh-registry
 /policy-check <transition-or-exception>
 /policy-check snapshot --root <snapshot-root>
-python3 scripts/status-dashboard.py --mode <compact|concise|dashboard|models|json>
-python3 scripts/status-dashboard.py --mode dashboard --write
-python3 scripts/agent-activity.py start --agent-id <agent> --phase <phase> --current-action <summary>
-python3 scripts/agent-run.py create --summary <summary>
-python3 scripts/agent-run.py checkpoint --run-id <run-id> --summary <summary> --next-action <next>
-python3 scripts/architecture-health-check.py --strict --write-report
+python3 .workspace/framework/scripts/status-dashboard.py --mode <compact|concise|dashboard|models|json>
+python3 .workspace/framework/scripts/status-dashboard.py --mode dashboard --write
+python3 .workspace/framework/scripts/agent-activity.py start --agent-id <agent> --phase <phase> --current-action <summary>
+python3 .workspace/framework/scripts/agent-run.py create --summary <summary>
+python3 .workspace/framework/scripts/agent-run.py checkpoint --run-id <run-id> --summary <summary> --next-action <next>
+python3 .workspace/framework/scripts/architecture-health-check.py --strict --write-report
 ```
 
 ## Skill Updates
@@ -99,6 +99,6 @@ Skill updates must go through `/manage-skills`; do not update installed skill fo
 ```text
 COMMAND.md                    Root command index
 .claude/commands/*.md         Per-command contracts
-.maestro/engine/workflow.md   Workflow states, transitions, gates
-.maestro/engine/rules/        Mandatory command policies
+.workspace/framework/workflow.md   Workflow states, transitions, gates
+.workspace/framework/rules/        Mandatory command policies
 ```

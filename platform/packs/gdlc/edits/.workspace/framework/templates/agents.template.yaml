@@ -1,0 +1,30 @@
+<<<<<<< core
+        - "app/**"
+        - "services/*/src/**"
+        - "services/*/app/**"
+        - "packages/*/src/**"
+        - "apps/*/src/**"
+=======
+        - "game/**"
+        - "game/*/src/**"
+        - "game/*/app/**"
+        - "packages/*/src/**"
+>>>>>>> pack
+<<<<<<< core
+        - "src/components/**"
+        - "app/**"
+=======
+        - "src/components/**"
+        - "game/**"
+>>>>>>> pack
+<<<<<<< core
+        - "services/*/src/api/**"
+        - "services/*/src/controllers/**"
+        - "packages/*/src/ui/**"
+        - "apps/*/src/**"
+=======
+        - "game/*/src/api/**"
+        - "game/*/src/controllers/**"
+        - "packages/*/src/ui/**"
+        - "game/*/src/**"
+>>>>>>> pack

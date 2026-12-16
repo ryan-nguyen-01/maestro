@@ -12,7 +12,7 @@ It is a set of Markdown, YAML, and Python files that Claude Code and Codex read.
 This folder is the **source of the framework**. To use Maestro, copy a [template](#templates). To change it, see
 [Change Maestro](#change-maestro).
 
-> **Language policy** ([language-policy.md](.maestro/engine/docs/language-policy.md)): the framework's files are in
+> **Language policy** ([language-policy.md](.workspace/framework/docs/language-policy.md)): the framework's files are in
 > English, so that agents read them with little ambiguity. The conversation follows the user's language.
 
 ## Documents
@@ -23,12 +23,12 @@ This folder is the **source of the framework**. To use Maestro, copy a [template
 | install it, set up Claude Code or Codex, upgrade, fix a problem | [SETUP.md](SETUP.md) |
 | work with it every day | [GUIDELINES.md](GUIDELINES.md) |
 | see every command | [COMMAND.md](COMMAND.md) |
-| understand the process | [workflow.md](.maestro/engine/workflow.md), [rules](.maestro/engine/rules/README.md), [diagrams](.maestro/engine/docs/visual-flow.md), [states](.maestro/engine/docs/workflow-reference.md) |
-| know why it is built this way | [architecture-guide.md](.maestro/engine/docs/architecture-guide.md) |
-| know what each agent does, and what each folder holds | [agent-catalog.md](.maestro/engine/docs/agent-catalog.md), [folder-guide.md](.maestro/engine/docs/folder-guide.md) |
-| add your own agent, skill, rule, or command | [customization-guide.md](.maestro/engine/docs/customization-guide.md) |
+| understand the process | [workflow.md](.workspace/framework/workflow.md), [rules](.workspace/framework/rules/README.md), [diagrams](.workspace/framework/docs/visual-flow.md), [states](.workspace/framework/docs/workflow-reference.md) |
+| know why it is built this way | [architecture-guide.md](.workspace/framework/docs/architecture-guide.md) |
+| know what each agent does, and what each folder holds | [agent-catalog.md](.workspace/framework/docs/agent-catalog.md), [folder-guide.md](.workspace/framework/docs/folder-guide.md) |
+| add your own agent, skill, rule, or command | [customization-guide.md](.workspace/framework/docs/customization-guide.md) |
 | use only the agents and skills, as a Claude Code plugin | [PLUGIN.md](PLUGIN.md) |
-| know how the templates are made | [variants/README.md](variants/README.md) |
+| know how the templates are made | [packs/README.md](packs/README.md) |
 | see what changed | [CHANGELOG.md](CHANGELOG.md) |
 
 ## Templates
@@ -50,7 +50,7 @@ Which one fits your situation: [the repository's README](../README.md#pick-a-tem
 
 | Problem | What Maestro does about it |
 | --- | --- |
-| Every conversation starts from zero | `.maestro/knowledge/` and `.maestro/memory/` keep what was learned; an index says what to open |
+| Every conversation starts from zero | `.workspace/knowledge/` and `.workspace/memory/` keep what was learned; an index says what to open |
 | Every task gets the same treatment | `direct`, `assisted`, and `governed` modes size the process to the risk |
 | An agent edits what it should not | each coder has a list of paths it may write, and a hook enforces it |
 | "Done" without proof | one agent writes the code; others verify it and test it like a user |
@@ -68,7 +68,7 @@ Which one fits your situation: [the repository's README](../README.md#pick-a-tem
 
 A methodology adds what the kind of work needs: `risk-based-routing`, `spec-driven-development`,
 `enterprise-agent-governance`, or `eval-driven-ai`. How they map to known patterns for production agents:
-[industry-alignment.md](docs/governance/methodologies/industry-alignment.md).
+[industry-alignment.md](.workspace/framework/methodologies/industry-alignment.md).
 
 A governed feature travels like this. Direct work skips most of it.
 
@@ -90,36 +90,43 @@ request
 | --- | --- |
 | Framework agents | 35: 12 workflow agents, 3 built-in coders, 20 specialist advisors |
 | Skills | 233: 12 workflow skills plus 221 technical skills |
-| Rules | 30 |
-| Templates | 64 |
+| Rules | 31 |
+| Templates | 65 |
 | Commands | 22 |
 
-Checked by `python3 scripts/architecture-health-check.py --strict --template`. "Templates" are the formats of the
-artifacts in `.maestro/engine/templates/`.
+Checked by `python3 .workspace/framework/scripts/architecture-health-check.py --strict --template`. "Templates" are the formats of the
+artifacts in `.workspace/framework/templates/`.
 
 ## Change Maestro
 
-1. Edit this folder. `maestro-sdlc`, `maestro-enterprise`, and `maestro-lite` are built from it: never edit them.
-   `maestro-adlc`, `maestro-gdlc`, and `maestro-brownfield` are maintained by hand: make the same change there when it
-   applies to them.
-2. Copy the files that must be identical everywhere (the `PARITY` list in `scripts/repo-check.py`: hooks, self-test,
-   installer, …) to those three.
-3. Regenerate what is derived, here and in those three, then build:
+1. Edit this folder: the core for a change that every template gets, `packs/<name>/` for one template
+   ([how packs work](packs/README.md)). Never edit a `maestro-*` folder.
+2. Regenerate what is derived, then build the six templates:
 
    ```bash
-   python3 scripts/build-skill-catalog.py    # after a change of skills
-   python3 scripts/build-codex-prompts.py    # after a change of commands
-   python3 scripts/build-codex-plugin.py     # after a change of skills
-   python3 scripts/build-plugin.py           # only here: after a change of agents, skills, commands, or hooks
-   python3 scripts/build-variant.py --all    # only here: the three generated templates
+   python3 .workspace/framework/scripts/build-skill-catalog.py    # after a change of skills
+   python3 .workspace/framework/scripts/build-codex-prompts.py    # after a change of commands
+   python3 .workspace/framework/scripts/build-codex-plugin.py     # after a change of skills
+   python3 scripts/build-plugin.py                                # after a change of agents, skills, commands, or hooks
+   python3 scripts/build-variant.py --all                         # always
    ```
 
-4. Prove it, and write the change down in [CHANGELOG.md](CHANGELOG.md):
+3. Prove it, and write the change down in [CHANGELOG.md](CHANGELOG.md):
 
    ```bash
-   python3 scripts/repo-check.py             # counts, parity, standards, every template, install and upgrade
-   python3 scripts/behavior-eval.py          # after a change of instructions or rules; it uses model tokens
+   python3 scripts/repo-check.py                                  # versions, counts, standards, every template, install and upgrade
+   python3 .workspace/framework/scripts/behavior-eval.py          # after a change of instructions or rules; it uses model tokens
    ```
+
+### Release a version
+
+All templates and plugins have one version, in `.workspace/framework/VERSION`. A project compares it, and the fingerprints in
+its `.workspace/install.json`, when somebody runs `maestro-update.py --check`.
+
+1. Choose the number: the first part changes when a project has to do or know something to upgrade, the second for something
+   new, the third for a correction.
+2. Write it into `VERSION`, and give the changes a section `## [<version>] - <date>` in CHANGELOG.md.
+3. Run the two `build-codex-plugin.py` and `build-plugin.py` commands above, `build-variant.py --all`, and `repo-check.py`.
 
 ## License
 

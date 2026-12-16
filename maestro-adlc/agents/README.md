@@ -14,7 +14,7 @@ agents/
     README.md
 ```
 
-Author each agent from the engine templates (`.claude/engine/templates/`):
+Author each agent from the engine templates (`.workspace/framework/templates/`):
 
 - `agent-mission.template.md`           → `agent.md` mission/goals/non-goals/termination
 - `agent-definition.template.md`        → persona, skills, tools, knowledge, memory bounds, model routing
@@ -22,5 +22,5 @@ Author each agent from the engine templates (`.claude/engine/templates/`):
 - `agent-autonomy-policy.template.md`   → reactive / proactive / autonomous boundaries + loop caps
 - `agent-eval-suite.template.yaml` / `agent-behavior-eval.template.yaml` → the behavior eval gate (see `evals/`)
 
-Register each agent in `.maestro/registry/components.yaml`. The host application that serves/exposes
+Register each agent in `.workspace/registry/components.yaml`. The host application that serves/exposes
 the agent (API, UI, runtime) lives in `app/`; behavior eval suites live in `evals/`.

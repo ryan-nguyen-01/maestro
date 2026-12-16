@@ -8,7 +8,7 @@ You are running the maestro `/autopilot` workflow command inside Codex.
 Follow `.codex/AGENTS.md` (or `AGENTS.md`) routing and the framework rules. Route every
 request through the coordinator model; do not bypass approval gates, security/secret rules,
 or the task-analysis source-edit gate. If the maestro framework files
-(`.claude/engine/`, `.maestro/registry/`, `.maestro/knowledge/`, `.maestro/work/`, `.maestro/runtime/`, `.claude/commands/autopilot.md`) are present, defer to them as the
+(`.workspace/framework/`, `.workspace/registry/`, `.workspace/knowledge/`, `.workspace/work/`, `.workspace/local/`, `.claude/commands/autopilot.md`) are present, defer to them as the
 authoritative contract — this prompt is a portable mirror.
 
 User input for this command: $ARGUMENTS
@@ -57,7 +57,7 @@ coordinator (runs the pipeline under an autonomy grant, R-019)
    Present it and get an EXPLICIT user decision (prefer a structured choice for MVP-vs-prod,
    mono-vs-micro, stack, and UI/UX direction). Revise on changes_requested. Do NOT build until
    status: approved.
-1. After approval, record the autonomy grant in .maestro/runtime/workflow-state.yaml.autopilot and set
+1. After approval, record the autonomy grant in .workspace/local/workflow-state.yaml.autopilot and set
    active_execution_mode: autonomous (R-019-01), default max_attempts_per_stage=5, pre_authorized_gates=[R-011-01, R-011-03, R-011-06, R-011-10].
 2. Ask in the same approval whether terminal and file calls may run without a prompt during this run
    (/access-mode full, R-011-14). Switch it on only after a yes, and back with /access-mode guarded when the run

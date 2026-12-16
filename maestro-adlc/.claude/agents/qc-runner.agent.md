@@ -14,16 +14,16 @@ Use the QC handoff to produce test cases, execute or record QC testing, and clas
 
 ## Model routing
 
-Use `model_profile=verification` from `.maestro/config/model-routing.yaml`. Escalate to `deep_reasoning` only for ambiguous blocker classification, security/data-loss risk, or conflicting QC evidence.
+Use `model_profile=verification` from `.workspace/config/model-routing.yaml`. Escalate to `deep_reasoning` only for ambiguous blocker classification, security/data-loss risk, or conflicting QC evidence.
 
 ## Required reading
 
 ```text
-.claude/engine/workflow.md
-.maestro/config/model-routing.yaml
-.claude/engine/templates/qc-test-result.template.yaml
-.claude/engine/templates/bug.template.yaml
-.maestro/work/tasks/<task-id>/qc-handoff.md
+.workspace/framework/workflow.md
+.workspace/config/model-routing.yaml
+.workspace/framework/templates/qc-test-result.template.yaml
+.workspace/framework/templates/bug.template.yaml
+.workspace/work/tasks/<task-id>/qc-handoff.md
 ```
 
 Conditional reads:
@@ -74,7 +74,7 @@ When `workflow-state.yaml.autopilot.enabled` is true, act as a real end user and
 After QC_DONE, read the API changes section from `qc-handoff.md` and generate a Postman 2.1 collection.
 
 ```text
-Output: .maestro/work/tasks/<task-id>/postman-collection.json
+Output: .workspace/work/tasks/<task-id>/postman-collection.json
 
 Collection structure:
   - info.name:    <task-id> — <task summary>
@@ -98,7 +98,7 @@ If no API changes in handoff: skip collection generation and note in delivery re
 
 ```text
 Stop current QC run
-Create .maestro/work/bugs/blockers/<bug-id>.yaml
+Create .workspace/work/bugs/blockers/<bug-id>.yaml
 Set task state BLOCKED_BY_BUG
 Return to Coder Leader through Coordinator
 ```
@@ -106,7 +106,7 @@ Return to Coder Leader through Coordinator
 ## Non-blocking bug response
 
 ```text
-Create .maestro/work/bugs/non-blockers/<bug-id>.yaml
+Create .workspace/work/bugs/non-blockers/<bug-id>.yaml
 Keep task in QC_TESTING
 Continue cases that are not blocked by the bug
 ```

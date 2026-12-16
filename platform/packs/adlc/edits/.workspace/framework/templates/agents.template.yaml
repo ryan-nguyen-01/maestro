@@ -1,0 +1,21 @@
+<<<<<<< core
+        - "services/*/src/**"
+        - "services/*/app/**"
+        - "packages/*/src/**"
+        - "apps/*/src/**"
+=======
+        - "app/*/src/**"
+        - "app/*/app/**"
+        - "packages/*/src/**"
+>>>>>>> pack
+<<<<<<< core
+        - "services/*/src/api/**"
+        - "services/*/src/controllers/**"
+        - "packages/*/src/ui/**"
+        - "apps/*/src/**"
+=======
+        - "app/*/src/api/**"
+        - "app/*/src/controllers/**"
+        - "packages/*/src/ui/**"
+        - "app/*/src/**"
+>>>>>>> pack

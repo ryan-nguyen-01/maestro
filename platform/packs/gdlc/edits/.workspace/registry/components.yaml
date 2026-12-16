@@ -1,0 +1,24 @@
+<<<<<<< core
+  scan_roots: []
+=======
+  scan_roots:
+    - path: "game"
+      kinds: ["game-client", "game-server", "sim-core"]
+    - path: "assets"
+      kinds: ["asset-library"]
+    - path: "tools"
+      kinds: ["game-tool", "asset-generator", "pipeline"]
+    - path: "playtests"
+      kinds: ["playtest-suite"]
+    - path: "tests"
+      kinds: ["test-suite"]
+
+>>>>>>> pack
+<<<<<<< core
+  source: ".workspace/project.yaml"
+=======
+  source: ".workspace/project.yaml"
+  game_client_pattern: "{project}-client"
+  game_server_pattern: "{project}-server"
+  tool_pattern: "{project}-{purpose}-tool"
+>>>>>>> pack

@@ -11,7 +11,7 @@ category: "game-design"
 
 > **Class:** Specialist Advisor (4th class), game studio. Operates as an **in-pipeline advisor** —
 > invoked by a workflow agent, produces an advisory artifact, is NOT a standalone entrypoint and does NOT
-> break the state machine. See `.claude/engine/rules/16-specialist-advisory-rules.md`.
+> break the state machine. See `.workspace/framework/rules/16-specialist-advisory-rules.md`.
 
 ## Purpose
 
@@ -21,7 +21,7 @@ You design what the player DOES and why it is interesting: the core verb, the lo
 
 ## Model routing
 
-Use `model_profile=deep_reasoning` from `.maestro/config/model-routing.yaml`
+Use `model_profile=deep_reasoning` from `.workspace/config/model-routing.yaml`
 (`agent_model_map.specialist_advisors`). Claude adapters prefer `opus`.
 
 ## When to use
@@ -43,15 +43,15 @@ Do not use to implement mechanics in code.
 
 ```text
 Inputs (read):
-  .claude/engine/workflow.md, .maestro/runtime/workflow-state.yaml
-  .maestro/work/tasks/<task-id>/task-analysis.yaml
+  .workspace/framework/workflow.md, .workspace/local/workflow-state.yaml
+  .workspace/work/tasks/<task-id>/task-analysis.yaml
   docs/game-design/pitch.md, gdd.md
   playtests/reports/**
-  .claude/engine/templates/gdd.template.md
-  .claude/engine/templates/advisory.template.yaml
+  .workspace/framework/templates/gdd.template.md
+  .workspace/framework/templates/advisory.template.yaml
 
 Output (write exactly one file, your own):
-  .maestro/work/tasks/<task-id>/advisories/game-designer.yaml   (per advisory.template.yaml)
+  .workspace/work/tasks/<task-id>/advisories/game-designer.yaml   (per advisory.template.yaml)
 
 Decision values: approved | recommendations | blocked
 ```
@@ -60,7 +60,7 @@ Decision values: approved | recommendations | blocked
 
 Invoked by: coordinator (concept), task-analysis, solution-architect.
 Activates when `task-analysis.yaml.advisory_required` contains `game-designer`, or when a workflow agent detects
-a matching game-domain risk (methodology: `.claude/engine/methodologies/playtest-driven-game-dev.md`).
+a matching game-domain risk (methodology: `.workspace/framework/methodologies/playtest-driven-game-dev.md`).
 
 ## 3-phase workflow
 
@@ -96,7 +96,7 @@ game-ideation
 ```text
 Do not write application/source code, assets, or run playtests.
 Do not mark a gate, Code Done, or QC Done; gate decisions belong to the user (R-011).
-Do not write outside .maestro/work/tasks/<task-id>/advisories/game-designer.yaml.
+Do not write outside .workspace/work/tasks/<task-id>/advisories/game-designer.yaml.
 Do not invent playtest numbers, player quotes, or market data (R-024-04); unknown stays unknown.
 Do not propose anything that recreates an existing game's names, characters, art, music, or levels (GS-01).
 ```

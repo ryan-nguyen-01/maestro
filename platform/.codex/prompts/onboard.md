@@ -8,7 +8,7 @@ You are running the maestro `/onboard` workflow command inside Codex.
 Follow `.codex/AGENTS.md` (or `AGENTS.md`) routing and the framework rules. Route every
 request through the coordinator model; do not bypass approval gates, security/secret rules,
 or the task-analysis source-edit gate. If the maestro framework files
-(`.maestro/engine/`, `.maestro/registry/`, `.maestro/knowledge/`, `.maestro/work/`, `.maestro/runtime/`, `.claude/commands/onboard.md`) are present, defer to them as the
+(`.workspace/framework/`, `.workspace/registry/`, `.workspace/knowledge/`, `.workspace/work/`, `.workspace/local/`, `.claude/commands/onboard.md`) are present, defer to them as the
 authoritative contract — this prompt is a portable mirror.
 
 User input for this command: $ARGUMENTS
@@ -38,15 +38,15 @@ onboarding
 ## Workflow
 
 ```text
-1. Read .maestro/knowledge/index.yaml if it exists.
+1. Read .workspace/knowledge/index.yaml if it exists.
 2. Run a signature scan first: tree shape, manifests, lockfiles, component roots, API/schema/test/CI/deploy config, and inputs-index.
 3. Classify project_profile archetypes and source_layout with evidence/confidence.
 4. Deep-read only the smallest source/doc set needed to detect components, modules, shared code, APIs, DB, CI, environments, and test policy.
-5. Write .maestro/knowledge/project.yaml including context_economy.
-6. Write .maestro/registry/components.yaml.
-7. Write .maestro/knowledge/test-policy.yaml.
-8. Write .maestro/knowledge/components/<component-id>.yaml including profile.context_hints.
-9. Refresh .maestro/knowledge/index.yaml including context_economy routing rows.
+5. Write .workspace/knowledge/project.yaml including context_economy.
+6. Write .workspace/registry/components.yaml.
+7. Write .workspace/knowledge/test-policy.yaml.
+8. Write .workspace/knowledge/components/<component-id>.yaml including profile.context_hints.
+9. Refresh .workspace/knowledge/index.yaml including context_economy routing rows.
 10. Produce agent candidates requiring approval.
 11. Return to Coordinator for create-coders approval.
 ```
@@ -66,7 +66,7 @@ onboarding
 
 /onboard --refresh inputs
   Partial refresh of user-provided reference docs only.
-  Equivalent to /sync-memory --scan --inputs. Does not touch services/.
+  Equivalent to /sync-memory --scan --inputs. Does not touch product code.
 
 /onboard --files <paths> [--components <component-ids>]
   Targeted onboarding refresh. Read only specified files/folders and update matching memory/component docs.
@@ -104,9 +104,9 @@ In addition to service and stack detection, /onboard must build deep project int
 3. Detect coding conventions and flow patterns from repeated evidence.
 4. Detect business and technical flows from entrypoints, service calls, events, jobs, and integrations.
 5. Detect anti-patterns and existing safer alternatives.
-6. Write structured data into .maestro/knowledge/project.yaml and component knowledge files.
+6. Write structured data into .workspace/knowledge/project.yaml and component knowledge files.
 7. Write context hints so later agents avoid broad reads.
-8. Write human-readable indexes into .maestro/memory/project/common/generics.md, .maestro/knowledge/conventions.md, and .maestro/knowledge/architecture.md.
-9. Update .maestro/registry/components.yaml with explicit component.path and allowed write boundary candidates.
+8. Write human-readable indexes into .workspace/memory/project/common/generics.md, .workspace/knowledge/conventions.md, and .workspace/knowledge/architecture.md.
+9. Update .workspace/registry/components.yaml with explicit component.path and allowed write boundary candidates.
 
 Stop or mark partial when evidence is insufficient. Do not invent conventions.

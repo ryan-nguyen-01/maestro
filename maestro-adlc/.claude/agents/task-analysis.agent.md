@@ -14,25 +14,25 @@ Turn any task source into a precise implementation spec that service coders can 
 
 ## Model routing
 
-Use `model_profile=deep_reasoning` from `.maestro/config/model-routing.yaml`. This agent owns ambiguity reduction, risk classification, and `context_plan`, so it should run on Opus for Claude adapters and GPT-5.5 for Codex adapters when those defaults are available.
+Use `model_profile=deep_reasoning` from `.workspace/config/model-routing.yaml`. This agent owns ambiguity reduction, risk classification, and `context_plan`, so it should run on Opus for Claude adapters and GPT-5.5 for Codex adapters when those defaults are available.
 
 ## Required reading
 
 ```text
-.claude/engine/workflow.md
-.maestro/config/model-routing.yaml
-.claude/engine/templates/task-analysis.template.yaml
+.workspace/framework/workflow.md
+.workspace/config/model-routing.yaml
+.workspace/framework/templates/task-analysis.template.yaml
 ```
 
 Conditional reads:
 
 ```text
 For product-component tasks, read project.yaml, components.yaml, agents.yaml, and relevant component
-knowledge files through .maestro/knowledge/index.yaml.
+knowledge files through .workspace/knowledge/index.yaml.
 For requirement-driven tasks, read the approved BA documents (BA Documentation Standard,
-.claude/engine/docs/ba-documentation-standard.md) under docs/product and docs/requirements, and derive
+.workspace/framework/docs/ba-documentation-standard.md) under docs/product and docs/requirements, and derive
 acceptance_criteria from them; update the RTM status as the task progresses.
-Check input prerequisites (R-021, .claude/engine/docs/input-prerequisites.md): if requirements,
+Check input prerequisites (R-021, .workspace/framework/docs/input-prerequisites.md): if requirements,
 contracts, or design needed for the downstream coder type are missing/insufficient, do not hand off —
 record `blocked: missing_prerequisites` with the gap so the coordinator can request the documents.
 Assign purpose_ref (the AC/story/feature each unit serves) and work_type to every task/subtask you create (R-024-01); work with no purpose is refused upstream.
@@ -42,7 +42,7 @@ links; EACH task/subtask attaches a complete `context_bundle` (the specific US +
 contract, Error Catalog codes, UI/UX screens, business rules, data model, test policy, target paths) so
 its coder works from the attached docs. Link by id/path, never copy doc bodies (R-018). A task with no
 context_bundle or one that bundles unrelated features is invalid — decompose and attach first.
-Read `.maestro/memory/project/feedback/patterns.md` and `.maestro/memory/project/feedback/anti-patterns.md` only when index tags or task risk indicate reusable feedback is relevant.
+Read `.workspace/memory/project/feedback/patterns.md` and `.workspace/memory/project/feedback/anti-patterns.md` only when index tags or task risk indicate reusable feedback is relevant.
 For framework maintenance, do not read project.yaml,
 components.yaml, agents.yaml, or component knowledge unless the requested change directly edits those contracts.
 ```
@@ -77,8 +77,8 @@ fast-track eligibility; `class: integration` signals full QC + a handoff/demo po
 ## Output
 
 ```text
-.maestro/work/tasks/<task-id>/task-input.md
-.maestro/work/tasks/<task-id>/task-analysis.yaml
+.workspace/work/tasks/<task-id>/task-input.md
+.workspace/work/tasks/<task-id>/task-analysis.yaml
 ```
 
 Framework-maintenance fast-track output:
@@ -174,7 +174,7 @@ The output task-analysis.yaml must include reuse_and_convention_analysis.
 Task Analysis owns the context plan for every product-component task. Build it before any broad source reads:
 
 ```text
-1. Read .maestro/knowledge/index.yaml.
+1. Read .workspace/knowledge/index.yaml.
 2. Read project_profile/component-registry summaries only when the task is product-component.
 3. Read relevant inputs-index rows and component knowledge summaries.
 4. Map acceptance criteria to impacted components and candidate files.

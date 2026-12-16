@@ -20,7 +20,7 @@ interaction-protocols/ Agent-human, agent-agent, and agent-system protocol specs
 ```
 
 The methodology playbook is
-[docs/governance/methodologies/enterprise-agent-governance.md](../methodologies/enterprise-agent-governance.md).
+[.workspace/framework/methodologies/enterprise-agent-governance.md](../../../.workspace/framework/methodologies/enterprise-agent-governance.md).
 
-Templates live in `.maestro/engine/templates/` with descriptive `agent-*.template.*` names. The canonical
-routing source is `.maestro/registry/artifacts.yaml`.
+Templates live in `.workspace/framework/templates/` with descriptive `agent-*.template.*` names. The canonical
+routing source is `.workspace/registry/artifacts.yaml`.

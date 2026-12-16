@@ -2,12 +2,12 @@
 
 Source and exported art, audio, fonts, and shaders. **Every file is listed in
 [MANIFEST.yaml](MANIFEST.yaml)** with its source, author/tool, license, and an originality note —
-`python3 scripts/asset-check.py` fails the playtest gate when a file is missing from the manifest or
+`python3 .workspace/framework/scripts/asset-check.py` fails the playtest gate when a file is missing from the manifest or
 carries a license that is not allowed (GS-09, R-013).
 
 ```text
 assets/
-  MANIFEST.yaml     provenance for every file (see .claude/engine/templates/asset-manifest.template.yaml)
+  MANIFEST.yaml     provenance for every file (see .workspace/framework/templates/asset-manifest.template.yaml)
   art/<set>/        sources (.aseprite .svg .kra .blend) + exports
   audio/sfx/        sfx parameter files (.json from the synth tool) + exports (.ogg/.wav)
   audio/music/      stems + exports

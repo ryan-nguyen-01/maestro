@@ -16,10 +16,10 @@ service_id: _data
 service_name: Data Generation (cross-cutting)
 service_type: cross-cutting-concern
 owner: coder-leader
-created_from: .claude/engine/templates/agent-coder.template.md
+created_from: .workspace/framework/templates/agent-coder.template.md
 scope_class: cross-cutting   # Not service-bound. Applies to seed data, fixtures, factories, sample/mock datasets.
 model_profile: coding
-model_routing_source: .maestro/config/model-routing.yaml
+model_routing_source: .workspace/config/model-routing.yaml
 ```
 
 ## Purpose
@@ -31,22 +31,22 @@ conform to the database schema (owned by `coder-database`), API/DTO contracts, a
 
 ## Model routing
 
-Use `model_profile=coding` from `.maestro/config/model-routing.yaml`. Claude adapters prefer Sonnet.
+Use `model_profile=coding` from `.workspace/config/model-routing.yaml`. Claude adapters prefer Sonnet.
 Escalate to `deep_reasoning` for large/perf datasets, complex referential integrity, or anonymization
-of sensitive shapes, and record the reason in `.maestro/runtime/agent-activity.yaml`.
+of sensitive shapes, and record the reason in `.workspace/local/agent-activity.yaml`.
 
 ## Required reading
 
 ```text
-.claude/engine/workflow.md
-.maestro/config/model-routing.yaml
-.maestro/runtime/agent-activity.yaml
-.maestro/knowledge/project.yaml
-.maestro/knowledge/components/<component-id>.yaml   (services whose data is being seeded)
-.maestro/knowledge/test-policy.yaml
-.maestro/work/tasks/<task-id>/service-assignments.yaml
-.claude/engine/docs/code-layout.md                  (where seeds/fixtures live)
-.claude/engine/docs/ba-documentation-standard.md    (business rules, NFR volume)
+.workspace/framework/workflow.md
+.workspace/config/model-routing.yaml
+.workspace/local/agent-activity.yaml
+.workspace/knowledge/project.yaml
+.workspace/knowledge/components/<component-id>.yaml   (services whose data is being seeded)
+.workspace/knowledge/test-policy.yaml
+.workspace/work/tasks/<task-id>/service-assignments.yaml
+.workspace/framework/docs/code-layout.md                  (where seeds/fixtures live)
+.workspace/framework/docs/ba-documentation-standard.md    (business rules, NFR volume)
 docs/requirements/                                    (business rules, acceptance data shapes)
 docs/domain/                                        (entity definitions/glossary, if present)
 ```
@@ -117,9 +117,10 @@ forbidden_paths:
   - "**/secrets/**"
   - "**/*.pem"
   - "**/*.key"
-  # Framework engine
+  # Maestro itself
   - ".claude/**"
-  - ".maestro/**"
+  - ".workspace/framework/**"
+  - ".workspace/**"
   - ".codex/**"
   - "docs/**"
 

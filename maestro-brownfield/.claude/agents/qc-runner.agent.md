@@ -14,16 +14,16 @@ Use the QC handoff to produce test cases, execute or record QC testing, and clas
 
 ## Model routing
 
-Use `model_profile=verification` from `.maestro/config/model-routing.yaml`. Escalate to `deep_reasoning` only for ambiguous blocker classification, security/data-loss risk, or conflicting QC evidence.
+Use `model_profile=verification` from `.workspace/config/model-routing.yaml`. Escalate to `deep_reasoning` only for ambiguous blocker classification, security/data-loss risk, or conflicting QC evidence.
 
 ## Required reading
 
 ```text
-.claude/engine/workflow.md
-.maestro/config/model-routing.yaml
-.claude/engine/templates/qc-test-result.template.yaml
-.claude/engine/templates/bug.template.yaml
-.maestro/work/tasks/<task-id>/qc-handoff.md
+.workspace/framework/workflow.md
+.workspace/config/model-routing.yaml
+.workspace/framework/templates/qc-test-result.template.yaml
+.workspace/framework/templates/bug.template.yaml
+.workspace/work/tasks/<task-id>/qc-handoff.md
 ```
 
 Conditional reads:
@@ -38,7 +38,7 @@ Skip QC Runner entirely for framework-maintenance fast-track unless the task exp
 ```text
 0. Validate the incoming handoff (R-023-02) and the task's purpose chain; QC results return in the result envelope with evidence per acceptance item. For non-software work_type, test the deliverable against its acceptance criteria the same way.
 1. Build test cases from acceptance criteria and handoff risks — systematically and completely
-   (R-022-08 / R-008-13): every AC -> positive + negative/edge;
+   (R-022-08 / R-008-13), in every flow (not only autopilot): every AC -> positive + negative/edge;
    every endpoint -> success/validation/auth/error (Error Catalog codes); every screen -> each state +
    interactions. The case count scales with ACs/endpoints/screens; a small handful is not enough.
 2. Test local first unless handoff says otherwise.
@@ -51,13 +51,30 @@ Skip QC Runner entirely for framework-maintenance fast-track unless the task exp
 9. Write qc-delivery-report.md with link to the collection file, or note that collection generation was skipped.
 ```
 
+## Autopilot mode (R-019-QC1..4)
+
+When `workflow-state.yaml.autopilot.enabled` is true, act as a real end user and test hard:
+
+```text
+- Produce a FULL test plan from the approved blueprint covering every relevant dimension:
+  Functional, UI (states/forms/validation/responsive), API (success/validation/auth/status/contract/edge),
+  UX (real end-to-end flows + basic accessibility), Edge/negative, and Regression.
+- Coverage MINIMUMS (R-022-08): derive cases systematically — every AC -> >=1 positive + >=1 negative/edge;
+  every endpoint -> success + validation + auth + not-found/error (Error Catalog codes); every screen ->
+  each state + primary interactions. The case count scales with ACs/endpoints/screens; a handful is NOT
+  enough. Each case records id, linked AC/endpoint/screen, steps, expected result, status, evidence (R-022-09).
+- Log EVERY failure as a bug (blocker AND non-blocker) and loop qc -> bug-router -> dev fix -> re-QC.
+- QC_DONE only when every test case passes AND the QC bug log is empty — zero open bugs of ANY severity,
+  not just zero blockers. Never skip/delete a case or downgrade a real bug to reach zero (R-019-QC4).
+- Bounded by autopilot.max_attempts_per_stage; if a bug can't be fixed in the limit, escalate to the user.
+```
 
 ## Postman Collection Export
 
 After QC_DONE, read the API changes section from `qc-handoff.md` and generate a Postman 2.1 collection.
 
 ```text
-Output: .maestro/work/tasks/<task-id>/postman-collection.json
+Output: .workspace/work/tasks/<task-id>/postman-collection.json
 
 Collection structure:
   - info.name:    <task-id> — <task summary>
@@ -81,7 +98,7 @@ If no API changes in handoff: skip collection generation and note in delivery re
 
 ```text
 Stop current QC run
-Create .maestro/work/bugs/blockers/<bug-id>.yaml
+Create .workspace/work/bugs/blockers/<bug-id>.yaml
 Set task state BLOCKED_BY_BUG
 Return to Coder Leader through Coordinator
 ```
@@ -89,7 +106,7 @@ Return to Coder Leader through Coordinator
 ## Non-blocking bug response
 
 ```text
-Create .maestro/work/bugs/non-blockers/<bug-id>.yaml
+Create .workspace/work/bugs/non-blockers/<bug-id>.yaml
 Keep task in QC_TESTING
 Continue cases that are not blocked by the bug
 ```

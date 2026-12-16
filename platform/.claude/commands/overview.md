@@ -20,7 +20,7 @@ coordinator
 ## Behavior
 
 ```text
-1. Run: python3 scripts/status-dashboard.py --mode overview
+1. Run: python3 .workspace/framework/scripts/status-dashboard.py --mode overview
 2. Present the output. Do not fabricate values; fields that are unknown print as unknown/none.
 3. If the project brain is stale/missing for product work, point to /onboard. End with the next action.
 ```
@@ -28,8 +28,8 @@ coordinator
 CLI mirror:
 
 ```bash
-python3 scripts/status-dashboard.py --mode overview
-python3 scripts/status-dashboard.py --mode overview --write   # also writes the status artifacts
+python3 .workspace/framework/scripts/status-dashboard.py --mode overview
+python3 .workspace/framework/scripts/status-dashboard.py --mode overview --write   # also writes the status artifacts
 ```
 
 ## Output (sections)
@@ -40,7 +40,7 @@ Methodology & mode   methodology, execution mode, verification owner, access mod
 Workflow status      state, active task/run, autopilot, activity, next action
 Knowledge            project-brain freshness, components, active coder agents
 Requirements & design  BA docs (BRD/PRD/US/UC/BR/NFR/RTM) and UI prototype presence
-Framework structure  agents (workflow/coders/specialists), skills, rules, templates, commands
+Framework structure  agents (workflow, coders, advisors), skills, rules, templates, commands
 Git                  branch, ahead/behind, uncommitted files, last commit
 ```
 

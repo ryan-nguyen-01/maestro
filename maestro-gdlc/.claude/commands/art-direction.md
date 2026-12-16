@@ -18,7 +18,7 @@ coordinator (advisors: art-director, motion-designer; tech-artist, audio-designe
 
 ```text
 /art-direction explore   3 contrasting style directions from the pillars (style matrix: rendering x shape
-                         x palette x texture x motion personality); each with palette (scripts/palette.py),
+                         x palette x texture x motion personality); each with palette (.workspace/framework/scripts/palette.py),
                          shape thumbnails as SVG, one animated motion sample (HTML/canvas) -> user picks.
 /art-direction define    Write docs/game-design/art-bible.md + motion-bible.md from the chosen direction
                          (templates: art-bible, motion-bible): palette tokens, shape language, silhouettes,

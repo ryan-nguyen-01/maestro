@@ -38,36 +38,47 @@ docs/     the official documents of your product
 
 ## Add it to a project that already exists
 
-Your code stays where it is. The same commands upgrade an older Maestro:
+Your code stays where it is:
 
 ```bash
-python3 scripts/apply-to.py ~/work/my-app --dry-run   # show the plan, change nothing
-python3 scripts/apply-to.py ~/work/my-app             # do it
+python3 .workspace/framework/scripts/apply-to.py ~/work/my-app --dry-run   # show the plan, change nothing
+python3 .workspace/framework/scripts/apply-to.py ~/work/my-app             # do it
 ```
 
 Only Maestro's own files are replaced. Your code, documents, `CLAUDE.md`, `README.md`, agents, commands, skills, hooks, and
 settings stay, and so does everything that Maestro has learned about your product. A backup is in
-`.maestro/runtime/apply-backups/`. To change to another template, run that template's `apply-to.py` with
+`.workspace/local/apply-backups/`. To change to another template, run that template's `apply-to.py` with
 `--switch-variant`.
+
+### Update it later
+
+In your project, on any machine:
+
+```bash
+python3 .workspace/framework/scripts/maestro-update.py --check   # is there a newer version? changes nothing
+python3 .workspace/framework/scripts/maestro-update.py           # show the plan, ask, update
+```
+
+`.workspace/install.json` records the template, the version, and the source. Keep it in Git.
 
 ## Keep it fast
 
 Every conversation loads the description of every installed skill. After onboarding, keep only what your stack needs:
 
 ```bash
-python3 scripts/skills-focus.py --suggest       # show which skills would stay
-python3 scripts/skills-focus.py --apply         # set the others aside
-python3 scripts/skills-focus.py --restore all   # bring them back
+python3 .workspace/framework/scripts/skills-focus.py --suggest       # show which skills would stay
+python3 .workspace/framework/scripts/skills-focus.py --apply         # set the others aside
+python3 .workspace/framework/scripts/skills-focus.py --restore all   # bring them back
 ```
 
 ## Find your way
 
 | You want to know | Look at |
 | --- | --- |
-| what each folder holds | [folder-guide.md](.claude/engine/docs/folder-guide.md) |
-| how a request becomes a finished result | [visual-flow.md](.claude/engine/docs/visual-flow.md) |
-| how to add your own agent, skill, rule, or command | [customization-guide.md](.claude/engine/docs/customization-guide.md) |
-| whether the workspace is in order | `python3 scripts/selftest.py` |
+| what each folder holds | [folder-guide.md](.workspace/framework/docs/folder-guide.md) |
+| how a request becomes a finished result | [visual-flow.md](.workspace/framework/docs/visual-flow.md) |
+| how to add your own agent, skill, rule, or command | [customization-guide.md](.workspace/framework/docs/customization-guide.md) |
+| whether the workspace is in order | `python3 .workspace/framework/scripts/selftest.py` |
 
 An upgrade replaces Maestro's own files, so add files of your own instead of changing those. Your own instructions go at
 the end of `AGENTS.md`, below the last line: they stay.

@@ -1,13 +1,17 @@
 # Agent Catalog
 
 `maestro` has **4 agent classes**. Keep these terms distinct in docs, registry, handoff.
-See the full classification in [`.maestro/engine/docs/agent-taxonomy.md`](../../.maestro/engine/docs/agent-taxonomy.md).
+See the full classification in [`.workspace/framework/docs/agent-taxonomy.md`](../../.workspace/framework/docs/agent-taxonomy.md).
+
+The directory is **flat** — every agent lives at `.claude/agents/<name>.agent.md` so any harness
+(Claude Code, Codex, Copilot, Cursor, …) can discover them without folder conventions. Class is
+carried by frontmatter and naming, not by folder:
 
 ```text
 .claude/agents/
-├── workflow/      12 control-plane agents (routing, gates, state machine)
-├── coders/        built-in + generated service coders (write code, scoped)
-└── specialists/   specialist advisors (advise in-pipeline, do NOT code)
+├── <name>.agent.md          control-plane workflow agents (routing, gates, state machine)
+├── coder-<name>.agent.md    built-in + generated service coders (write code, scoped)
+└── <name>.agent.md          specialist advisors — marked by `category:` frontmatter
 ```
 
 | Class | Role | Decides gates? | Writes app code? |
@@ -21,7 +25,7 @@ See the full classification in [`.maestro/engine/docs/agent-taxonomy.md`](../../
 
 ---
 
-## 1. Workflow agents → [`workflow/`](workflow/)
+## 1. Workflow agents
 
 | When you need… | Use agent | Model |
 |----------|-----------|-------|
@@ -38,7 +42,7 @@ See the full classification in [`.maestro/engine/docs/agent-taxonomy.md`](../../
 | Persist durable learnings | `memory-update` | memory_light |
 | Validate transitions/gates/artifacts | `workflow-policy` | deep_reasoning |
 
-## 2. Coders → [`coders/`](coders/)
+## 2. Coders (`coder-*.agent.md`)
 
 | When you need… | Use agent | Origin |
 |----------|-----------|--------|
@@ -56,10 +60,10 @@ Not included in this template. The workflow agents cover these domains themselve
 ## Naming & file location
 
 ```text
-Workflow agent:      .claude/agents/workflow/<name>.agent.md
-Built-in coder:      .claude/agents/coders/<name>.agent.md
-Generated coder:     .claude/agents/coders/coder-<service-slug>.agent.md
-Specialist advisor:  .claude/agents/specialists/<category>/<name>.agent.md
+Workflow agent:      .claude/agents/<name>.agent.md
+Built-in coder:      .claude/agents/coder-<name>.agent.md
+Generated coder:     .claude/agents/coder-<service-slug>.agent.md
+Specialist advisor:  .claude/agents/<name>.agent.md   (frontmatter `category: <category>`)
 ```
 
-Model routing for every class: [`.maestro/config/model-routing.yaml`](../../.maestro/config/model-routing.yaml).
+Model routing for every class: [`.workspace/config/model-routing.yaml`](../../.workspace/config/model-routing.yaml).

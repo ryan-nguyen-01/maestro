@@ -1,0 +1,25 @@
+schema_version: "1.0"
+role: "observability-index"
+
+domains:
+  traces:
+    root: ".workspace/observability/traces"
+    purpose: "Agent run traces, tool-call summaries, handoff evidence, and replay notes."
+  evals:
+    root: ".workspace/observability/evals"
+    purpose: "Eval suites, eval runs, regression cases, and quality gates."
+  playtests:
+    root: ".workspace/observability/playtests"
+    purpose: "Playtest gate runs: build id, plan, bot/smoke logs, metrics vs thresholds, session summaries."
+  reports:
+    root: ".workspace/observability/reports"
+    purpose: "Human-readable status, verification, QC, and release reports."
+  audit:
+    root: ".workspace/observability/audit"
+    purpose: "Audit views derived from work, governance, and history artifacts."
+
+compatibility_sources:
+  activity: ".workspace/local/agent-activity.yaml"
+  generated_reports: ".workspace/local/reports/"
+  timeline: ".workspace/history/timeline.md"
+  event_log: ".workspace/history/events.jsonl"

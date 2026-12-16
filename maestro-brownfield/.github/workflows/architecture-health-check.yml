@@ -1,6 +1,6 @@
 name: Maestro check
 
-# Checks Maestro's own files (.claude/, .maestro/, scripts/), not your product: your project keeps its own CI.
+# Checks Maestro's own files (.claude/, .workspace/, scripts/), not your product: your project keeps its own CI.
 # The same two commands run on your machine. If you do not want this check, delete the file: an upgrade of Maestro
 # does not bring it back.
 
@@ -23,10 +23,10 @@ jobs:
           python-version: "3.11"
 
       - name: Health check
-        run: python3 scripts/architecture-health-check.py --strict --write-report
+        run: python3 .workspace/framework/scripts/architecture-health-check.py --strict --write-report
 
       - name: Self-test
-        run: python3 scripts/selftest.py
+        run: python3 .workspace/framework/scripts/selftest.py
 
       - name: Upload the report
         if: always()
@@ -34,6 +34,6 @@ jobs:
         with:
           name: maestro-health-report
           path: |
-            .maestro/runtime/reports/architecture-health-report.json
-            .maestro/runtime/reports/architecture-health-report.md
+            .workspace/local/reports/architecture-health-report.json
+            .workspace/local/reports/architecture-health-report.md
           if-no-files-found: ignore

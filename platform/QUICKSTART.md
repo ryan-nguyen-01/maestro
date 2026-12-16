@@ -19,12 +19,12 @@ cp -R maestro/maestro-sdlc ~/work/my-app
 that the change is easy to review.
 
 ```bash
-python3 maestro/maestro-brownfield/scripts/apply-to.py ~/work/my-app --dry-run   # the plan; nothing changes
-python3 maestro/maestro-brownfield/scripts/apply-to.py ~/work/my-app             # do it
+python3 maestro/maestro-brownfield/.workspace/framework/scripts/apply-to.py ~/work/my-app --dry-run   # the plan; nothing changes
+python3 maestro/maestro-brownfield/.workspace/framework/scripts/apply-to.py ~/work/my-app             # do it
 ```
 
 Your code, documents, `CLAUDE.md`, agents, commands, skills, hooks, and settings stay. A backup of every replaced file is
-in `.maestro/runtime/apply-backups/`.
+in `.workspace/local/apply-backups/`.
 
 ## 2. Add what you have
 
@@ -55,8 +55,8 @@ guards that block secrets, destructive commands, and writes outside the scope do
 ## 4. Check it
 
 ```bash
-python3 scripts/selftest.py                               # links, paths, guards, scripts
-python3 scripts/architecture-health-check.py --strict     # required files and configuration
+python3 .workspace/framework/scripts/selftest.py                               # links, paths, guards, scripts
+python3 .workspace/framework/scripts/architecture-health-check.py --strict     # required files and configuration
 ```
 
 Both must pass. If one does not: [troubleshooting](SETUP.md#troubleshooting).
@@ -64,5 +64,5 @@ Both must pass. If one does not: [troubleshooting](SETUP.md#troubleshooting).
 ## Next
 
 - [GUIDELINES.md](GUIDELINES.md): how to get good results every day
-- [folder-guide.md](.maestro/engine/docs/folder-guide.md): where everything is
-- [customization-guide.md](.maestro/engine/docs/customization-guide.md): add your own agent, skill, rule, or command
+- [folder-guide.md](.workspace/framework/docs/folder-guide.md): where everything is
+- [customization-guide.md](.workspace/framework/docs/customization-guide.md): add your own agent, skill, rule, or command

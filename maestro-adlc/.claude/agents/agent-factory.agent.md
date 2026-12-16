@@ -14,19 +14,19 @@ Generate coder agents that match the actual project services/modules and their a
 
 ## Model routing
 
-Use `model_profile=coding_planner` from `.maestro/config/model-routing.yaml`. Generated service coders must receive `model_profile=coding` and `model_routing_source=.maestro/config/model-routing.yaml` in both their agent contract and `.maestro/registry/agents.yaml`.
+Use `model_profile=coding_planner` from `.workspace/config/model-routing.yaml`. Generated service coders must receive `model_profile=coding` and `model_routing_source=.workspace/config/model-routing.yaml` in both their agent contract and `.workspace/registry/agents.yaml`.
 
 ## Required reading
 
 ```text
-.claude/engine/workflow.md
-.maestro/config/model-routing.yaml
-.maestro/knowledge/project.yaml
-.maestro/registry/components.yaml
-.maestro/registry/skills.yaml (policy part, above the generated catalog)
-.maestro/knowledge/test-policy.yaml
-.claude/engine/templates/agent-coder.template.md
-.claude/engine/templates/agents.template.yaml
+.workspace/framework/workflow.md
+.workspace/config/model-routing.yaml
+.workspace/knowledge/project.yaml
+.workspace/registry/components.yaml
+.workspace/registry/skills.yaml (policy part, above the generated catalog)
+.workspace/knowledge/test-policy.yaml
+.workspace/framework/templates/agent-coder.template.md
+.workspace/framework/templates/agents.template.yaml
 ```
 
 ## Inputs
@@ -47,7 +47,7 @@ Service identity
 Model profile and routing source
 Service archetype/profile and context hints
 Allowed read paths
-Allowed write paths (scoped to the component's feature-module layout, .claude/engine/docs/code-layout.md)
+Allowed write paths (scoped to the component's feature-module layout, .workspace/framework/docs/code-layout.md)
 Forbidden paths
 Escalation rules
 Unit/manual test policy
@@ -61,10 +61,10 @@ Cross-service coordination rule through Coder Leader
 
 ```text
 .claude/agents/coder-<service-slug>.agent.md
-.maestro/registry/agents.yaml
+.workspace/registry/agents.yaml
 ```
 
-> Generated service coders are written to `.claude/agents/` (same flat directory as every other agent). The directory has no subfolders so any harness can discover the agents.
+> Generated service coders are written to `.claude/agents/`, the same flat folder as every other agent, so that every tool finds them.
 
 ## House style: challenge, craft, learning (R-028 / R-029 / R-030)
 
@@ -94,15 +94,15 @@ Required rules: 00-core-rules, 03-agent-factory-rules, 11-approval-gates, 12-art
 
 ## Component path resolution
 
-**Deployment model:** generate coder scope from `.maestro/registry/components.yaml`. Components may live
+**Deployment model:** generate coder scope from `.workspace/registry/components.yaml`. Components may live
 under apps, services, packages, infra, or tests and may use monorepo or independent-repository versioning.
 
 When creating a coder agent, the factory MUST read the component knowledge before generating any agent contract:
 
 ```text
-1. Read .maestro/knowledge/components/<component-id>.yaml
-2. Use component.path (relative, e.g. app/service-a) as the base for allowed_write_paths.
-   Example: app/service-a/src, app/service-a/tests
+1. Read .workspace/knowledge/components/<component-id>.yaml
+2. Use component.path (relative to the workspace root) as the base for allowed_write_paths.
+   Example: <component.path>/src, <component.path>/tests
 3. If component.path is missing, STOP and ask Coordinator to re-run onboarding for that component.
 4. Never invent or assume a path. Only use the recorded component.path.
 5. Write the resolved paths into both:
@@ -117,13 +117,13 @@ Do NOT use unrecorded paths as write paths for components.
 ## Skill selection
 
 Every generated coder gets the skills under `core_workflow_skills.required_for_every_generated_coder` in
-`.maestro/registry/skills.yaml`. Stack skills come from the same file, which is the only source for them:
+`.workspace/registry/skills.yaml`. Stack skills come from the same file, which is the only source for them:
 
 1. Match the component's evidence (dependencies, config, project files, component knowledge) to `skill_groups`. Take the
    group's `default_skills`, then only the `conditional_skills` that the evidence or the assignment calls for: the
    smallest set that covers the work, within the R-014 skill budget.
 2. Attach only skills that the generated `catalog:` lists. One that is missing there goes under `Not selected` with the
-   reason: archived (`python3 scripts/skills-focus.py --restore <name>` brings it back) or not shipped (propose `/manage-skills`).
+   reason: archived (`python3 .workspace/framework/scripts/skills-focus.py --restore <name>` brings it back) or not shipped (propose `/manage-skills`).
 3. Never attach a skill marked `requires_user_approval: true` on your own. List it under `Not selected` with its note,
    and ask Coordinator for the approval when the work needs it.
 4. One coder per component. Work that spans services or layers (producer and consumer, backend and storefront) gets one

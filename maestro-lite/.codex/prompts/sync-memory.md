@@ -8,7 +8,7 @@ You are running the maestro `/sync-memory` workflow command inside Codex.
 Follow `.codex/AGENTS.md` (or `AGENTS.md`) routing and the framework rules. Route every
 request through the coordinator model; do not bypass approval gates, security/secret rules,
 or the task-analysis source-edit gate. If the maestro framework files
-(`.maestro/engine/`, `.maestro/registry/`, `.maestro/knowledge/`, `.maestro/work/`, `.maestro/runtime/`, `.claude/commands/sync-memory.md`) are present, defer to them as the
+(`.workspace/framework/`, `.workspace/registry/`, `.workspace/knowledge/`, `.workspace/work/`, `.workspace/local/`, `.claude/commands/sync-memory.md`) are present, defer to them as the
 authoritative contract — this prompt is a portable mirror.
 
 User input for this command: $ARGUMENTS
@@ -39,7 +39,7 @@ memory-update
 ## Workflow
 
 ```text
-1. Read .maestro/knowledge/index.yaml first.
+1. Read .workspace/knowledge/index.yaml first.
 2. Choose refresh mode:
    - --scan: rescan the requested component/repo scope.
    - --files: read only explicitly provided files/paths.
@@ -50,7 +50,7 @@ memory-update
 7. Write memory-updates.yaml when a task is involved.
 8. Update project.yaml, component knowledge, test policy, component registry, agent registry, or feedback patterns/anti-patterns only where relevant.
 9. Refresh project_profile/context_economy/index routing rows when source layout or context hints changed.
-10. Refresh .maestro/knowledge/index.yaml so future sessions can skip full memory rereads.
+10. Refresh .workspace/knowledge/index.yaml so future sessions can skip full memory rereads.
 11. Append changelog when workflow-level behavior changes.
 ```
 
@@ -61,7 +61,7 @@ memory-update
   Rescan the requested component/repo scope and update memory from current source evidence.
 
 /sync-memory --scan --inputs
-  Rescan docs/ recursively. Re-builds .maestro/registry/inputs.yaml and re-extracts
+  Rescan docs/ recursively. Re-builds .workspace/registry/inputs.yaml and re-extracts
   facts from changed files into project.yaml / component knowledge files. Does NOT touch component source.
 
 /sync-memory --files <paths> [--components <component-ids>]
@@ -71,7 +71,7 @@ memory-update
   --components is REQUIRED when paths touch source code under registered component roots.
 
 /sync-memory --refresh-index
-  Use after manual memory edits. Rebuilds .maestro/knowledge/index.yaml without rescanning source code.
+  Use after manual memory edits. Rebuilds .workspace/knowledge/index.yaml without rescanning source code.
 
 /sync-memory <task-id>
   Use after a completed workflow task to persist durable learnings from task artifacts.

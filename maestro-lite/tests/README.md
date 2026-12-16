@@ -10,4 +10,4 @@ Cross-component test suites live here:
 
 Component-local unit and component tests remain next to their owning component.
 
-Layout per the Code Layout Standard: `.maestro/engine/docs/code-layout.md` — `integration/` (cross-service contracts) and `e2e/` (full user flows).
+Layout per the Code Layout Standard: `.workspace/framework/docs/code-layout.md` — `integration/` (cross-service contracts) and `e2e/` (full user flows).

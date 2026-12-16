@@ -20,7 +20,7 @@ coordinator (advisors: game-director, game-designer, discovery-analyst; tech-res
 ```text
 1. Read the seed (user words, constraints: platform, session length, team size, deadline, audience).
 2. Generate candidates from several engines of ideas (skill: game-ideation):
-   - decks: python3 scripts/ideate.py --count 12 --seed <n> [--theme <t>] [--verb <v>]
+   - decks: python3 .workspace/framework/scripts/ideate.py --count 12 --seed <n> [--theme <t>] [--verb <v>]
    - verb-first, constraint cards, genre x unexpected-domain, mechanic inversion, "real activity as game",
      emotion-first, toy-first (a thing that is fun to poke before it has rules).
 3. Quick research per surviving card (discovery-analyst): nearest existing games (for DISTANCE, never to

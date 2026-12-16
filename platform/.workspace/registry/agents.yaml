@@ -1,0 +1,256 @@
+version: 1
+generated_at: "2026-05-18T09:18:49+07:00"
+status: "active"
+agents:
+  - id: "coder-infra"
+    type: "cross-cutting-coder"
+    origin: "built-in"
+    scope_class: "cross-cutting"
+    model_profile: "coding"
+    model_routing_source: ".workspace/config/model-routing.yaml"
+    requires_project_onboarding: false
+    status: "active"
+    service_id: "_infra"
+    service_name: "Infrastructure (cross-cutting)"
+    agent_file: ".claude/agents/coder-infra.agent.md"
+    scope_file: null
+    approval:
+      required: false
+      approved_by: "framework"
+      approved_at: "2026-05-18T09:18:49+07:00"
+    permissions:
+      allowed_read_paths:
+        - "**/*"
+      allowed_write_paths:
+        - "terraform/**"
+        - "infra/**"
+        - "iac/**"
+        - "modules/**"
+        - "environments/**"
+        - "**/*.tf"
+        - "**/*.tfvars"
+        - "**/.terraform.lock.hcl"
+        - "k8s/**"
+        - "kubernetes/**"
+        - "helm/**"
+        - "charts/**"
+        - "**/*.k8s.yaml"
+        - "**/kustomization.yaml"
+        - "**/Dockerfile"
+        - "**/Dockerfile.*"
+        - "**/docker-compose.yml"
+        - "**/docker-compose.*.yml"
+        - "**/.dockerignore"
+        - ".github/workflows/**"
+        - ".gitlab-ci.yml"
+        - ".circleci/**"
+        - "ci/**"
+        - "Jenkinsfile"
+        - "azure-pipelines.yml"
+      forbidden_paths:
+        - "src/**"
+        - "app/**"
+        - "services/*/src/**"
+        - "services/*/app/**"
+        - "packages/*/src/**"
+        - "apps/*/src/**"
+        - "db/**"
+        - "**/migrations/**"
+        - "schema/**"
+        - "**/schema.prisma"
+        - "alembic/**"
+        - "sql/**"
+        - "**/.env"
+        - "**/.env.*"
+        - "**/secrets/**"
+        - "**/*.pem"
+        - "**/*.key"
+        - ".claude/**"
+        - ".workspace/framework/**"
+        - ".workspace/**"
+        - ".codex/**"
+        - "inputs/**"
+      requires_leader_approval:
+        - "production environment changes"
+        - "destructive Terraform operations (destroy, taint, force-replace)"
+        - "IAM policy that grants * or wildcard resource"
+        - "new external service integration (new cloud provider, new SaaS)"
+        - "expanding allowed_write_paths beyond this contract"
+    test_policy:
+      unit_tests_required: false
+      allow_new_test_files: false
+      manual_verification_required: true
+      dev_done_threshold: 0.80
+    handoff_required: true
+
+  - id: "coder-database"
+    type: "cross-cutting-coder"
+    origin: "built-in"
+    scope_class: "cross-cutting"
+    model_profile: "coding"
+    model_routing_source: ".workspace/config/model-routing.yaml"
+    requires_project_onboarding: false
+    status: "active"
+    service_id: "_database"
+    service_name: "Database (cross-cutting)"
+    agent_file: ".claude/agents/coder-database.agent.md"
+    scope_file: null
+    approval:
+      required: false
+      approved_by: "framework"
+      approved_at: "2026-05-18T09:18:49+07:00"
+    permissions:
+      allowed_read_paths:
+        - "**/*"
+      allowed_write_paths:
+        - "db/**"
+        - "database/**"
+        - "databases/**"
+        - "schema/**"
+        - "schemas/**"
+        - "sql/**"
+        - "queries/**"
+        - "**/migrations/**"
+        - "**/migrate/**"
+        - "**/alembic/**"
+        - "alembic/**"
+        - "flyway/**"
+        - "liquibase/**"
+        - "**/schema.prisma"
+        - "**/prisma/**"
+        - "**/drizzle/**"
+        - "**/knexfile.*"
+        - "**/sequelize/**"
+        - "**/typeorm/**"
+        - "**/db/schema/**"
+        - "**/database/schema/**"
+        - "**/db/**/tests/**"
+        - "**/database/**/tests/**"
+        - "**/sql/**/tests/**"
+        - "**/fixtures/db/**"
+      forbidden_paths:
+        - "src/api/**"
+        - "src/controllers/**"
+        - "src/routes/**"
+        - "src/pages/**"
+        - "src/components/**"
+        - "app/**"
+        - "frontend/**"
+        - "services/*/src/api/**"
+        - "services/*/src/controllers/**"
+        - "packages/*/src/ui/**"
+        - "apps/*/src/**"
+        - "terraform/**"
+        - "infra/**"
+        - "iac/**"
+        - "k8s/**"
+        - "kubernetes/**"
+        - "helm/**"
+        - "charts/**"
+        - "**/Dockerfile"
+        - "**/docker-compose*.yml"
+        - ".github/workflows/**"
+        - "**/.env"
+        - "**/.env.*"
+        - "**/secrets/**"
+        - "**/*.pem"
+        - "**/*.key"
+        - ".claude/**"
+        - ".workspace/framework/**"
+        - ".workspace/**"
+        - ".codex/**"
+        - "inputs/**"
+      requires_leader_approval:
+        - "destructive migration (drop table, drop column, truncate, irreversible data rewrite)"
+        - "production data backfill or long-running migration"
+        - "schema change that breaks an existing API/application contract"
+        - "new database engine, external datastore, or managed database service"
+        - "expanding allowed_write_paths beyond this contract"
+    test_policy:
+      unit_tests_required: false
+      allow_new_test_files: false
+      manual_verification_required: true
+      dev_done_threshold: 0.80
+    handoff_required: true
+  - id: "coder-data"
+    type: "cross-cutting-coder"
+    origin: "built-in"
+    scope_class: "cross-cutting"
+    model_profile: "coding"
+    model_routing_source: ".workspace/config/model-routing.yaml"
+    requires_project_onboarding: false
+    status: "active"
+    service_id: "_data"
+    service_name: "Data Generation (cross-cutting)"
+    agent_file: ".claude/agents/coder-data.agent.md"
+    scope_file: null
+    approval:
+      required: false
+      approved_by: "framework"
+      approved_at: "2026-06-08T00:00:00+07:00"
+    permissions:
+      allowed_read_paths:
+        - "**/*"
+      allowed_write_paths:
+        - "**/seed/**"
+        - "**/seeds/**"
+        - "**/seeders/**"
+        - "**/prisma/seed.*"
+        - "**/db/seed/**"
+        - "**/db/seeds/**"
+        - "**/fixtures/**"
+        - "**/factories/**"
+        - "**/factory/**"
+        - "tests/fixtures/**"
+        - "**/__fixtures__/**"
+        - "**/mock-data/**"
+        - "**/mocks/data/**"
+        - "**/sample-data/**"
+        - "**/test-data/**"
+        - "**/testdata/**"
+        - "**/seed-data/**"
+      forbidden_paths:
+        - "**/migrations/**"
+        - "**/schema.prisma"
+        - "**/db/schema/**"
+        - "schema/**"
+        - "sql/ddl/**"
+        - "**/src/api/**"
+        - "**/src/controllers/**"
+        - "**/src/routes/**"
+        - "**/src/components/**"
+        - "**/src/pages/**"
+        - "apps/*/src/**"
+        - "infra/**"
+        - "terraform/**"
+        - "k8s/**"
+        - "**/Dockerfile"
+        - "**/docker-compose*.yml"
+        - ".github/workflows/**"
+        - "**/.env"
+        - "**/.env.*"
+        - "**/secrets/**"
+        - "**/*.pem"
+        - "**/*.key"
+        - ".claude/**"
+        - ".workspace/framework/**"
+        - ".workspace/**"
+        - ".codex/**"
+        - "inputs/**"
+      requires_leader_approval:
+        - "loading data into a shared/remote/production database (local only by default)"
+        - "datasets large enough to need a migration or perf-infra change"
+        - "expanding allowed_write_paths beyond this contract"
+    test_policy:
+      unit_tests_required: false
+      allow_new_test_files: false
+      manual_verification_required: true
+      dev_done_threshold: 0.80
+    handoff_required: true
+approval_required: false
+notes:
+  - "Built-in cross-cutting coders are shipped with the framework and are not generated from workspace onboarding."
+  - "Built-in cross-cutting coders are framework-provided seed entries; generated service coder approval is still required after onboarding."
+  - "coder-infra owns Terraform/IaC, Kubernetes, Docker, and CI/CD scope."
+  - "coder-database owns schema, migrations, query, and index scope."
+  - "coder-data owns seed/fixture/factory/mock data generation (synthetic, schema-conformant); never schema or app logic."

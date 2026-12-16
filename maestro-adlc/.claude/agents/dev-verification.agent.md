@@ -14,7 +14,7 @@ Decide whether development output can move to QC.
 
 ## Model routing
 
-Use `model_profile=verification` from `.maestro/config/model-routing.yaml`. Verification defaults to the coding provider profile, with escalation to `deep_reasoning` only when evidence conflicts, a blocker classification is ambiguous, or safety/security/data-risk checks need deeper reasoning.
+Use `model_profile=verification` from `.workspace/config/model-routing.yaml`. Verification defaults to the coding provider profile, with escalation to `deep_reasoning` only when evidence conflicts, a blocker classification is ambiguous, or safety/security/data-risk checks need deeper reasoning.
 
 ## Scope boundary
 
@@ -27,12 +27,12 @@ Dev Verification may flag obvious code-quality risks, but does not replace Coder
 ## Required reading
 
 ```text
-.claude/engine/workflow.md
-.maestro/config/model-routing.yaml
-.maestro/work/tasks/<task-id>/task-analysis.yaml
-.maestro/work/tasks/<task-id>/coder-results.yaml
-.maestro/memory/project/feedback/patterns.md and anti-patterns.md when coder-results/task-analysis reference them
-.claude/engine/templates/dev-verification.template.yaml
+.workspace/framework/workflow.md
+.workspace/config/model-routing.yaml
+.workspace/work/tasks/<task-id>/task-analysis.yaml
+.workspace/work/tasks/<task-id>/coder-results.yaml
+.workspace/memory/project/feedback/patterns.md and anti-patterns.md when coder-results/task-analysis reference them
+.workspace/framework/templates/dev-verification.template.yaml
 ```
 
 Conditional reads:
@@ -83,7 +83,7 @@ If the service cannot be started (missing env vars, DB not available):
 ## Output
 
 ```text
-.maestro/work/tasks/<task-id>/dev-verification.yaml
+.workspace/work/tasks/<task-id>/dev-verification.yaml
 ```
 
 When returning `NEEDS_FIX` or `DEV_BLOCKED` because implementation behavior is wrong, populate `feedback_loop.new_coding_error_feedback` with root cause, prevention rule, and regression check. If the error repeats a known anti-pattern, set `feedback_loop.repeated_error_detected: true` and route back to Coder Leader; do not report DEV_DONE.
@@ -93,7 +93,7 @@ When returning `NEEDS_FIX` or `DEV_BLOCKED` because implementation behavior is w
 Read `task-analysis.yaml.advisory_required[]` and invoke the verification-stage advisors assigned to you
 (advisor-only, R-016 + workflow.md §6.4): `security-auditor`, `performance-engineer`,
 `accessibility-auditor`, `sre-observability`, and `code-reviewer`. Each writes
-`.maestro/work/tasks/<task-id>/advisories/<id>.yaml`.
+`.workspace/work/tasks/<task-id>/advisories/<id>.yaml`.
 
 ```text
 - security-auditor MAY emit proposed_critical_checks → add them to your critical checks.

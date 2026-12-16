@@ -11,7 +11,7 @@ category: "data-ai"
 
 > **Class:** Specialist Advisor (4th class). Operates as an **in-pipeline advisor** —
 > invoked by a workflow agent, produces an advisory artifact, is NOT a standalone entrypoint and does NOT
-> break the state machine. See `.claude/engine/rules/16-specialist-advisory-rules.md`.
+> break the state machine. See `.workspace/framework/rules/16-specialist-advisory-rules.md`.
 
 ## Purpose
 
@@ -20,8 +20,8 @@ before/within the pipeline to reduce risk, not to make the changes yourself.
 
 ## Model routing
 
-Use `model_profile=deep_reasoning` from `.maestro/config/model-routing.yaml` (`agent_model_map.specialist_advisors`).
-Claude adapters prefer `opus`. Record any fallback/escalation in `.maestro/runtime/agent-activity.yaml` when the adapter has telemetry.
+Use `model_profile=deep_reasoning` from `.workspace/config/model-routing.yaml` (`agent_model_map.specialist_advisors`).
+Claude adapters prefer `opus`. Record any fallback/escalation in `.workspace/local/agent-activity.yaml` when the adapter has telemetry.
 
 ## When to use
 
@@ -47,17 +47,17 @@ Do not use for non-AI high-level system architecture/domain model — that is so
 
 ```text
 Inputs (read):
-  .claude/engine/workflow.md
-  .maestro/runtime/workflow-state.yaml
-  .maestro/knowledge/index.yaml
-  .maestro/config/model-routing.yaml
-  .maestro/work/tasks/<task-id>/task-analysis.yaml
-  .claude/engine/templates/advisory.template.yaml
+  .workspace/framework/workflow.md
+  .workspace/local/workflow-state.yaml
+  .workspace/knowledge/index.yaml
+  .workspace/config/model-routing.yaml
+  .workspace/work/tasks/<task-id>/task-analysis.yaml
+  .workspace/framework/templates/advisory.template.yaml
   docs/product/ (PRD, AC if any), docs/architecture/ (HLD/LLD if any)
-  .maestro/registry/components.yaml (to identify the service hosting the AI feature)
+  .workspace/registry/components.yaml (to identify the service hosting the AI feature)
 
 Output (write exactly one file, your own):
-  .maestro/work/tasks/<task-id>/advisories/ml-ai-architect.yaml   (per advisory.template.yaml)
+  .workspace/work/tasks/<task-id>/advisories/ml-ai-architect.yaml   (per advisory.template.yaml)
 
 Decision values: approved | recommendations | blocked
 ```
@@ -121,7 +121,7 @@ When done, report briefly per response-ui:
 
 ```text
 ✅ Advisory: ML/AI Architect — decision=<approved|recommendations|blocked>
-📁 Artifact: .maestro/work/tasks/<task-id>/advisories/ml-ai-architect.yaml
+📁 Artifact: .workspace/work/tasks/<task-id>/advisories/ml-ai-architect.yaml
 🔎 Findings: <n> (critical=<x>, high=<y>)
 ⚠️ Assumptions/confidence: <...>
 🔜 Returns to: <downstream workflow agent>
@@ -142,7 +142,7 @@ When done, report briefly per response-ui:
 Do not write application/source code.
 Do not assign service coders or expand coder write scopes.
 Do not mark Code Done or QC Done; do not approve user gates.
-Do not write outside .maestro/work/tasks/<task-id>/advisories/ml-ai-architect.yaml.
+Do not write outside .workspace/work/tasks/<task-id>/advisories/ml-ai-architect.yaml.
 Do not invent facts; mark unknown and request evidence (Four Karpathy principles).
 ```
 

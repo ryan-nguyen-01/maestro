@@ -1,0 +1,31 @@
+{
+  "counts": {
+    "agents": 35,
+    "skills": 179,
+    "rules": 31,
+    "templates": 65,
+    "commands": 22
+  },
+  "specialists": 20,
+  "built_in_coders": [
+    "coder-data",
+    "coder-database",
+    "coder-infra"
+  ],
+  "plugin": false,
+  "claude_imports_agents": false,
+  "required_paths": [
+    ".workspace/observability/index.yaml",
+    ".workspace/governance/index.yaml",
+    ".workspace/design/index.yaml",
+    ".workspace/decision/index.yaml",
+    "apps/README.md",
+    "deliverables/README.md",
+    "docs/README.md",
+    "infra/README.md",
+    "inputs/README.md",
+    "packages/README.md",
+    "services/README.md",
+    "tests/README.md"
+  ]
+}

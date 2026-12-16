@@ -1,0 +1,61 @@
+<<<<<<< core
+      escalate_when: ["large/perf dataset", "complex referential integrity", "loading into shared/remote store"]
+=======
+      escalate_when: ["large/perf dataset", "complex referential integrity", "loading into shared/remote store"]
+    coder-assets:
+      model_profile: "coding"
+      escalate_when: ["new art-bible style decision", "third-party or ai-assisted asset", "shader with perf risk"]
+>>>>>>> pack
+<<<<<<< core
+      model_profile: "coding"
+      category: "research-qa"
+=======
+      model_profile: "coding"
+      category: "research-qa"
+    # Game studio (maestro-gdlc)
+    game-director:
+      model_profile: "deep_reasoning"
+      category: "game-design"
+    game-designer:
+      model_profile: "deep_reasoning"
+      category: "game-design"
+    level-designer:
+      model_profile: "coding"
+      category: "game-design"
+    narrative-designer:
+      model_profile: "coding"
+      category: "game-design"
+    economy-designer:
+      model_profile: "deep_reasoning"
+      category: "game-design"
+    game-feel-designer:
+      model_profile: "coding"
+      category: "game-design"
+    art-director:
+      model_profile: "deep_reasoning"
+      category: "game-art"
+    motion-designer:
+      model_profile: "coding"
+      category: "game-art"
+    tech-artist:
+      model_profile: "coding"
+      category: "game-art"
+    audio-designer:
+      model_profile: "coding"
+      category: "game-art"
+    game-ui-designer:
+      model_profile: "coding"
+      category: "game-art"
+    engine-architect:
+      model_profile: "deep_reasoning"
+      category: "game-tech"
+    gameplay-ai-designer:
+      model_profile: "coding"
+      category: "game-tech"
+    multiplayer-architect:
+      model_profile: "deep_reasoning"
+      category: "game-tech"
+    playtest-analyst:
+      model_profile: "coding"
+      category: "research-qa"
+>>>>>>> pack

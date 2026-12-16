@@ -26,7 +26,7 @@ memory-update
 ## Workflow
 
 ```text
-1. Read .maestro/knowledge/index.yaml first.
+1. Read .workspace/knowledge/index.yaml first.
 2. Choose refresh mode:
    - --scan: rescan the requested component/repo scope.
    - --files: read only explicitly provided files/paths.
@@ -37,7 +37,7 @@ memory-update
 7. Write memory-updates.yaml when a task is involved.
 8. Update project.yaml, component knowledge, test policy, component registry, agent registry, or feedback patterns/anti-patterns only where relevant.
 9. Refresh project_profile/context_economy/index routing rows when source layout or context hints changed.
-10. Refresh .maestro/knowledge/index.yaml so future sessions can skip full memory rereads.
+10. Refresh .workspace/knowledge/index.yaml so future sessions can skip full memory rereads.
 11. Append changelog when workflow-level behavior changes.
 ```
 
@@ -48,7 +48,7 @@ memory-update
   Rescan the requested component/repo scope and update memory from current source evidence.
 
 /sync-memory --scan --inputs
-  Rescan docs/ recursively. Re-builds .maestro/registry/inputs.yaml and re-extracts
+  Rescan docs/ recursively. Re-builds .workspace/registry/inputs.yaml and re-extracts
   facts from changed files into project.yaml / component knowledge files. Does NOT touch component source.
 
 /sync-memory --files <paths> [--components <component-ids>]
@@ -58,7 +58,7 @@ memory-update
   --components is REQUIRED when paths touch source code under registered component roots.
 
 /sync-memory --refresh-index
-  Use after manual memory edits. Rebuilds .maestro/knowledge/index.yaml without rescanning source code.
+  Use after manual memory edits. Rebuilds .workspace/knowledge/index.yaml without rescanning source code.
 
 /sync-memory <task-id>
   Use after a completed workflow task to persist durable learnings from task artifacts.
@@ -73,7 +73,7 @@ Added 1-3 specific files to docs/          | /sync-memory --files docs/api/order
 Added many files / new subdir in docs/     | /sync-memory --scan --inputs
 Replaced PRD or product pivot                | /sync-memory --scan --inputs
 Source code structure also changed           | /onboard --refresh <component> (heavier)
-Stack/services/test-policy all changed  | /onboard                       (full rescan)
+Stack/services/test-policy all changed       | /onboard                       (full rescan)
 ```
 
 If source structure, stack, component boundary, or test policy changed, prefer `/sync-memory --scan --components <component>` or `/onboard --refresh <component>`. For small updates, prefer `/sync-memory --files <paths>` to avoid token-heavy scans.

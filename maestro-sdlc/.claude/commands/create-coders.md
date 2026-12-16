@@ -39,7 +39,7 @@ User approved coder creation
 2. Read component knowledge for each component.
 3. Create coder-<component>.agent.md from template.
 4. Set allowed_read_paths, allowed_write_paths, forbidden_paths, test policy, and escalation rules.
-5. Update .maestro/registry/agents.yaml.
+5. Update .workspace/registry/agents.yaml.
 6. Return AGENTS_READY to Coordinator.
 ```
 
@@ -56,6 +56,6 @@ Overbroad write scope
 
 ## Skills of a generated coder
 
-Agent Factory picks them from `.maestro/registry/skills.yaml` by the component's evidence (agent-factory, "Skill
+Agent Factory picks them from `.workspace/registry/skills.yaml` by the component's evidence (agent-factory, "Skill
 selection"). No generic coder with every skill attached: each coder file lists its selected skills with a reason and the
 nearby skills it left out. A skill marked `requires_user_approval: true` waits for the user's OK.

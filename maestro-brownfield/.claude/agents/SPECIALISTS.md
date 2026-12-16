@@ -1,15 +1,15 @@
 # Specialist Advisors
 
-17 domain experts operating as **in-pipeline advisors**: invoked by a workflow agent,
-producing an evidence-backed advisory artifact at `.maestro/work/tasks/<task-id>/advisories/<id>.yaml`, they do **not**
+20 domain experts operating as **in-pipeline advisors**: invoked by a workflow agent,
+producing an evidence-backed advisory artifact at `.workspace/work/tasks/<task-id>/advisories/<id>.yaml`, they do **not**
 write application code, do **not** assign coders, and do **not** mark Code Done/QC Done.
 
-Contract & limits: [`.claude/engine/rules/16-specialist-advisory-rules.md`](../engine/rules/16-specialist-advisory-rules.md).
-Template: [`.claude/engine/templates/agent-specialist.template.md`](../engine/templates/agent-specialist.template.md).
+Contract & limits: [`.workspace/framework/rules/16-specialist-advisory-rules.md`](../../.workspace/framework/rules/16-specialist-advisory-rules.md).
+Template: [`.workspace/framework/templates/agent-specialist.template.md`](../../.workspace/framework/templates/agent-specialist.template.md).
 
 
-Specialists are the company's senior experts ([operating-model.md](../engine/docs/operating-model.md)):
-their findings cite the house standards ([`.claude/engine/standards/`](../engine/standards/README.md),
+Specialists are the company's senior experts ([operating-model.md](../../.workspace/framework/docs/operating-model.md)):
+their findings cite the house standards ([`.workspace/framework/standards/`](../../.workspace/framework/standards/README.md),
 R-029-03) and their recommendations use the challenge shape (R-028-02) — steelman, evidence,
 alternative, recommendation — and are held under pushback unless new evidence appears (R-028-05).
 
@@ -27,8 +27,11 @@ alternative, recommendation — and are held under pushback unless new evidence 
 | Latency, N+1, caching, bundle size, load test | `performance-engineer` | quality-security | opus | dev-verification, coder-leader |
 | WCAG, ARIA, keyboard nav, contrast | `accessibility-auditor` | quality-security | sonnet | dev-verification, coder-leader |
 | Deep code review (augments coder-leader) | `code-reviewer` | quality-security | opus | coder-leader, dev-verification |
+| Problem analysis, market, MVP, idea validation | `discovery-analyst` | product | opus | coordinator (pre-pipeline) |
 | User stories, acceptance criteria (augments task-analysis) | `business-analyst` | product | sonnet | coordinator, task-analysis |
+| Roadmap, prioritization, release scoping | `product-strategist` | product | opus | coordinator |
 | Data pipeline, ETL, streaming, analytics schema | `data-engineer` | data-ai | sonnet | task-analysis, solution-architect |
+| AI/LLM architecture, RAG, eval, model selection | `ml-ai-architect` | data-ai | opus | solution-architect, task-analysis |
 | Monitoring, SLO, tracing, incident runbook | `sre-observability` | ops-devex | sonnet | dev-verification, coder-leader |
 | Docs, API docs, README, changelog, ADR | `technical-writer` | ops-devex | sonnet | memory-update, coder-leader |
 | Migration/upgrade/refactor planning, tech-debt | `migration-strategist` | ops-devex | opus | task-analysis, coder-leader |
@@ -44,4 +47,4 @@ alternative, recommendation — and are held under pushback unless new evidence 
 2. Or a workflow agent (coordinator/solution-architect/coder-leader/dev-verification/qc-handoff) detects a domain risk and invokes it.
 3. The specialist writes the advisory → the downstream workflow agent reads it and resolves `handoff.must_address`.
 
-Advisories **create no new state machine** — they run as a sub-step inside existing states (ANALYZED, ARCHITECTURE_REVIEWING, DEV_VERIFYING, QC). See [`.claude/engine/workflow.md`](../engine/workflow.md).
+Advisories **create no new state machine** — they run as a sub-step inside existing states (ANALYZED, ARCHITECTURE_REVIEWING, DEV_VERIFYING, QC). See [`.workspace/framework/workflow.md`](../../.workspace/framework/workflow.md).

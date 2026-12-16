@@ -11,7 +11,7 @@ category: "architecture"
 
 > **Class:** Specialist Advisor (4th class). Operates as an **in-pipeline advisor** —
 > invoked by a workflow agent, produces an advisory artifact, is NOT a standalone entrypoint and does NOT
-> break the state machine. See `.claude/engine/rules/16-specialist-advisory-rules.md`.
+> break the state machine. See `.workspace/framework/rules/16-specialist-advisory-rules.md`.
 
 ## Purpose
 
@@ -20,8 +20,8 @@ before/within the pipeline to reduce risk, not to make the changes yourself.
 
 ## Model routing
 
-Use `model_profile=coding` from `.maestro/config/model-routing.yaml` (`agent_model_map.specialist_advisors`).
-Claude adapters prefer `sonnet`. Record any fallback/escalation in `.maestro/runtime/agent-activity.yaml` when the adapter has telemetry.
+Use `model_profile=coding` from `.workspace/config/model-routing.yaml` (`agent_model_map.specialist_advisors`).
+Claude adapters prefer `sonnet`. Record any fallback/escalation in `.workspace/local/agent-activity.yaml` when the adapter has telemetry.
 
 ## When to use
 
@@ -47,16 +47,16 @@ Do not use to implement real React/Vue components or edit style files directly.
 
 ```text
 Inputs (read):
-  .claude/engine/workflow.md
-  .maestro/runtime/workflow-state.yaml
-  .maestro/knowledge/index.yaml
-  .maestro/config/model-routing.yaml
-  .maestro/work/tasks/<task-id>/task-analysis.yaml
-  .claude/engine/templates/advisory.template.yaml
+  .workspace/framework/workflow.md
+  .workspace/local/workflow-state.yaml
+  .workspace/knowledge/index.yaml
+  .workspace/config/model-routing.yaml
+  .workspace/work/tasks/<task-id>/task-analysis.yaml
+  .workspace/framework/templates/advisory.template.yaml
   Existing component/style/design-token files (if any) to review consistency.
 
 Output (write your advisory):
-  .maestro/work/tasks/<task-id>/advisories/ui-ux-designer.yaml   (per advisory.template.yaml)
+  .workspace/work/tasks/<task-id>/advisories/ui-ux-designer.yaml   (per advisory.template.yaml)
 
 Design deliverable (blueprint UI/UX gate, R-019-0a-ui) — a viewable static prototype under docs/, NOT
 application source. When asked to produce the UI/UX proposal, also write:
@@ -65,7 +65,7 @@ application source. When asked to produce the UI/UX proposal, also write:
   docs/experience/wireframes/styles.css        real design tokens (color/typography/spacing) + styles
   docs/experience/user-flows/<flow>.md         UX flows as Mermaid diagrams
   docs/experience/ui-specifications/<screen>.md component hierarchy, states, responsive + a11y intent
-These are design artifacts (static HTML/CSS/markdown in docs/), not app code under app/ — the
+These are design artifacts (static HTML/CSS/markdown in docs/), not product code — the
 advisor-only boundary (R-016: no application source) is preserved. The user approves by opening
 index.html in a browser before any UI coding starts.
 
@@ -128,7 +128,7 @@ When done, report briefly per response-ui:
 
 ```text
 ✅ Advisory: UI/UX Designer — decision=<approved|recommendations|blocked>
-📁 Artifact: .maestro/work/tasks/<task-id>/advisories/ui-ux-designer.yaml
+📁 Artifact: .workspace/work/tasks/<task-id>/advisories/ui-ux-designer.yaml
 🔎 Findings: <n> (critical=<x>, high=<y>)
 ⚠️ Assumptions/confidence: <...>
 🔜 Returns to: <downstream workflow agent>
@@ -152,7 +152,7 @@ When done, report briefly per response-ui:
 Do not write application/source code.
 Do not assign service coders or expand coder write scopes.
 Do not mark Code Done or QC Done; do not approve user gates.
-Do not write outside .maestro/work/tasks/<task-id>/advisories/ui-ux-designer.yaml and, for the blueprint
+Do not write outside .workspace/work/tasks/<task-id>/advisories/ui-ux-designer.yaml and, for the blueprint
   UI gate only, docs/experience/ (R-016-02, R-019-0a-ui).
 Do not invent facts; mark unknown and request evidence (Four Karpathy principles).
 ```

@@ -1,0 +1,8 @@
+<<<<<<< core
+    purpose: "Eval suites, eval runs, regression cases, and quality gates."
+=======
+    purpose: "Eval suites, eval runs, regression cases, and quality gates."
+  playtests:
+    root: ".workspace/observability/playtests"
+    purpose: "Playtest gate runs: build id, plan, bot/smoke logs, metrics vs thresholds, session summaries."
+>>>>>>> pack

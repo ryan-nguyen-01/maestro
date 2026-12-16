@@ -1,0 +1,36 @@
+<<<<<<< core
+  patterns:
+=======
+  patterns:
+    game_client: "{project}-client"
+    game_server: "{project}-server"
+    sim_core: "{project}-core"
+    tool: "{project}-{purpose}-tool"
+>>>>>>> pack
+<<<<<<< core
+  applications: "apps"
+  services: "services"
+  packages: "packages"
+=======
+  game: "game"
+  assets: "assets"
+  tools: "tools"
+  playtests: "playtests"
+>>>>>>> pack
+<<<<<<< core
+  tests: "tests"
+=======
+  tests: "tests"
+
+game:
+  # Filled at the CONCEPT GATE (docs/game-design/pitch.md); null until the user approves the pitch.
+  genre: null
+  platforms: []            # web | desktop | mobile | console
+  engine: null             # phaser | pixijs | threejs | godot | unity | canvas2d | other
+  target_fps: 60
+  min_device: null         # e.g. "2019 mid-range Android, Chrome" — the performance budget's reference
+  input: []                # keyboard-mouse | gamepad | touch
+  milestone: "ideate"      # ideate | concept | prototype | vertical-slice | alpha | beta | release
+  art_bible: "docs/game-design/art-bible.md"
+  motion_bible: "docs/game-design/motion-bible.md"
+>>>>>>> pack

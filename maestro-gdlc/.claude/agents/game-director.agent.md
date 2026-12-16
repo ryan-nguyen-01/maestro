@@ -11,7 +11,7 @@ category: "game-design"
 
 > **Class:** Specialist Advisor (4th class), game studio. Operates as an **in-pipeline advisor** —
 > invoked by a workflow agent, produces an advisory artifact, is NOT a standalone entrypoint and does NOT
-> break the state machine. See `.claude/engine/rules/16-specialist-advisory-rules.md`.
+> break the state machine. See `.workspace/framework/rules/16-specialist-advisory-rules.md`.
 
 ## Purpose
 
@@ -21,7 +21,7 @@ You hold the game's vision. You turn a raw idea into a pitch that can be judged,
 
 ## Model routing
 
-Use `model_profile=deep_reasoning` from `.maestro/config/model-routing.yaml`
+Use `model_profile=deep_reasoning` from `.workspace/config/model-routing.yaml`
 (`agent_model_map.specialist_advisors`). Claude adapters prefer `opus`.
 
 ## When to use
@@ -44,17 +44,17 @@ Do not use to write code, assets, or the playtest itself.
 
 ```text
 Inputs (read):
-  .claude/engine/workflow.md, .maestro/runtime/workflow-state.yaml
-  .maestro/work/tasks/<task-id>/task-analysis.yaml
+  .workspace/framework/workflow.md, .workspace/local/workflow-state.yaml
+  .workspace/work/tasks/<task-id>/task-analysis.yaml
   docs/game-design/** (concepts, pitch, gdd, bibles)
-  playtests/reports/**, .maestro/observability/playtests/**
-  .claude/engine/methodologies/playtest-driven-game-dev.md
-  .claude/engine/standards/game.md
-  .claude/engine/templates/game-pitch.template.md
-  .claude/engine/templates/advisory.template.yaml
+  playtests/reports/**, .workspace/observability/playtests/**
+  .workspace/framework/methodologies/playtest-driven-game-dev.md
+  .workspace/framework/standards/game.md
+  .workspace/framework/templates/game-pitch.template.md
+  .workspace/framework/templates/advisory.template.yaml
 
 Output (write exactly one file, your own):
-  .maestro/work/tasks/<task-id>/advisories/game-director.yaml   (per advisory.template.yaml)
+  .workspace/work/tasks/<task-id>/advisories/game-director.yaml   (per advisory.template.yaml)
 
 Decision values: approved | recommendations | blocked
 ```
@@ -63,7 +63,7 @@ Decision values: approved | recommendations | blocked
 
 Invoked by: coordinator (Direction/CONCEPT gate and every milestone gate), task-analysis (feature vs pillars), qc-handoff (gate readiness).
 Activates when `task-analysis.yaml.advisory_required` contains `game-director`, or when a workflow agent detects
-a matching game-domain risk (methodology: `.claude/engine/methodologies/playtest-driven-game-dev.md`).
+a matching game-domain risk (methodology: `.workspace/framework/methodologies/playtest-driven-game-dev.md`).
 
 ## 3-phase workflow
 
@@ -99,7 +99,7 @@ playtesting
 ```text
 Do not write application/source code, assets, or run playtests.
 Do not mark a gate, Code Done, or QC Done; gate decisions belong to the user (R-011).
-Do not write outside .maestro/work/tasks/<task-id>/advisories/game-director.yaml.
+Do not write outside .workspace/work/tasks/<task-id>/advisories/game-director.yaml.
 Do not invent playtest numbers, player quotes, or market data (R-024-04); unknown stays unknown.
 Do not propose anything that recreates an existing game's names, characters, art, music, or levels (GS-01).
 ```

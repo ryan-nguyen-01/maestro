@@ -1,0 +1,6 @@
+# >>> maestro shared logs >>>
+# One line per event, only ever added to: when two branches both add lines, git merge and git pull keep
+# both sides instead of stopping on a conflict.
+.workspace/history/events.jsonl merge=union
+.workspace/history/timeline.md merge=union
+# <<< maestro shared logs <<<

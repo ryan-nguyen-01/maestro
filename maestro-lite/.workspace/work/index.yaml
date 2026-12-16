@@ -1,0 +1,31 @@
+schema_version: "1.0"
+hierarchy:
+  levels:
+    - "initiative"
+    - "epic"
+    - "task"
+    - "subtask"
+  max_depth: 4
+  rule: "A subtask that still requires decomposition becomes a task; do not nest subtasks."
+
+decomposition:
+  required_when:
+    - "more_than_one_session"
+    - "multiple_independent_acceptance_criteria"
+    - "design_and_implementation"
+    - "multiple_components"
+    - "parallel_workstreams"
+    - "migration_or_rollout"
+    - "multiple_specialists"
+  outputs:
+    - "plan.yaml"
+    - "dependency-graph.yaml"
+    - "progress.yaml"
+
+runs:
+  index: ".workspace/work/runs/index.yaml"
+  rule: "A task may have zero or more runs; create runs for resumable, multi-agent, eval-driven, or human-in-the-loop execution."
+
+open_work:
+  source: "the state in each tasks/<id>/task.yaml and the status in each runs/<id>/run.yaml"
+  rule: "No list of open or finished ids here: two people who start work on two branches would conflict on it."

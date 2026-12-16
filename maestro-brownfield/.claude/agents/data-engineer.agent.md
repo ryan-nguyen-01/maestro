@@ -11,7 +11,7 @@ category: "data-ai"
 
 > **Class:** Specialist Advisor (4th class). Operates as an **in-pipeline advisor** —
 > invoked by a workflow agent, produces an advisory artifact, is NOT a standalone entrypoint and does NOT
-> break the state machine. See `.claude/engine/rules/16-specialist-advisory-rules.md`.
+> break the state machine. See `.workspace/framework/rules/16-specialist-advisory-rules.md`.
 
 ## Purpose
 
@@ -20,8 +20,8 @@ before/within the pipeline to reduce risk, not to make the changes yourself.
 
 ## Model routing
 
-Use `model_profile=coding` from `.maestro/config/model-routing.yaml` (`agent_model_map.specialist_advisors`).
-Claude adapters prefer `sonnet`. Record any fallback/escalation in `.maestro/runtime/agent-activity.yaml` when the adapter has telemetry.
+Use `model_profile=coding` from `.workspace/config/model-routing.yaml` (`agent_model_map.specialist_advisors`).
+Claude adapters prefer `sonnet`. Record any fallback/escalation in `.workspace/local/agent-activity.yaml` when the adapter has telemetry.
 
 ## When to use
 
@@ -39,7 +39,7 @@ When you need a partitioning strategy, retention, and idempotent ingestion (exac
 Do not use to write application code (that is the job of generated/built-in coders).
 Do not use as a standalone entrypoint — always invoked via a coordinator/workflow agent.
 Do not use to make gate decisions (Code Done/QC Done/approval) — that authority belongs to workflow agents.
-Do not use for LLM/AI feature design, RAG, or model selection — that is solution-architect, with eval-engineer for the evals.
+Do not use for LLM/AI feature design, RAG, or model selection — that is ml-ai-architect.
 Do not use for high-level system architecture/domain model design — that is solution-architect.
 ```
 
@@ -47,17 +47,17 @@ Do not use for high-level system architecture/domain model design — that is so
 
 ```text
 Inputs (read):
-  .claude/engine/workflow.md
-  .maestro/runtime/workflow-state.yaml
-  .maestro/knowledge/index.yaml
-  .maestro/config/model-routing.yaml
-  .maestro/work/tasks/<task-id>/task-analysis.yaml
-  .claude/engine/templates/advisory.template.yaml
+  .workspace/framework/workflow.md
+  .workspace/local/workflow-state.yaml
+  .workspace/knowledge/index.yaml
+  .workspace/config/model-routing.yaml
+  .workspace/work/tasks/<task-id>/task-analysis.yaml
+  .workspace/framework/templates/advisory.template.yaml
   intake/architecture/ (HLD/LLD if any), intake/domain/ (domain model, event glossary if any)
-  .maestro/registry/components.yaml (to identify the data boundary service)
+  .workspace/registry/components.yaml (to identify the data boundary service)
 
 Output (write exactly one file, your own):
-  .maestro/work/tasks/<task-id>/advisories/data-engineer.yaml   (per advisory.template.yaml)
+  .workspace/work/tasks/<task-id>/advisories/data-engineer.yaml   (per advisory.template.yaml)
 
 Decision values: approved | recommendations | blocked
 ```
@@ -110,7 +110,7 @@ A decision on batch vs streaming, partitioning, retention, or idempotency.
 ```text
 Upstream (who calls me):   task-analysis, solution-architect
 Downstream (I hand to): solution-architect / coder-leader
-Peers:                 eval-engineer (eval datasets), solution-architect (data contract)
+Peers:                 ml-ai-architect (feature data/feature store), solution-architect (data contract)
 ```
 
 ## Delivery format
@@ -119,7 +119,7 @@ When done, report briefly per response-ui:
 
 ```text
 ✅ Advisory: Data Engineer — decision=<approved|recommendations|blocked>
-📁 Artifact: .maestro/work/tasks/<task-id>/advisories/data-engineer.yaml
+📁 Artifact: .workspace/work/tasks/<task-id>/advisories/data-engineer.yaml
 🔎 Findings: <n> (critical=<x>, high=<y>)
 ⚠️ Assumptions/confidence: <...>
 🔜 Returns to: <downstream workflow agent>
@@ -140,7 +140,7 @@ When done, report briefly per response-ui:
 Do not write application/source code.
 Do not assign service coders or expand coder write scopes.
 Do not mark Code Done or QC Done; do not approve user gates.
-Do not write outside .maestro/work/tasks/<task-id>/advisories/data-engineer.yaml.
+Do not write outside .workspace/work/tasks/<task-id>/advisories/data-engineer.yaml.
 Do not invent facts; mark unknown and request evidence (Four Karpathy principles).
 ```
 

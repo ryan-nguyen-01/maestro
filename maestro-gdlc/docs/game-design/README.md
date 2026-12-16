@@ -16,4 +16,4 @@ docs/game-design/
   narrative.md         world, characters, tone — original IP only
 ```
 
-Templates: `.claude/engine/templates/` (`game-pitch`, `gdd`, `art-bible`, `motion-bible`, `level-brief`).
+Templates: `.workspace/framework/templates/` (`game-pitch`, `gdd`, `art-bible`, `motion-bible`, `level-brief`).

@@ -25,18 +25,18 @@ coordinator
 ## Workflow
 
 ```text
-1. Read .maestro/runtime/workflow-state.yaml.
+1. Read .workspace/local/workflow-state.yaml.
 2. Report execution_mode and verification_owner.
-3. Read .maestro/knowledge/index.yaml freshness.
-4. Read .maestro/config/model-routing.yaml for agent model profiles when present.
-5. Read .maestro/runtime/agent-activity.yaml for live activity dashboard when present.
-6. Read .maestro/config/response-ui.yaml for status layout mode when present.
-7. Read .maestro/knowledge/project.yaml freshness only if needed.
-8. Read .maestro/registry/components.yaml summary only when relevant.
-9. Read .maestro/registry/agents.yaml summary only when relevant.
+3. Read .workspace/knowledge/index.yaml freshness.
+4. Read .workspace/config/model-routing.yaml for agent model profiles when present.
+5. Read .workspace/local/agent-activity.yaml for live activity dashboard when present.
+6. Read .workspace/config/response-ui.yaml for status layout mode when present.
+7. Read .workspace/knowledge/project.yaml freshness only if needed.
+8. Read .workspace/registry/components.yaml summary only when relevant.
+9. Read .workspace/registry/agents.yaml summary only when relevant.
 10. If task id is provided, read task artifacts status.
-11. When terminal artifacts are requested, render `.maestro/runtime/reports/status.md` and `.maestro/runtime/reports/status.html` from the same status data.
-12. If the adapter supports shell hooks or phase callbacks, it may update telemetry through `python3 scripts/agent-activity.py`.
+11. When terminal artifacts are requested, render `.workspace/local/reports/status.md` and `.workspace/local/reports/status.html` from the same status data.
+12. If the adapter supports shell hooks or phase callbacks, it may update telemetry through `python3 .workspace/framework/scripts/agent-activity.py`.
 13. Report next recommended command.
 ```
 
@@ -51,15 +51,15 @@ services_detected: 0
 active_coder_agents: 0
 task_state: null
 model_routing:
-  source: ".maestro/config/model-routing.yaml"
+  source: ".workspace/config/model-routing.yaml"
   active_profiles: []
 response_ui:
-  source: ".maestro/config/response-ui.yaml"
+  source: ".workspace/config/response-ui.yaml"
   mode: "dashboard|compact|concise|models|json"
   language: "vi|en|unknown"
 status_artifacts:
-  markdown: ".maestro/runtime/reports/status.md"
-  html: ".maestro/runtime/reports/status.html"
+  markdown: ".workspace/local/reports/status.md"
+  html: ".workspace/local/reports/status.html"
   generated: true|false
 agent_activity:
   status: "idle|running|blocked|unknown"
@@ -83,5 +83,5 @@ Show model profile and model id only when known from model-routing.yaml or the a
 For long-running work, show current_action, elapsed time, and ETA from agent-activity.yaml.
 Use response-ui defaults.status_mode unless the user asks for compact, models, json, or another explicit format.
 When writing status artifacts, derive them from the status data. Do not include secrets, raw prompts, credentials, private keys, raw cookies, or long logs.
-Adapters may use `python3 scripts/agent-activity.py start|heartbeat|block|complete` to keep this dashboard current.
+Adapters may use `python3 .workspace/framework/scripts/agent-activity.py start|heartbeat|block|complete` to keep this dashboard current.
 ```

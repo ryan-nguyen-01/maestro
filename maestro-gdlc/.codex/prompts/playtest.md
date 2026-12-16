@@ -8,7 +8,7 @@ You are running the maestro `/playtest` workflow command inside Codex.
 Follow `.codex/AGENTS.md` (or `AGENTS.md`) routing and the framework rules. Route every
 request through the coordinator model; do not bypass approval gates, security/secret rules,
 or the task-analysis source-edit gate. If the maestro framework files
-(`.claude/engine/`, `.maestro/registry/`, `.maestro/knowledge/`, `.maestro/work/`, `.maestro/runtime/`, `.claude/commands/playtest.md`) are present, defer to them as the
+(`.workspace/framework/`, `.workspace/registry/`, `.workspace/knowledge/`, `.workspace/work/`, `.workspace/local/`, `.claude/commands/playtest.md`) are present, defer to them as the
 authoritative contract — this prompt is a portable mirror.
 
 User input for this command: $ARGUMENTS
@@ -35,8 +35,8 @@ decision; the user decides.
 /playtest plan <milestone>   Write playtests/plans/<milestone>.yaml (playtest-plan.template.yaml): the
                              question, build, participants/bots, tasks, metrics, thresholds — BEFORE playing.
 /playtest run [milestone]    Execute: headless smoke (boot → play → end state), seeded bot soak (N runs),
-                             perf capture in the heaviest scene, python3 scripts/asset-check.py, human
-                             session protocol if planned. Evidence → .maestro/observability/playtests/<run-id>/.
+                             perf capture in the heaviest scene, python3 .workspace/framework/scripts/asset-check.py, human
+                             session protocol if planned. Evidence → .workspace/observability/playtests/<run-id>/.
 /playtest report             playtests/reports/<milestone>.yaml (playtest-report.template.yaml): metrics vs
                              thresholds, findings ranked severity x frequency, pass/pivot/kill input.
 /playtest status             Latest run per milestone, thresholds, open blockers.

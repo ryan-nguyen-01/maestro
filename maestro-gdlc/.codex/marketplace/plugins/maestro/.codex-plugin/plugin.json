@@ -1,6 +1,6 @@
 {
   "name": "maestro",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Coordinator-driven multi-agent workflow skills for software engineering: 192 skills across frameworks, databases, cloud, security, testing, and the maestro workflow.",
   "author": {
     "name": "maestro"
