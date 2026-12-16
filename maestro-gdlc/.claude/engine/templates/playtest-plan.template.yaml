@@ -1,0 +1,37 @@
+# Playtest plan — written BEFORE the session; thresholds never change after results (GS-12, R-019-QC4).
+schema_version: "1.0"
+milestone: "{{prototype | vertical-slice | alpha | beta | release}}"
+build: "{{BUILD_ID}}"
+question: "{{the ONE question this playtest answers}}"
+participants:
+  humans: 0                        # solo project: the user counts, labelled as such
+  profile: "{{first-time | genre fans | kids | …}}"
+  recruitment: "{{how}}"
+bots:
+  smoke: { scenario: "boot → play → end state", seeds: [1] }
+  soak: { runs: 50, seeds: "1..50", policy: "random | scripted | solver" }
+device_profile: "{{min_device from project.yaml}}"
+tasks:
+  - "{{e.g. start a new game and reach the first boss without help}}"
+protocol: "{{silent observation | think-aloud}} — observer notes timestamps, not opinions"
+metrics:
+  - id: crash_free_runs
+    measure: "bot soak runs without crash/softlock"
+    threshold: "= 100%"
+  - id: time_to_first_fun
+    measure: "seconds from start to first core-verb success"
+    threshold: "<= 60"
+  - id: ftue_comprehension
+    measure: "testers who state the goal correctly after 2 min"
+    threshold: ">= 4/5"
+  - id: one_more_go
+    measure: "testers who replay unprompted"
+    threshold: ">= 3/5"
+  - id: fps_p95
+    measure: "frame rate p95 in heaviest scene on device_profile"
+    threshold: ">= 55"
+survey:
+  - "What were you trying to do? (open)"
+  - "Fun 1-7 · Clarity 1-7 · Would play again Y/N"
+telemetry_events: ["session_start", "level_start", "death{cause,pos}", "level_complete{time}", "quit{where}"]
+privacy: "opt-in, no PII, local file only unless the user approves upload (R-013)"
