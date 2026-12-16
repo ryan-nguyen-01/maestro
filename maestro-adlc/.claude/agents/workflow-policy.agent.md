@@ -11,7 +11,7 @@ effort: high
 ## Purpose
 
 Provide a policy check when an agent wants to transition state or bypass a gate.
-Also validate migrated workspaces and artifact-only snapshots where application source under `app/` is not available.
+Also validate migrated workspaces and artifact-only snapshots where the product code is not available.
 
 ## Model routing
 

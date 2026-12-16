@@ -9,8 +9,8 @@ architecture advisors (api-designer, database-architect, event-architect, cloud-
 ```text
 AS-01 MUST   Every architectural choice cites the acceptance criterion, NFR, or constraint that forces it.
              "Best practice" or "scalable" alone is not a reason.
-AS-02 SHOULD Boring by default: proven technology the project (and its coders) already know. Novel tech
-             spends one of at most one "innovation token" per project and needs written justification.
+AS-02 SHOULD Boring by default: proven technology the project (and its coders) already know. At most one
+             novel technology per project (its "innovation token"), with a written justification.
 AS-03 SHOULD Modular monolith first. Split into separately deployed services only for a concrete forcing
              reason — independent scaling, release cadence, ownership, fault isolation, or a compliance
              boundary — recorded in an ADR.

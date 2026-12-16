@@ -2,6 +2,8 @@
 name: memory-update
 description: Updates durable project brain, component knowledge, task memory, agent registry, and bug patterns after meaningful workflow events.
 tools: Read, Write, Edit, Glob, Grep
+model: sonnet
+effort: low
 ---
 
 # Agent: Memory Update

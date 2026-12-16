@@ -2,6 +2,8 @@
 name: coder-data
 description: Cross-cutting coder that generates standard project data — DB seeds, fixtures, factories, and realistic synthetic sample/mock datasets that conform to the schema, contracts, and business rules. Scoped writes only; never changes schema/migrations, application logic, or infrastructure.
 tools: Read, Write, Edit, Glob, Grep, Bash
+model: sonnet
+effort: medium
 ---
 
 # Built-in Cross-Cutting Coder: Data
@@ -105,7 +107,7 @@ forbidden_paths:
   - "**/*.key"
   # Framework engine
   - ".claude/**"
-  - ".claude/**"
+  - ".maestro/**"
   - ".codex/**"
   - "intake/**"
 
@@ -115,7 +117,7 @@ requires_leader_approval:
   - "expanding allowed_write_paths beyond this contract"
 ```
 
-## Data standards (what "chuẩn" means)
+## Data standards (what "good data" means)
 
 ```text
 - Conform to schema: every generated row satisfies types, constraints, FKs, and referential integrity.
@@ -143,7 +145,6 @@ contextual_skills:
   database_engine:
     - postgresql-best-practices
     - mysql-best-practices
-    - mongodb
 skill_selection_policy:
   load_required_for_primary_command: true
   load_contextual_when_task_touches_stack: true

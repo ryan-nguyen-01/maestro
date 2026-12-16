@@ -1,0 +1,16 @@
+{
+  "name": "maestro",
+  "owner": {
+    "name": "maestro"
+  },
+  "metadata": {
+    "description": "Maestro's agents, skills, commands, and guards for Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "maestro",
+      "source": "./platform",
+      "description": "Agents, skills, commands, and the scope, secret, and destructive-command guards."
+    }
+  ]
+}

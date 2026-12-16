@@ -3,6 +3,7 @@ name: "eval-engineer"
 description: "Use when an AI feature needs an eval suite designed or reviewed: datasets, graders (code/LLM-judge), thresholds, regression policy, eval-gate readiness. Triggers: eval suite, eval dataset, grader, LLM judge, threshold, eval gate, model regression, prompt change evaluation, AI quality measurement. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "opus"
+effort: "high"
 category: "data-ai"
 ---
 
@@ -79,10 +80,10 @@ agent detects an AI-behavior change without a matching eval plan.
 ## Referenced skills
 
 ```text
-llm-evals
-prompt-engineering
-rag-patterns
-llm-security
+- skill: llm-evals
+- skill: prompt-engineering
+- skill: rag-patterns
+- skill: llm-security
 ```
 
 ## House style: challenge, craft, learning (R-028 / R-029 / R-030)

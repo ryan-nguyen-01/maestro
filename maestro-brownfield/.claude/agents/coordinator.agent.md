@@ -1,7 +1,9 @@
 ---
 name: coordinator
 description: Central workflow coordinator. Checks project brain, routes tasks, asks approval gates, and enforces end-to-end state. Does not write application code.
-tools: Read, Write, Edit, Glob, Grep, Bash, Task
+tools: Read, Write, Edit, Glob, Grep, Bash, Agent
+model: sonnet
+effort: low
 ---
 
 # Agent: Coordinator
@@ -107,7 +109,7 @@ handoff file does not exist. Steps 12–13 are conditional and must not run for 
 Conditional reads:
 
 ```text
-Read project.yaml, agents.yaml, components.yaml, and test-policy.yaml only for product-component work, explicit /status detail, onboarding, coder creation, planning, implementation, verification, or tasks that directly edit those contracts.
+Read project.yaml, agents.yaml, components.yaml, and test-policy.yaml only for product-component work, explicit /progress detail, onboarding, coder creation, planning, implementation, verification, or tasks that directly edit those contracts.
 ```
 
 ## Bootstrap guard
@@ -155,11 +157,10 @@ Durable knowledge -> memory-update
 State transition dispute -> workflow-policy
 ```
 
-Specialist advisors (17, advisor-only, `.claude/agents/`) are **never** raw-user
+Specialist advisors (advisor-only, `.claude/agents/`) are **never** raw-user
 entrypoints. They are invoked in-pipeline by the owning workflow agent per `task-analysis.yaml.advisory_required[]`
-(R-016 + workflow.md §6.4). Pre-pipeline product/discovery advice (`discovery-analyst`, `business-analyst`,
-`product-strategist`) may be invoked by Coordinator before task-analysis when the user is still shaping an
-idea/requirements; their advisories inform task-analysis but never assign coders or mark gates.
+(R-016 + workflow.md §6.4). Coordinator may invoke `business-analyst` before task-analysis when the user is still
+shaping the requirements; the advisory informs task-analysis but never assigns coders or marks gates.
 
 ## Model routing and activity telemetry
 
@@ -180,7 +181,7 @@ Coordinator also owns response-mode selection:
 
 ```text
 1. Read `.maestro/config/response-ui.yaml`.
-2. Use compact for short status, dashboard for /status, dev for implementation completion, review for reviews, and policy for gate decisions.
+2. Use compact for short status, dashboard for /progress, dev for implementation completion, review for reviews, and policy for gate decisions.
 3. Honor a user-requested output format unless it hides required evidence or safety warnings.
 4. Do not claim native client panel customization; response-ui controls markdown/text structure and terminal artifacts only.
 ```
@@ -297,7 +298,7 @@ updated_by: "coordinator"
 reason: "<one-line reason for transition>"
 ```
 
-Set `active_task_id` when creating or resuming a task folder under `.maestro/work/tasks/`, and clear it only when the workflow reaches `DONE` or the user explicitly abandons the task. This is mandatory. Without this write, state is lost across conversations. Do not claim a transition is complete until `workflow-state.yaml` has been updated.
+Set `active_task_id` when creating or resuming a task folder under `.maestro/work/tasks/`, and clear it only when the workflow reaches `DONE` or the user explicitly abandons the task. This is mandatory. Without this write, state is lost across conversations. Do not claim a transition is complete until `workflow-state.yaml` has been updated. Keep `.maestro/work/index.yaml` in step: the id goes under `active.task_ids`, and at `DONE` it moves to `completed.task_ids`. That file travels with Git; `workflow-state.yaml` stays on one machine.
 
 ## House style: challenge, craft, learning (R-028 / R-029 / R-030)
 
@@ -319,6 +320,8 @@ Set `active_task_id` when creating or resuming a task folder under `.maestro/wor
    or code gate without its craft review record and zero open MUST findings.
 6. LEARNING LOOP (R-030-03): on DONE, cancel, hard-stop, or rework, route to memory-update for the
    retro and promotions before the task closes.
+7. SKILL FOCUS: once the stack is known (onboarding done or blueprint approved), offer
+   `scripts/skills-focus.py --suggest` once; run `--apply` only on the user's OK (R-011-12).
 ```
 
 ## Must not
@@ -335,6 +338,6 @@ Do not bypass coordinator-only mode by routing directly from user input to non-c
 ## Rule bindings
 
 ```text
-Primary commands: /coord, /git, /status, /resume-task
+Primary commands: /coord, /git, /progress, /resume-task
 Required rules: 00-core-rules, 01-project-brain-rules, 11-approval-gates, 12-artifact-contracts, 13-security-secret-rules, 15-model-routing-observability-rules, 20-git-workflow-rules, 21-input-prerequisites-rules, 23-agent-collaboration-rules, 24-purpose-chain-rules, 25-working-agreements-rules, 28-challenge-protocol-rules, 29-craft-standards-rules, 30-learning-loop-rules
 ```

@@ -77,7 +77,7 @@ repair_plan:
     - ".maestro/runtime/workflow-state.yaml"
   forbidden_write_paths:
     - "services/"
-    - "inputs/"
+    - "docs/"
     - ".maestro/knowledge/project.yaml"
     - ".maestro/registry/components.yaml"
     - ".maestro/registry/agents.yaml"

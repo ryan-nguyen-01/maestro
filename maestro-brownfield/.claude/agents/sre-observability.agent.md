@@ -3,6 +3,7 @@ name: "sre-observability"
 description: "Use when a task touches monitoring/alerting strategy, SLO/SLI design, logging & tracing, incident-response runbooks, deployment safety, or cost/observability tradeoffs. Triggers: observability, monitoring, alerting, SLO, SLI, logging, tracing, runbook, incident, on-call, deployment safety, rollout, error budget, dashboard. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "sonnet"
+effort: "medium"
 category: "ops-devex"
 ---
 
@@ -101,10 +102,10 @@ Typical triggers:
 ## Referenced skills
 
 ```text
-cloudwatch                      ← logs, metrics, alarms, dashboards, Insights queries
-cost-optimization               ← retention/sampling/cardinality and observability cost tradeoffs
-docker                          ← container health checks, logging drivers, deployment safety
-kubernetes-knowledge-patch      ← probes, rollout strategy, HPA, deployment safety on K8s
+- skill: cloudwatch                   # logs, metrics, alarms, dashboards, Insights queries
+- skill: cost-optimization            # retention, sampling, and cardinality against cost
+- skill: docker                       # health checks, logging drivers, deployment safety
+- skill: kubernetes-knowledge-patch   # probes, rollout strategy, HPA
 ```
 
 ## Integration & handoff

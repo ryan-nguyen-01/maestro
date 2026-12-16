@@ -40,6 +40,13 @@ R-020-08: Never commit secrets, credentials, .env values, raw tokens, or large l
   Respect .gitignore; runtime/session state is already ignored. Stage only files relevant to the task.
 R-020-09: If the directory is not a git repo, ask the user before running `git init`. Do not commit
   pre-existing unrelated changes you did not make — surface them instead.
+R-020-14: NESTED REPOSITORIES. A component that has its own `.git` (an existing project copied into
+  source/<app>/, apps/<app>/, or installed in place) IS the git repository for that component: every
+  branch, commit, and PR for it runs INSIDE that folder (`git -C <component-root> ...`). Onboarding
+  records it as `git_root` on the component in the registry. Never `git init` a workspace root that
+  contains nested repositories, never commit a nested repo as a gitlink, and never move or delete a
+  nested `.git`. If several components have their own repos, each task branches in each repo it
+  touches, with the same branch name.
 ```
 
 ## Outward-facing git (explicit user approval — gated)

@@ -32,7 +32,7 @@ alternative, recommendation — and are held under pushback unless new evidence 
 | Data pipeline, ETL, streaming, analytics schema | `data-engineer` | data-ai | sonnet | task-analysis, solution-architect |
 | AI/LLM architecture, RAG, eval, model selection | `ml-ai-architect` | data-ai | opus | solution-architect, task-analysis |
 | Monitoring, SLO, tracing, incident runbook | `sre-observability` | ops-devex | sonnet | dev-verification, coder-leader |
-| Docs, API docs, README, changelog, ADR | `technical-writer` | ops-devex | haiku | memory-update, coder-leader |
+| Docs, API docs, README, changelog, ADR | `technical-writer` | ops-devex | sonnet | memory-update, coder-leader |
 | Migration/upgrade/refactor planning, tech-debt | `migration-strategist` | ops-devex | opus | task-analysis, coder-leader |
 | Technology evaluation, library comparison, spike | `tech-researcher` | research-qa | opus | task-analysis, solution-architect |
 | Test strategy, test-case design, coverage (advises qc) | `qa-strategist` | research-qa | sonnet | task-analysis, qc-handoff |

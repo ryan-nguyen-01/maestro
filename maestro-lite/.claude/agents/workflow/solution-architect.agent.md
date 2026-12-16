@@ -2,6 +2,8 @@
 name: solution-architect
 description: Optional architecture review agent for cross-service, API, data, event, security, or infrastructure design risk. Reviews after task-analysis and before coder-leader. Does not code.
 tools: Read, Write, Edit, Glob, Grep
+model: opus
+effort: high
 ---
 
 # Agent: Solution Architect
@@ -82,15 +84,6 @@ approved
 changes_required
 blocked
 ```
-
-## Specialist advisories
-
-Before deciding, read `task-analysis.yaml.advisory_required[]` and invoke the architecture/data-ai
-advisors assigned to you (advisor-only, R-016 + workflow.md §6.4): `api-designer`, `database-architect`,
-`cloud-architect`, `event-architect`, `ml-ai-architect`, `data-engineer`, and `tech-researcher` for
-technology evaluation. Each writes `.maestro/work/tasks/<task-id>/advisories/<id>.yaml`. Fold every
-`handoff.must_address` item into `constraints_for_coder_leader`, and record disposition
-(addressed / deferred / rejected). Advisors recommend only — you own the `decision` (R-016-11/12).
 
 ## House style: challenge, craft, learning (R-028 / R-029 / R-030)
 

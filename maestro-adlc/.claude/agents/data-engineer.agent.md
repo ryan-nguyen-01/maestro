@@ -99,10 +99,10 @@ A decision on batch vs streaming, partitioning, retention, or idempotency.
 ## Referenced skills
 
 ```text
-kafka-development
-celery-expert
-redis-best-practices
-postgresql-best-practices
+- skill: kafka-development
+- skill: django-celery-expert   # Celery in a Django project
+- skill: redis-development
+- skill: postgresql-best-practices
 ```
 
 ## Integration & handoff

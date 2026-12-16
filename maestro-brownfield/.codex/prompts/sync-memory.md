@@ -86,7 +86,7 @@ Added 1-3 specific files to intake/          | /sync-memory --files intake/api/o
 Added many files / new subdir in intake/     | /sync-memory --scan --inputs
 Replaced PRD or product pivot                | /sync-memory --scan --inputs
 Source code structure also changed           | /onboard --refresh <component> (heavier)
-Stack/source/test-policy all changed       | /onboard                       (full rescan)
+Stack/services/test-policy all changed  | /onboard                       (full rescan)
 ```
 
 If source structure, stack, component boundary, or test policy changed, prefer `/sync-memory --scan --components <component>` or `/onboard --refresh <component>`. For small updates, prefer `/sync-memory --files <paths>` to avoid token-heavy scans.

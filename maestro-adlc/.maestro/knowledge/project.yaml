@@ -86,30 +86,18 @@ freshness:
   memory_epoch: 1
   stale: true
   stale_reasons:
-    - "Shared knowledge lives under .maestro/knowledge, work evidence under .maestro/work, and local execution state under .maestro/runtime."
-    - "Run /onboard or /sync-memory --refresh-index after adding real component projects."
-  partial_rescan_targets:
-    - ".claude/engine"
-    - ".maestro/knowledge"
-    - ".maestro/registry"
-    - ".claude/agents"
-    - ".claude/skills"
-    - ".claude/commands"
+    - "Not onboarded yet: run /onboard once the product has code or reference docs."
+  partial_rescan_targets: []
   # Drift detection fields consumed by Coordinator startup.
   last_indexed_at: ""
   stale_after_days: 14
-  tracked_paths:
-    - "services"
-    - "inputs"
-    - ".claude/agents"
-    - ".claude/engine/rules"
-    - ".claude/engine/templates"
+  tracked_paths: []               # empty = the scan_roots of .maestro/registry/components.yaml and inputs.root (R-001-13)
   last_drift_check_at: ""
   last_drift_check_result: "unknown"
 
 # User-provided reference docs scanned by Onboarding (R-002-09..12).
 inputs:
-  root: "inputs"
+  root: "docs"
   index: ".maestro/registry/inputs.yaml"
   categories: ["product", "architecture", "api", "domain", "runbooks", "misc"]
   last_scanned_at: ""
@@ -130,7 +118,7 @@ service_boundaries:
   catalog: ".maestro/registry/components.yaml"
   agent_registry: ".maestro/registry/agents.yaml"
   test_policy: ".maestro/knowledge/test-policy.yaml"
-  rule: "Product code lives in the component path registered in .maestro/registry/components.yaml. Shared control-plane data lives under .claude; local execution state lives under .maestro/runtime."
+  rule: "Product code lives in the component path registered in .maestro/registry/components.yaml. Shared control-plane data lives under .maestro; local execution state lives under .maestro/runtime."
 
 policies:
   workflow: "end-to-end"

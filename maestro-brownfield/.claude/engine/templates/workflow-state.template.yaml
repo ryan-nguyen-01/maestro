@@ -1,7 +1,7 @@
 version: 1
-access_mode: "guarded"                       # guarded | fullaccess — tool-permission posture only (R-011-14), switch via /access
+access_mode: "guarded"                       # guarded | fullaccess — tool-permission posture only (R-011-14), switch via /access-mode
 default_execution_mode: "assisted"          # direct | assisted | governed
-active_execution_mode: null
+active_execution_mode: null                 # the same values, for the active task
 verification_owner: "shared"                # agent | user | shared
 current_state: "NEW"
 active_task_id: null

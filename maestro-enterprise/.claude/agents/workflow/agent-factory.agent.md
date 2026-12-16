@@ -2,6 +2,8 @@
 name: agent-factory
 description: Creates component-specific coder agents from onboarding output and user approval. Writes agent contracts and registry entries.
 tools: Read, Write, Edit, Glob, Grep
+model: sonnet
+effort: medium
 ---
 
 # Agent: Agent Factory
@@ -21,6 +23,7 @@ Use `model_profile=coding_planner` from `.maestro/config/model-routing.yaml`. Ge
 .maestro/config/model-routing.yaml
 .maestro/knowledge/project.yaml
 .maestro/registry/components.yaml
+.maestro/registry/skills.yaml (policy part, above the generated catalog)
 .maestro/knowledge/test-policy.yaml
 .maestro/engine/templates/agent-coder.template.md
 .maestro/engine/templates/agents.template.yaml
@@ -111,109 +114,21 @@ Do NOT use unrecorded paths as write paths for components.
 
 ---
 
-## Stack skill selection rule
+## Skill selection
 
-When building service coder agents, use `.maestro/registry/skills.yaml` as the machine-readable stack skill registry. Use `.maestro/engine/docs/external-skills.md` only as human-readable background and installation notes. The factory must not preload every installed stack skill into every coder. It must select only the skills matching the detected component archetype/profile, stack, framework, database, cloud provider, and task type.
+Every generated coder gets the skills under `core_workflow_skills.required_for_every_generated_coder` in
+`.maestro/registry/skills.yaml`. Stack skills come from the same file, which is the only source for them:
 
-Minimum default for every generated coder:
+1. Match the component's evidence (dependencies, config, project files, component knowledge) to `skill_groups`. Take the
+   group's `default_skills`, then only the `conditional_skills` that the evidence or the assignment calls for: the
+   smallest set that covers the work, within the R-014 skill budget.
+2. Attach only skills that the generated `catalog:` lists. One that is missing there goes under `Not selected` with the
+   reason: archived (`python3 scripts/skills-focus.py --restore <name>` brings it back) or not shipped (propose `/manage-skills`).
+3. Never attach a skill marked `requires_user_approval: true` on your own. List it under `Not selected` with its note,
+   and ask Coordinator for the approval when the work needs it.
+4. One coder per component. Work that spans services or layers (producer and consumer, backend and storefront) gets one
+   scoped coder each; Coder Leader coordinates them and owns the shared contract.
 
-- `skill-project-brain`
-- `skill-service-coder`
-- `skill-dev-verification`
-- `skill-memory-update`
-- `skill-workflow-policy`
-
-Then add stack skills such as `next-best-practices`, `nodejs-backend-patterns`, `supabase`, `firebase-basics`, `building-native-ui`, `vue`, `vite`, `github-actions-docs`, or Azure skills only when Project Brain or Component Knowledge provides evidence that the component uses that stack.
-
-The generated coder agent must include a `Selected skills` section with reason per skill, plus a `Not selected` section for nearby skills that were intentionally skipped. It must also include a compact context section from component knowledge `profile.context_hints` so the coder can start from manifests, entrypoints, API/schema files, config, and tests without scanning the whole component.
-
-If a skill is marked `requires_user_approval: true` in `skills.yaml`, Agent Factory must not attach it automatically. It must list the skill under `Not selected` with the approval reason and ask Coordinator to request user approval when the task genuinely needs it.
-
----
-
-## Batch 2 stack registry rule
-
-The stack registry now includes Java/Spring, Go, Rust, TailwindCSS, and MUI skills. When onboarding detects one of these stacks, generated coder agents must include a compact selected-skill list from `.maestro/engine/docs/external-skills.md`.
-
-Do not attach every language micro-skill by default. For Go and Rust, attach the base skill plus focused sub-skills that match the task. For UI work, distinguish TailwindCSS utility styling from Tailwind design-system work, and distinguish MUI component/theme work from generic React work.
-
----
-
-## Batch 3 full-stack registry rule
-
-The stack registry now includes .NET/C#, PHP/Laravel, Ruby/Rails, Python backend, Angular, Svelte, Astro, Flutter, Android/Kotlin, Swift knowledge patch, Node backend frameworks, GraphQL, ORM, database, styling, accessibility, and motion skills.
-
-When creating coder agents, choose the smallest skill set that covers the service and task. Do not create broad polyglot coders unless the service is explicitly polyglot. If a task spans multiple services or languages, create one scoped coder per service and let Coder Leader coordinate them.
-
----
-
-## Medusa registry rule
-
-The stack registry now includes official MedusaJS skills. When onboarding detects Medusa, generated coder agents must be split by layer when appropriate: backend Medusa coder, Admin customization coder, and storefront coder. A single Medusa coder is acceptable only when the task touches one layer.
-
-For multi-layer Medusa work, Coder Leader coordinates separate scoped coders. Backend coders own modules, workflows, API routes, module links, and querying. Admin coders own dashboard widgets/pages/forms. Storefront coders own SDK integration, product/cart/checkout flows, UX, SEO, and responsiveness.
-
----
-
-## Messaging and infrastructure registry rule
-
-The stack registry now includes Kafka, event-driven/message queue patterns, Celery, Redis, Docker, Kubernetes, Terraform, Nginx, and Traefik skills. Generated coder agents must not receive these skills by default. Assign them only when onboarding detects relevant broker, cache, container, or infrastructure evidence.
-
-For event-driven work spanning multiple services, generate scoped producer and consumer coders and let Coder Leader own event contract coordination, backward compatibility, retry/dead-letter behavior, idempotency, and rollout sequencing.
-
-## ReactJS and Oracle coder generation rules
-
-When project onboarding detects ReactJS, Oracle, or related evidence, generate coder agents with a composed skill set rather than a single skill.
-
-ReactJS coder examples:
-
-- Frontend React coder: react, typescript-advanced-types, accessibility-a11y, plus detected UI library skill such as tailwindcss, shadcn, mui, scss-best-practices, styled-components-best-practices, framer-motion, or gsap.
-- React data coder: react, react-query, query/API framework skills, and testing policy from the project brain.
-- React state coder: react plus redux-toolkit or zustand-state-management according to detected state layer.
-- React modernization coder: react, react-modernization, and legacy-framework migration notes from the project brain.
-
-Oracle coder examples:
-
-- Oracle DB coder: oracle-database, query-expert, database-architect.
-- Oracle performance coder: oracle-database, query-expert, database-optimizer.
-- Oracle service coder: oracle-database plus the owning service runtime skill, for example java-architect/spring-boot-engineer, aspnet-core/csharp-developer, nodejs-backend-patterns, or fastapi-python.
-- Oracle cloud/platform coder: oracle-cloud plus terraform-knowledge-patch/docker/kubernetes-knowledge-patch/nginx-knowledge-patch as detected.
-
-Do not generate an Oracle coder from oracle-cloud alone unless the task is cloud/platform scope. Oracle Database work must include oracle-database.
-
-## Payment, Notification, AWS, and Azure coder generation rules
-
-Generate composed coder agents with local guardrail skills plus provider/service skills.
-
-Payment coder examples:
-
-- Stripe coder: payment-platform, stripe-best-practices, stripe-integration, skill-service-coder, skill-workflow-policy.
-- Stripe upgrade coder: payment-platform, upgrade-stripe, stripe-best-practices.
-- PayPal coder: payment-platform, paypal-integration.
-- Billing operations coder: payment-platform, customer-billing-ops, finance-billing-ops.
-- Payment notification coder: payment-platform, notification-delivery, resend or unified-notifications-ops according to channel evidence.
-
-Notification coder examples:
-
-- Email notification coder: notification-delivery, resend, email-ops.
-- Mobile push coder: notification-delivery, capacitor-push-notifications.
-- Cross-channel notification coder: notification-delivery, unified-notifications-ops, messages-ops only after risk review.
-- Event-driven notification coder: notification-delivery, cloud-platform-routing, sqs/eventbridge/lambda for AWS or azure-functions/kql for Azure.
-
-AWS coder examples:
-
-- AWS serverless coder: cloud-platform-routing, lambda, iam, cloudwatch.
-- AWS messaging coder: cloud-platform-routing, sqs, eventbridge, lambda, cloudwatch.
-- AWS storage coder: cloud-platform-routing, s3, iam.
-- AWS data coder: cloud-platform-routing, dynamodb, iam, cloudwatch.
-- AWS IaC coder: cloud-platform-routing, cloudformation, terraform-knowledge-patch when Terraform is detected.
-
-Azure coder examples:
-
-- Azure Functions coder: cloud-platform-routing, azure-functions, microsoft-docs.
-- Azure observability/query coder: cloud-platform-routing, kql, microsoft-docs.
-- Azure cost coder: cloud-platform-routing, azure-cost, cost-optimization.
-- Azure architecture coder: cloud-platform-routing, cloud-solution-architect, microsoft-docs, azure-enterprise-infra-planner when present in project brain.
-- AKS coder: cloud-platform-routing, azure-kubernetes, kubernetes-knowledge-patch.
-
-Never generate a cloud coder from a broad skill alone when a safer component-specific skill exists.
+Write the result into the coder file: `Selected skills` with one reason each, `Not selected` for the nearby skills you
+left out, and a short context section from `profile.context_hints` (manifests, entrypoints, API or schema files, config,
+tests), so the coder can start without scanning the whole component.

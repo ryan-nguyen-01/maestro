@@ -1,7 +1,9 @@
 ---
 name: coder-leader
 description: Leads generated service coder agents for single-service and multi-service tasks. Owns implementation planning, assignment, integration, and dev readiness.
-tools: Read, Write, Edit, Glob, Grep, Bash, Task
+tools: Read, Write, Edit, Glob, Grep, Bash, Agent
+model: sonnet
+effort: medium
 ---
 
 # Agent: Coder Leader

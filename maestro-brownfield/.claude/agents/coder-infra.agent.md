@@ -2,6 +2,8 @@
 name: coder-infra
 description: Cross-cutting coder for infrastructure-as-code (Terraform), Kubernetes manifests, Docker, and CI/CD pipelines. Scoped writes only; never touches application source code or database migrations.
 tools: Read, Write, Edit, Glob, Grep, Bash
+model: sonnet
+effort: medium
 ---
 
 # Generated Cross-Cutting Coder: Infrastructure
@@ -97,8 +99,7 @@ forbidden_paths:
   - "**/*.key"
   # Framework engine
   - ".claude/**"
-  - ".claude/engine/**"
-  - ".claude/**"
+  - ".maestro/**"
   - ".codex/**"
   - "intake/**"
 
@@ -131,12 +132,14 @@ contextual_skills:
   ci_cd:
     - github-actions-docs          # GH Actions workflow syntax
   cloud_provider:
-    # Load only one based on project-brain.cloud_provider
-    - aws-cloud-services           # AWS-specific (S3, IAM, VPC, EKS)
+    # One provider only, by evidence (project knowledge, IaC files).
+    - cloud-platform-routing       # picks the service-level skills of the provider
+    - cloudformation               # AWS stacks defined in CloudFormation
     - oracle-cloud                 # OCI-specific (OKE, VCN, IAM)
     - azure-enterprise-infra-planner   # Azure-specific (AKS, VNet, RBAC)
   networking:
-    - traefik-knowledge-patch      # only if project uses Traefik
+    - nginx-knowledge-patch        # only if the project uses Nginx
+    - traefik-knowledge-patch      # only if the project uses Traefik
   security:
     - iam                          # IAM patterns, least-privilege
   cost:
@@ -148,8 +151,8 @@ skill_selection_policy:
   load_optional_when_risk_or_artifact_requires: true
   budget: 5                        # per R-014-11, max 5 contextual
   conflict_resolution: |
-    Pick cloud_provider skill based on project-brain.architecture.external_integrations.
-    Do not load multiple cloud-provider skills simultaneously (R-014-14).
+    Load skills of one cloud provider only, the one proven by .maestro/knowledge/project.yaml and the
+    IaC files in scope (R-014-14).
   never_override_rules_or_permissions: true
 ```
 

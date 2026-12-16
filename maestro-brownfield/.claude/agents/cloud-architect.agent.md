@@ -3,6 +3,7 @@ name: "cloud-architect"
 description: "Use when designing or reviewing cloud topology: landing zone, IAM/RBAC, networking, serverless vs containers, multi-region/DR, Well-Architected review. Triggers: cloud topology, landing zone, IAM, RBAC, networking, VPC, serverless, containers, multi-region, DR, Well-Architected. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "opus"
+effort: "high"
 category: "architecture"
 ---
 
@@ -96,11 +97,12 @@ Typical triggers:
 ## Referenced skills
 
 ```text
-- skill: cloud-solution-architect
-- skill: aws-cloud-services
-- skill: cloud-platform-routing
+- skill: cloud-platform-routing       # start here: picks the service-level skills of the provider
+- skill: cloud-solution-architect     # Azure reference architectures
 - skill: serverless
 - skill: microservices
+- skill: terraform-knowledge-patch    # IaC
+- skill: kubernetes-knowledge-patch   # K8s
 ```
 
 ## Integration & handoff

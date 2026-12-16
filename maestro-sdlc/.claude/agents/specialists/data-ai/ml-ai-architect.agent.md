@@ -3,6 +3,7 @@ name: "ml-ai-architect"
 description: "Use when a task touches LLM/AI feature architecture, prompt/agent design, RAG, eval strategy, model selection, cost/latency tradeoffs, or guardrails. Triggers: LLM, AI feature, prompt, agent design, RAG, retrieval, eval, evaluation, model selection, cost latency, guardrails, hallucination, embeddings, vector store. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "opus"
+effort: "high"
 category: "data-ai"
 ---
 
@@ -98,9 +99,12 @@ A decision on model selection, cost/latency budget, or prompt/agent orchestratio
 ## Referenced skills
 
 ```text
-claude-api
-microsoft-foundry
-developing-genkit-js
+- skill: rag-patterns
+- skill: llm-security
+- skill: llm-evals
+- skill: microsoft-foundry      # Azure AI
+- skill: developing-genkit-js   # Firebase Genkit
+- built-in: claude-api (comes with Claude Code)
 ```
 
 ## Integration & handoff

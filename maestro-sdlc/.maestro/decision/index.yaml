@@ -1,14 +1,7 @@
 schema_version: "1.0"
 role: "decision-index"
 records_root: "docs/architecture/decisions"
-decisions:
-  - id: "MAESTRO-ADR-001"
-    title: "Use .maestro as the single product-development control plane"
-    status: "accepted"
-    path: "docs/architecture/decisions/MAESTRO-ADR-001-aw-control-plane.md"
-    related_designs:
-      - "MAESTRO-HLD-001"
-    related_tasks: []
+decisions: []
 
 statuses:
   - "proposed"

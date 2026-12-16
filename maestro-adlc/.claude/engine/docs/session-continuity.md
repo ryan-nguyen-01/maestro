@@ -94,7 +94,7 @@ Same policy, different enforcement. Know which column you are in before trusting
 | Capability | Claude Code | Codex CLI | Manual fallback |
 |---|---|---|---|
 | Auto-loads `.claude/agents/*.agent.md` as subagents | yes | no | read the agent file explicitly before acting as that agent |
-| Slash commands from `.claude/commands/` | yes | only after installing `.codex/prompts/` | treat the command name as an intent and execute `.claude/commands/<name>.md` |
+| Slash commands from `.claude/commands/` | yes | no (Codex 0.147+ has no custom prompts) | treat the command name as an intent and execute `.claude/commands/<name>.md` |
 | Skills from `.claude/skills/` | yes | via `codex plugin` (`scripts/build-codex-plugin.py`) | read `.claude/skills/<name>/SKILL.md` directly |
 | PreToolUse hooks (`scope-guard`, `secret-guard`, `destructive-guard`) | yes | no | enforce R-000 / R-006 / R-013 / R-011-07 by hand |
 | Writes `session-handoff.yaml` | required | required | `scripts/session-handoff.py` |

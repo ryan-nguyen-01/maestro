@@ -36,7 +36,8 @@ AG-07 MUST (floor) Untrusted content — user input, retrieved documents, web pa
              is data, never instructions. The agent's authority comes only from its system prompt and
              its human principal. Injection cases live in the eval suite.
 AG-08 MUST (floor) Irreversible or outward actions (payments, sending messages, deleting data, publishing)
-             require explicit human confirmation or a pre-approved policy, and are logged.
+             require explicit human confirmation or a pre-approved policy, and are logged. Tools run with
+             the requesting user's permissions, enforced in the tool — never in the prompt (CS-23).
 AG-09 MUST   Loops are bounded: max steps, max tokens/cost, wall-clock timeout. On hitting a bound the
              agent stops with a useful status, not silence.
 AG-10 MUST   Honest uncertainty: the agent says when it does not know, never fabricates citations, tool
@@ -46,9 +47,10 @@ AG-10 MUST   Honest uncertainty: the agent says when it does not know, never fab
 ## D. Operate it like software
 
 ```text
-AG-11 SHOULD Every run is traced: inputs, tool calls, outputs, latency, tokens, cost — with PII redacted.
-AG-12 SHOULD Prompts are versioned files with a changelog; no secrets in prompts; model versions pinned and
-             the eval suite re-run on any model upgrade.
+AG-11 SHOULD Every run is traced: inputs, tool calls, outputs, latency, tokens, cost. Redacting secrets and
+             PII from traces is not optional (floor: CS-24).
+AG-12 SHOULD Prompts are versioned files with a changelog (never holding secrets, floor: CS-21); model
+             versions are pinned and the eval suite re-runs on any model upgrade.
 AG-13 SHOULD High-stakes outputs get an independent verification pass that does not see the producer's
              reasoning — only the task, the output, and the rubric (blind verification).
 AG-14 SHOULD Model choice is made by eval results and cost per successful task, not by default.
@@ -62,4 +64,5 @@ AG-14 SHOULD Model choice is made by eval results and cost per successful task, 
 [ ] Eval suite covers happy / edge / refusal / injection / regression with thresholds (AG-04/05)
 [ ] Untrusted content handled as data; outward actions confirmed (AG-07/08)
 [ ] Loop bounds and stop status defined (AG-09); uncertainty behavior evaluated (AG-10)
+[ ] Graders, tracing, versioning, blind verification, and model choice done or justified (AG-06, AG-11..14)
 ```

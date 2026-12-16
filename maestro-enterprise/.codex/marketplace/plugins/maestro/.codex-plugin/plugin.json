@@ -1,7 +1,7 @@
 {
   "name": "maestro",
   "version": "1.8.0",
-  "description": "Coordinator-driven multi-agent workflow skills for software engineering: 231 skills across frameworks, databases, cloud, security, testing, and the maestro workflow.",
+  "description": "Coordinator-driven multi-agent workflow skills for software engineering: 179 skills across frameworks, databases, cloud, security, testing, and the maestro workflow.",
   "author": {
     "name": "maestro"
   },
@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "Maestro",
     "shortDescription": "Multi-agent workflow skills",
-    "longDescription": "The skill layer of the maestro framework: 231 composable skills (frameworks, databases, cloud, security, testing) plus the 12 workflow skills. Use inside the maestro repo for the full coordinator-driven workflow.",
+    "longDescription": "The skill layer of the maestro framework: 167 composable technical skills (frameworks, databases, cloud, security, testing) plus the 12 workflow skills. Use inside the maestro repo for the full coordinator-driven workflow.",
     "developerName": "maestro",
     "category": "Developer Tools",
     "capabilities": [

@@ -72,6 +72,6 @@ prerequisites are unmet.
 ```text
 - direct/trivial work the user explicitly scopes may proceed with the user as the source of missing facts,
   recorded as an assumption (still never invent secrets, contracts, or acceptance criteria).
-- autopilot (/ship) satisfies prerequisites in order via the blueprint gate and the pipeline; if it cannot
+- autopilot satisfies prerequisites in order via the blueprint gate and the pipeline; if it cannot
   produce a prerequisite without the user (real credential, business decision), it hits a hard-stop (R-019-05).
 ```

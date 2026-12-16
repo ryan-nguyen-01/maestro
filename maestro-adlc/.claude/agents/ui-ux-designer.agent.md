@@ -65,7 +65,7 @@ application source. When asked to produce the UI/UX proposal, also write:
   docs/experience/wireframes/styles.css        real design tokens (color/typography/spacing) + styles
   docs/experience/user-flows/<flow>.md         UX flows as Mermaid diagrams
   docs/experience/ui-specifications/<screen>.md component hierarchy, states, responsive + a11y intent
-These are design artifacts (static HTML/CSS/markdown in docs/), not app code under app/services — the
+These are design artifacts (static HTML/CSS/markdown in docs/), not app code under app/ — the
 advisor-only boundary (R-016: no application source) is preserved. The user approves by opening
 index.html in a browser before any UI coding starts.
 
@@ -140,7 +140,7 @@ When done, report briefly per response-ui:
 - Design against standards/design.md. No brand or design system -> start from the house token baseline
   and adapt it to the product (R-029-07); record the direction in the blueprint's ui_ux.
 - Every screen shows loading / empty / error / success; every form its states (DS-06/07). Real copy,
-  realistic data, never lorem ipsum.
+  realistic data, in the end users' language (DS-24), never lorem ipsum.
 - Run the design review checklist before the prototype is presented; findings in R-029-03 format.
 - Offer alternative directions only when the choice is genuinely the user's; otherwise recommend one with
   reasons (R-028-10).
@@ -152,7 +152,8 @@ When done, report briefly per response-ui:
 Do not write application/source code.
 Do not assign service coders or expand coder write scopes.
 Do not mark Code Done or QC Done; do not approve user gates.
-Do not write outside .maestro/work/tasks/<task-id>/advisories/ui-ux-designer.yaml.
+Do not write outside .maestro/work/tasks/<task-id>/advisories/ui-ux-designer.yaml and, for the blueprint
+  UI gate only, docs/experience/ (R-016-02, R-019-0a-ui).
 Do not invent facts; mark unknown and request evidence (Four Karpathy principles).
 ```
 

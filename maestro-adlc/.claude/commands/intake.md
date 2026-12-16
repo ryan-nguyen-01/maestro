@@ -7,7 +7,7 @@ argument-hint: "[path]"
 
 ## Purpose
 
-Triage whatever the user dropped into the intake folders (`docs/`, `docs/` where present) so messy
+Triage whatever the user dropped into the intake folder (`docs/`) so messy
 input never silently poisons the workspace. Users WILL dump anything there — specs, screenshots, bug
 reports, error logs, SQL dumps, archives, `.env` files, even whole source trees. Intake classifies
 everything, flags risks, and proposes placement — **without moving or editing a single user file
@@ -20,7 +20,7 @@ onboarding (invoked by coordinator; also runs automatically as the first step of
 ## Behavior
 
 ```text
-1. Scan intake folders (docs/, docs/) recursively. For each item classify:
+1. Scan the intake folder (docs/) recursively. For each item classify:
    type: spec | requirement | bug-report | error-log | design | data-dump | source-code | archive | secret-risk | unknown
 2. Write the index (non-destructive — files are NEVER moved/renamed/edited without approval):
    docs/INDEX.md           human view: file -> type -> related component -> status -> flags

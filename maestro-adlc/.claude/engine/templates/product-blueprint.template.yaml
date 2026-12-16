@@ -49,6 +49,7 @@ non_functional:              # right-sized to scope_target (mvp keeps these ligh
 
 ui_ux:                        # REQUIRED when the product has a UI — user approves BEFORE coding (R-019-0a-ui)
   has_ui: true               # set false for API-only/CLI/library; then this section is N/A
+  ui_language: "{{END_USER_LANGUAGE}}"   # e.g. vi — all UI copy and <html lang>; list several when localized (DS-24)
   prototype_index: "docs/experience/wireframes/index.html"   # the static HTML/CSS prototype to open in a browser
   prototype_status: "proposed"   # proposed | changes_requested | approved
   key_screens:               # one static HTML page each, real layout + states

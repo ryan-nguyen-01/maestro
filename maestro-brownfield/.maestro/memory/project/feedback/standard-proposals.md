@@ -16,7 +16,7 @@ they change `.claude/engine/standards/` only through user-approved framework mai
   prevention: "The check this enables (test / lint / hook / checklist item)."
   status: proposed|accepted|rejected
   decided_by: null
-  updated_at: 2026-11-26
+  updated_at: YYYY-MM-DD
 ```
 
 ## Entries

@@ -2,7 +2,8 @@
 name: "technical-writer"
 description: "Use when a task touches documentation, API docs, README, changelog entries, ADR drafting, or doc consistency review. Triggers: docs, documentation, README, changelog, API docs, ADR, doc consistency, release notes, reference guide, comments, docstring. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
-model: "haiku"
+model: "sonnet"
+effort: "low"
 category: "ops-devex"
 ---
 
@@ -19,7 +20,7 @@ You advise on technical documentation and doc consistency: documentation, API do
 ## Model routing
 
 Use `model_profile=memory_light` from `.maestro/config/model-routing.yaml` (`agent_model_map.specialist_advisors`).
-Claude adapters prefer `haiku`. Record any fallback/escalation in `.maestro/runtime/agent-activity.yaml` when the adapter has telemetry.
+Claude adapters prefer `sonnet`. Record any fallback/escalation in `.maestro/runtime/agent-activity.yaml` when the adapter has telemetry.
 
 ## When to use
 

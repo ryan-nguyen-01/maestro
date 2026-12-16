@@ -71,8 +71,7 @@ agents:
         - "**/*.pem"
         - "**/*.key"
         - ".claude/**"
-        - ".claude/engine/**"
-        - ".claude/**"
+        - ".maestro/**"
         - ".codex/**"
         - "intake/**"
       requires_leader_approval:
@@ -161,8 +160,7 @@ agents:
         - "**/*.pem"
         - "**/*.key"
         - ".claude/**"
-        - ".claude/engine/**"
-        - ".claude/**"
+        - ".maestro/**"
         - ".codex/**"
         - "intake/**"
       requires_leader_approval:

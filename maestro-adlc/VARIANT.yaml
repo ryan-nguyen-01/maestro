@@ -2,7 +2,7 @@ name: maestro-adlc
 display_name: "Maestro ADLC"
 purpose: "Agent Development Lifecycle: building agentic products (agents with mission, tools, memory, planning loop) with a behavior eval gate before done."
 methodology_default: eval-driven-ai
-skills: 164
+skills: 160
 work_roots: [agents, evals, app, tests]
 note: |
   Self-contained workspace — edit this bundle directly. Agent-native folder tree: agents/ holds the

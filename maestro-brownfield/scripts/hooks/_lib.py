@@ -1,35 +1,49 @@
-"""Shared helpers for Claude Code hooks in maestro.
+"""Shared helpers for the Maestro PreToolUse hooks (Claude Code and Codex CLI).
 
-Claude Code hook contract (PreToolUse):
-  - Hook receives a JSON object on stdin:
+Hook contract (both adapters):
+  - The hook receives a JSON object on stdin:
       {session_id, transcript_path, cwd, hook_event_name, tool_name, tool_input: {...}}
   - Exit 0  = allow.
   - Exit 2  = block; stderr is fed back to the model as the block reason.
   - Other   = non-blocking error (fail-open); stderr is surfaced as a warning.
 
-Execution profiles (learned from ECC hook runtime controls):
+Tool shapes handled by edit_targets():
+  Claude  Write(file_path, content) · Edit(file_path, new_string) · MultiEdit(file_path, edits[].new_string)
+          NotebookEdit(notebook_path, new_source)
+  Codex   apply_patch — the patch body (a string in tool_input) names each file in
+          `*** Add|Update|Delete File: <path>` / `*** Move to: <path>` headers; added text = its `+` lines.
+
+Execution profiles (runtime controls, never code edits):
   MAESTRO_HOOK_PROFILE = minimal | standard (default) | strict
   MAESTRO_DISABLED_HOOKS = comma-separated hook ids to disable (e.g. "scope-guard,secret-guard")
 
-These scripts have NO third-party dependencies (no jq, no PyYAML) so they run
-anywhere Python 3.8+ is available.
+No third-party dependencies (no jq, no PyYAML): runs anywhere Python 3.8+ is available.
+This file is identical in every Maestro template — template differences live in data
+(.maestro/registry/components.yaml, .maestro/methodology.yaml), not in hook code.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
 VALID_PROFILES = {"minimal", "standard", "strict"}
+EDIT_TOOLS = {"Write", "Edit", "MultiEdit", "NotebookEdit", "apply_patch"}
+# Claude names its shell tool Bash; Codex hook payloads may use Bash or its own shell tool names.
+SHELL_TOOLS = {"Bash", "shell", "local_shell", "exec_command", "unified_exec"}
+PATCH_HEADER = re.compile(r"^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+?)\s*$")
+PATCH_BODY = re.compile(r"(?m)^\*\*\* (?:Begin Patch|(?:Add|Update|Delete) File: )")
 
 
 def read_payload() -> dict:
     """Read and parse the hook JSON payload from stdin. Fail-open on parse error."""
     try:
         raw = sys.stdin.read()
-        return json.loads(raw) if raw.strip() else {}
+        data = json.loads(raw) if raw.strip() else {}
+        return data if isinstance(data, dict) else {}
     except Exception:
         return {}
 
@@ -64,34 +78,105 @@ def field(payload: dict, key: str) -> str:
     return ""
 
 
+def is_workspace(d: Path) -> bool:
+    """A Maestro workspace root holds the state plane (.maestro/) and its adapter config."""
+    return (d / ".maestro").is_dir() and ((d / ".claude").is_dir() or (d / ".codex").is_dir())
+
+
 def project_dir(payload: dict) -> Path:
-    """Resolve the maestro workspace root.
+    """The workspace root — never simply the session's current directory.
 
-    `cwd` is the agent session's working directory, which for a coder-leader task
-    working inside a component (e.g. source/<component>/) is NOT the repo root. Walk
-    upward looking for `.claude/` (the control-plane marker) the way git walks up
-    for `.git/`, so scope-guard resolves the same root regardless of which
-    subdirectory the session's shell happens to be in. Falls back to `cwd` itself
-    if no `.claude/` is found in any ancestor (e.g. a workspace still being scaffolded).
+    The payload `cwd` is where the session's shell is NOW; it drifts when a step runs `cd services/api`.
+    A root taken from it reads the wrong workflow state and classifies paths against the wrong prefix
+    (a false block in direct mode, an ungated write in governed mode). Most stable signal first:
+      1. CLAUDE_PROJECT_DIR — set by Claude Code for every hook, also when hooks ship in a plugin;
+      2. the workspace this hook file belongs to (<root>/scripts/hooks/_lib.py) — Codex, direct runs;
+      3. the payload cwd, walked up to the nearest workspace root (the way git finds .git).
     """
-    cwd = payload.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
-    start = Path(cwd)
-    for candidate in (start, *start.parents):
-        if (candidate / ".claude").is_dir():
-            return candidate
-    return start
+    env = os.environ.get("CLAUDE_PROJECT_DIR")
+    if env and is_workspace(Path(env)):
+        return Path(env)
+    own = Path(__file__).resolve().parents[2]
+    if is_workspace(own):
+        return own
+    start = Path(payload.get("cwd") or os.getcwd())
+    for d in (start, *start.parents):
+        if is_workspace(d):
+            return d
+    return Path(env) if env else start
 
 
-def rel_path(file_path: str, root: Path) -> str:
-    p = file_path
+def _real(p: Path) -> Path:
+    """realpath that also works for files that do not exist yet (macOS /tmp -> /private/tmp)."""
+    return Path(os.path.realpath(str(p)))
+
+
+def rel_path(file_path: str, root: Path, cwd: str | None = None) -> str:
+    """file_path relative to the workspace root, '/'-separated.
+
+    A relative file_path is resolved against the session cwd (where the tool ran), not the root.
+    A path outside the workspace is returned absolute, so callers can tell it is out of scope.
+    """
+    p = Path(file_path)
+    if not p.is_absolute():
+        p = Path(cwd or root) / p
+    real_p, real_root = _real(p), _real(root)
     try:
-        rp = Path(p)
-        if rp.is_absolute():
-            return str(rp.relative_to(root))
-    except Exception:
-        pass
-    p = p[2:] if p.startswith("./") else p
-    return p
+        return real_p.relative_to(real_root).as_posix()
+    except ValueError:
+        return real_p.as_posix()
+
+
+def _strings(value) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        return [s for v in value.values() for s in _strings(v)]
+    if isinstance(value, list):
+        return [s for v in value for s in _strings(v)]
+    return []
+
+
+def _patch_targets(text: str) -> list[tuple[str, str]]:
+    files: list[list] = []
+    for line in text.splitlines():
+        m = PATCH_HEADER.match(line)
+        if m:
+            files.append([m.group(1), []])
+        elif files and line.startswith("+"):
+            files[-1][1].append(line[1:])
+    return [(path, "\n".join(added)) for path, added in files]
+
+
+def edit_targets(payload: dict) -> list[tuple[str, str]]:
+    """Every file an edit-tool call writes, with the text it adds: [(path, added_text)]."""
+    ti = tool_input(payload)
+    path = ti.get("file_path") or ti.get("notebook_path") or ti.get("path")
+    if isinstance(path, str) and path:
+        parts = [ti.get(k) for k in ("content", "new_string", "new_source")]
+        edits = ti.get("edits")
+        if isinstance(edits, list):
+            parts += [e.get("new_string") for e in edits if isinstance(e, dict)]
+        return [(path, "\n".join(x for x in parts if isinstance(x, str)))]
+    # Codex apply_patch is a freeform tool and its hook input is any JSON: the patch body is a string
+    # somewhere in tool_input (an object field, an argv list, or tool_input itself).
+    for s in _strings(payload.get("tool_input")):
+        if PATCH_BODY.search(s):
+            return _patch_targets(s)
+    return []
+
+
+def shell_command(payload: dict) -> str:
+    """The shell command as one string. Claude passes tool_input.command as a string; Codex may pass an
+    argv list (['bash', '-lc', script]) or the command itself as tool_input."""
+    raw = payload.get("tool_input")
+    cmd = raw.get("command") if isinstance(raw, dict) else raw
+    if isinstance(cmd, list):
+        argv = [str(x) for x in cmd]
+        if len(argv) >= 3 and argv[1] in ("-c", "-lc", "-ic") and os.path.basename(argv[0]) in ("bash", "sh", "zsh"):
+            return argv[2]
+        return " ".join(argv)
+    return cmd if isinstance(cmd, str) else ""
 
 
 def allow() -> None:

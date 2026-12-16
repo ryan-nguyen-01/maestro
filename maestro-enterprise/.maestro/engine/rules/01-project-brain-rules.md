@@ -19,7 +19,7 @@ R-001-09: Service source paths and coding ownership belong in .maestro/registry/
 R-001-10: Inferred facts must carry confidence or be marked unknown.
 R-001-11: Drift detection — Coordinator must inspect project.yaml freshness fields at session startup. Result must appear in the state banner.
 R-001-12: After /onboard or /sync-memory --refresh-index, the responsible agent must set project.yaml.freshness.last_indexed_at to today's date and last_drift_check_result to "fresh".
-R-001-13: If freshness.tracked_paths is empty, default to ["services", "src", "packages", "apps"] until onboarding writes the real set.
+R-001-13: If freshness.tracked_paths is empty, use the scan_roots of .maestro/registry/components.yaml and inputs.root until onboarding writes the real set.
 R-001-14: When drift check reports stale and Coordinator would route into IN_DEV, block until user runs /sync-memory --refresh-index or explicitly accepts stale project knowledge (record acceptance in workflow-state.yaml.stale_brain_accepted_for_task for compatibility).
 R-001-15: Framework maintenance exception — missing/stale Project Knowledge must not block changes confined to framework docs, rules, templates, scripts, tool adapters, or workflow agent definitions.
 R-001-16: The exception in R-001-15 does not apply when assisted/governed work needs product-component

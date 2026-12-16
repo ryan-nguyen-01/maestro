@@ -39,7 +39,7 @@ coordinator
 10. If task is planned, route to /dev.
 11. If task is DEV_DONE, route to /handoff-qc. The canonical handoff stays inside .maestro/work/tasks/<task_id>/qc-handoff.md.
 12. If task is QC_READY or QC_TESTING, route to /qc.
-13. If bug exists, route to /bug.
+13. If bug exists, route to /route-bug.
 14. If task is done, route to /sync-memory.
 ```
 

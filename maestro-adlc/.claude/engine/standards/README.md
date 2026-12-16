@@ -63,7 +63,7 @@ Pure taste with no standard id behind it is a MAY at most (R-025-08).
 
 Consistency inside a codebase beats the house default: in an existing project, follow its patterns for
 naming, layering, and idiom even where this folder would choose differently, and record the deviation
-once in `conventions.md`. Only the floor never bends.
+once in `conventions.md`. Only the floor outranks an existing pattern.
 
 ## Proportionality — rigor follows risk
 

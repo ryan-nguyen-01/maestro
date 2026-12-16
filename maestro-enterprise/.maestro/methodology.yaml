@@ -51,7 +51,7 @@ selection_matrix: "docs/governance/methodologies/selection-matrix.md"
 industry_alignment: "docs/governance/methodologies/industry-alignment.md"
 
 defaults:
-  execution_mode: "assisted"
+  execution_mode: "governed"
   verification_owner: "shared"
 
 industry_patterns:
@@ -115,7 +115,7 @@ execution_modes:
       - "verification.yaml"
     workflow_state_machine: true
   autonomous:
-    purpose: "Build to a finished product without stopping at soft gates: run the governed pipeline under a one-time autonomy grant, self-heal build/test/runtime errors, and deliver a runnable product. Started with /ship."
+    purpose: "Build to a finished product without stopping at soft gates: run the governed pipeline under a one-time autonomy grant, self-heal build/test/runtime errors, and deliver a runnable product. Started with /autopilot."
     based_on: "governed"
     workflow_state_machine: true
     required_artifacts:
@@ -126,7 +126,7 @@ execution_modes:
       - "verification.yaml"
     autopilot:
       rule: "19-autonomous-delivery-rules.md"
-      command: "/ship"
+      command: "/autopilot"
       blueprint_gate: "Required for idea/greenfield input: propose scope (MVP vs production), architecture style (monolith vs microservices), tech stack, and features; get explicit user approval before building (R-019-0a)."
       blueprint_template: "product-blueprint.template.yaml"
       max_attempts_per_stage: 5

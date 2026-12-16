@@ -26,10 +26,10 @@ Use natural-language intents such as `coord: framework <request>` when you want 
 | Command | Owner | Use when |
 | --- | --- | --- |
 | `/coord` | Coordinator | Universal entrypoint; route natural-language requests and enforce workflow state. |
-| `/ship` | Coordinator | Autonomous build-to-done (Safe Autopilot): run the full pipeline under a one-time grant, self-heal build/test/runtime errors, stop only on hard-stops, deliver a finished product (R-019). |
+| `/autopilot` | Coordinator | Autonomous build-to-done (Safe Autopilot): run the full pipeline under a one-time grant, self-heal build/test/runtime errors, stop only on hard-stops, deliver a finished product (R-019). |
 | `/git` | Coordinator | Git-flow workflow: branch per task, milestone commits, sync, and PR. Outward git (push/PR/merge/tags) is user-gated (R-020). |
 | `/onboard` | Onboarding | Build or refresh Project Knowledge, component registry, test policy, and coder candidates. |
-| `/intake` | Onboarding | Triage user-dropped files (docs/, docs/): classify, flag secret-risk/misplaced-source/stale docs, write docs/INDEX.md — non-destructive. |
+| `/intake` | Onboarding | Triage user-dropped files (docs/): classify, flag secret-risk/misplaced-source/stale docs, write docs/INDEX.md — non-destructive. |
 | `/create-coders` | Agent Factory | Generate scoped component coder agents after user approval. |
 | `/investigate` | Task Analysis | Read-only findings: current state (cited), options + tradeoffs, impact, unknowns. No edits, no task unless requested. |
 | `/analyze-task` | Task Analysis | Normalize HLD/LLD/ticket/text into `task-analysis.yaml`. |
@@ -39,13 +39,13 @@ Use natural-language intents such as `coord: framework <request>` when you want 
 | `/handoff-qc` | QC Handoff | Create Dev-to-QC handoff after DEV_DONE. |
 | `/qc` | QC Runner | Run QC, record results, and classify blocker/non-blocker bugs. |
 | `/evals` | QC Runner | Run/inspect LLM eval suites; eval gate for AI behavior (run/status/gaps/add). |
-| `/bug` | Bug Router | Create or route blocker/non-blocker defects. |
+| `/route-bug` | Bug Router | Create or route blocker/non-blocker defects. |
 | `/sync-memory` | Memory Update | Persist durable project/component/workflow learnings. |
-| `/skills` | Coordinator | Maintain installed skills, `skills-lock.json`, and skill registry metadata. |
+| `/manage-skills` | Coordinator | Maintain installed skills, `skills-lock.json`, and skill registry metadata. |
 | `/resume-task` | Coordinator | Continue an interrupted task from current artifacts/state. |
-| `/access` | Coordinator | Switch tool-permission posture: `full` (bypassPermissions) / `guarded`. Does not change workflow gates or hooks (R-011-14). |
+| `/access-mode` | Coordinator | Turn your own permission prompts off (`full`) or on (`guarded`). Workflow gates and hooks stay as they are (R-011-14). |
 | `/policy-check` | Workflow Policy | Validate transition, approval gate, exception, or workflow artifact snapshot. |
-| `/status` | Coordinator | Print workflow state, project knowledge freshness, task, run, model routing, response UI mode, and agent activity dashboard. |
+| `/progress` | Coordinator | Print workflow state, project knowledge freshness, task, run, model routing, response UI mode, and agent activity dashboard. |
 | `/overview` | Coordinator | Full project briefing: identity, methodology/mode, workflow status, requirements/design artifacts, framework structure, and git state. |
 
 CLI mirror for tools that do not expose project slash commands:
@@ -59,7 +59,7 @@ python3 scripts/architecture-health-check.py --strict --write-report
 
 ## Fast Maintenance
 
-Trivial framework maintenance may use the lightweight fast-track path from `.claude/engine/workflow.md` §6.2. It can skip onboarding, generated coder selection, implementation-plan/service-assignments, and QC artifacts when the change does not affect approval gates, security rules, workflow state machine, generated coder scopes, destructive behavior, or application source under `app/`.
+Trivial framework maintenance may use the lightweight fast-track path from `.claude/engine/workflow.md` §6.2. It can skip onboarding, generated coder selection, implementation-plan/service-assignments, and QC artifacts when the change does not affect approval gates, security rules, workflow state machine, generated coder scopes, destructive behavior, or product code.
 
 ## Maintenance Commands
 
@@ -69,10 +69,10 @@ Use these intentionally; they are not part of normal feature implementation:
 /sync-memory --refresh-index
 /sync-memory --scan --inputs
 /sync-memory --scan --components <component-id>
-/skills status
-/skills audit
-/skills update <skill-name>
-/skills refresh-registry
+/manage-skills status
+/manage-skills audit
+/manage-skills update <skill-name>
+/manage-skills refresh-registry
 /policy-check <transition-or-exception>
 /policy-check snapshot --root <snapshot-root>
 python3 scripts/status-dashboard.py --mode <compact|concise|dashboard|models|json>
@@ -85,22 +85,21 @@ python3 scripts/architecture-health-check.py --strict --write-report
 
 ## Skill Updates
 
-Skill updates must go through `/skills`; do not update installed skill folders from `/onboard`, `/create-coders`, or `/dev`.
+Skill updates must go through `/manage-skills`; do not update installed skill folders from `/onboard`, `/create-coders`, or `/dev`.
 
 ```text
-/skills status              Inspect installed folders, lock, registry
-/skills audit               Review risk gates and overlapping scopes
-/skills update <skill>      Propose and approve one skill update
-/skills update --all        Maintenance-only batch update with approval
-/skills refresh-registry    Reconcile registry/docs/lock metadata
+/manage-skills status             Inspect installed folders, lock, registry
+/manage-skills audit              Review risk gates and overlapping scopes
+/manage-skills update <skill>     Propose and approve one skill update
+/manage-skills update --all       Maintenance-only batch update with approval
+/manage-skills refresh-registry   Reconcile registry/docs/lock metadata
 ```
 
 ## File Map
 
 ```text
 COMMAND.md                    Root command index
-.claude/engine/docs/command-index.md Internal command index
 .claude/commands/*.md         Per-command contracts
-.claude/engine/workflow.md           Workflow states, transitions, gates
-.claude/engine/rules/                Mandatory command policies
+.claude/engine/workflow.md    Workflow states, transitions, gates
+.claude/engine/rules/         Mandatory command policies
 ```

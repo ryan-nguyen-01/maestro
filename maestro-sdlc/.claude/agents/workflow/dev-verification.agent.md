@@ -2,6 +2,8 @@
 name: dev-verification
 description: Evaluates whether implementation qualifies as Code Done using component test policy, critical checks, and >=80% dev verification score.
 tools: Read, Write, Edit, Glob, Grep, Bash
+model: sonnet
+effort: medium
 ---
 
 # Agent: Dev Verification

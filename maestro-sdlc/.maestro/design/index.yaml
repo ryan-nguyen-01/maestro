@@ -1,13 +1,7 @@
 schema_version: "1.0"
 role: "design-index"
 content_root: "docs"
-designs:
-  - id: "MAESTRO-HLD-001"
-    title: "Product Workspace Control Plane"
-    domain: "architecture"
-    status: "approved"
-    path: "docs/architecture/high-level-design/MAESTRO-HLD-001-product-workspace-control-plane.md"
-    related_tasks: []
+designs: []
 
 design_domains:
   - "product"

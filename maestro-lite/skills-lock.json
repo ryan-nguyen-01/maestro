@@ -1,10 +1,5 @@
 {
   "skills": {
-    "convex-quickstart": {
-      "computedHash": "8ae9e1b02f526ea65e7895fac82af74142cd8e70e364d9dae9dbf79a296fb5ef",
-      "source": "get-convex/agent-skills",
-      "sourceType": "github"
-    },
     "discover-networking": {
       "computedHash": "7350680a19804c72e6fd2bdbdd3e71c91f3131cd3cb892e89dbf19971d59e0fa",
       "source": "rand/cc-polymath",
@@ -30,24 +25,14 @@
       "source": "mindrally/skills",
       "sourceType": "github"
     },
-    "fastify-typescript": {
-      "computedHash": "37205646b49c0f8221fd6c9c9ff8fb8073c964c0e330a00ee87c17d3496a99af",
-      "source": "mindrally/skills",
+    "find-skills": {
+      "computedHash": "9e1c8b3103f92fa8092568a44fe64858de7c5c9dc65ce4bea8f168080e889cfd",
+      "source": "vercel-labs/skills",
       "sourceType": "github"
     },
     "finishing-a-development-branch": {
       "computedHash": "9edba9a38684c060fdc38290f640e1dc0c37de286723ac9be73bacacf7cd6f3d",
       "source": "obra/superpowers",
-      "sourceType": "github"
-    },
-    "go-interfaces": {
-      "computedHash": "527ee6262c368af9a7834a74814ab21f88a01f990761f06fb2777e9ac40a2df4",
-      "source": "cxuu/golang-skills",
-      "sourceType": "github"
-    },
-    "go-style-core": {
-      "computedHash": "45d2ed9df5c1f59b0a9cd9c5ae8547ef402b58274e8d973c1cdc77d37a061a39",
-      "source": "cxuu/golang-skills",
       "sourceType": "github"
     },
     "go-testing": {
@@ -65,9 +50,9 @@
       "source": "maestro-local",
       "sourceType": "local"
     },
-    "nestjs-clean-typescript": {
-      "computedHash": "830a608ac0d15d5f93e2fcdc65c4c1fb3fdba3b687e837a01191b0714d9c25f2",
-      "source": "mindrally/skills",
+    "playwright-best-practices": {
+      "computedHash": "320eaf861e3a0a923bfaad0726cb311a3fe30093378f8d26c89b9c5ae5c42b35",
+      "source": "currents-dev/playwright-best-practices-skill",
       "sourceType": "github"
     },
     "python-testing": {
@@ -85,11 +70,6 @@
       "source": "mindrally/skills",
       "sourceType": "github"
     },
-    "react-modernization": {
-      "computedHash": "11facc88acf2a1920b9b77d88e7efa109a00577dbf37d1adefca549eb3244d6c",
-      "source": "wshobson/agents",
-      "sourceType": "github"
-    },
     "receiving-code-review": {
       "computedHash": "2760c85d4f4117b0006e7ba755f4bbd61f8f4c185f347999763c97f507274e30",
       "source": "obra/superpowers",
@@ -102,11 +82,6 @@
     },
     "rspec": {
       "computedHash": "4275d92422b1c4636fd4c1e9b3e91db63a7ec67d0cae576d50ee6b6a2b869281",
-      "source": "mindrally/skills",
-      "sourceType": "github"
-    },
-    "ruby": {
-      "computedHash": "5f182d7742391faf823a3fb94da62288c9d3663eda302b4321ab7d017a3e2e1d",
       "source": "mindrally/skills",
       "sourceType": "github"
     },

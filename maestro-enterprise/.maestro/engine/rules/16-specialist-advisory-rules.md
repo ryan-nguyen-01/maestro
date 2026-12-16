@@ -2,7 +2,7 @@
 
 ## Applies to
 
-All 19 specialist advisors under `.claude/agents/specialists/<category>/`, and every workflow agent that may invoke them (Coordinator, Task Analysis, Solution Architect, Coder Leader, Dev Verification, QC Handoff, Memory Update).
+Every specialist advisor under `.claude/agents/specialists/<category>/`, and every workflow agent that may invoke them (Coordinator, Task Analysis, Solution Architect, Coder Leader, Dev Verification, QC Handoff, Memory Update).
 
 ## Core principle
 
@@ -20,6 +20,8 @@ the 12 workflow agents and the coders, but never replace either.
 ```text
 R-016-01: A specialist advisor must never write application/source code, run migrations, or edit infra.
 R-016-02: An advisor writes exactly one artifact: .maestro/work/tasks/<task-id>/advisories/<id>.yaml (its own advisory).
+  One exception: for the blueprint UI gate the ui-ux-designer also writes the static prototype and its specs
+  under docs/experience/ (R-019-0a-ui) — design artifacts, never application source.
 R-016-03: An advisor must never assign coders, mark Code Done / QC Done, or approve gates. Only workflow agents do that.
 R-016-04: An advisor is not a user entrypoint. It is invoked in-pipeline by a workflow agent; never routed to from raw user input.
 R-016-05: Every specialist file must carry frontmatter: name, description, tools, model, category. category ∈ {architecture, quality-security, product, data-ai, ops-devex, research-qa}.
@@ -37,6 +39,9 @@ R-016-12: An advisory is advisory by default. A workflow agent may accept, defer
 R-016-13: Advisors obey the same security/secret rules (R-013) and never emit secrets into advisories.
 R-016-14: Advisor tool access is read + own-artifact-write only (Read, Grep, Glob, Write). They must not gain Bash/Edit on app code.
 R-016-15: Adding or removing a specialist requires updating: the file under specialists/<category>/, model-routing.yaml specialist_advisors, the catalog (.claude/agents/specialists/README.md), and EXPECTED_SPECIALIST_COUNT in scripts/architecture-health-check.py.
+R-016-16: An advisor exists only where its definition file is installed. Never list or call one that a template or the
+          project leaves out: the workflow agent that would have called it covers the domain itself, with the matching
+          house standard and skill, and says so in its artifact.
 ```
 
 ## Advisory artifact contract

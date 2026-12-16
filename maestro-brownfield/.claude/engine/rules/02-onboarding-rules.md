@@ -10,7 +10,7 @@ Onboarding, Coordinator, Memory Update.
 R-002-01: Onboarding scans and writes memory only.
 R-002-02: Onboarding must not modify application source code.
 R-002-03: Onboarding must not create active coder agents.
-R-002-04: Onboarding must detect repository type, source/modules, stack, dependencies, APIs, DB, CI, environment hints, and test policy.
+R-002-04: Onboarding must detect repository type, services/modules, stack, dependencies, APIs, DB, CI, environment hints, and test policy.
 R-002-05: Onboarding must write Project Brain, Component Registry, Test Policy, and Component Knowledge files.
 R-002-06: Onboarding must produce agent candidates that require user approval.
 R-002-07: Onboarding must not store secrets from env or config files.
@@ -18,7 +18,7 @@ R-002-08: If test policy evidence is unclear, mark unknown and require approval 
 R-002-09: Onboarding must scan intake/ (user-provided reference docs) in addition to source code. Every fact extracted from intake/ must cite source: "intake/<relative-path>".
 R-002-10: Onboarding must write .maestro/registry/intake.yaml listing every file under intake/ with path, category, summary, mtime, and confidence.
 R-002-11: When intake/ and source code conflict on a fact, code wins for technical/current state; intake/ wins for intent/target state. Conflict must be recorded in project.yaml.conflicts[] with both sources.
-R-002-12: Onboarding must not commit, modify, move, or delete files under intake/. It is read-only there.
+R-002-12: A file that the user put under intake/ is read-only for Onboarding: never commit, modify, move, or delete it. The only file it keeps beside the user's documents is the index, intake/INDEX.md (/intake).
 R-002-13: Onboarding must support three refresh granularities: full (/onboard), partial-service (--refresh <service>), partial-inputs (--refresh inputs or --scan --inputs). Prefer the smallest granularity that covers the change.
 R-002-14: Partial inputs refresh must skip files whose mtime <= indexed_mtime and content hash matches, to avoid token waste. When a tracked inputs file is deleted, onboarding must remove its inputs-index row and any memory entries citing its path.
 R-002-15: Partial inputs refresh must not touch components.yaml, test-policy.yaml, agents.yaml, or .maestro/knowledge/components/<component-id>.yaml sections that are not contracts-related.

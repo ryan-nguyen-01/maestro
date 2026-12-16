@@ -1,3 +1,7 @@
+---
+description: "Full project briefing: identity, methodology, workflow state, active task, knowledge, structure, git"
+---
+
 # /overview
 
 ## Purpose
@@ -7,7 +11,7 @@ execution mode, workflow state, active task/run, autopilot, knowledge, requireme
 framework structure (agents/skills/rules/templates/commands), and git state — plus the suggested next
 action. Use it to get oriented at the start of a session or to check where the project stands.
 
-`/status` is the quick runtime status; `/overview` is the full project briefing.
+`/progress` is the quick runtime status; `/overview` is the full project briefing.
 
 ## Responsible agent
 

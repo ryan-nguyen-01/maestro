@@ -19,6 +19,7 @@ CS-04 SHOULD Reuse before writing: search for an existing helper, component, hoo
              near-duplicate of existing code is a review finding.
 CS-05 MUST   A new dependency is justified in the journal or ADR: what it does that the stdlib and the
              existing dependencies cannot, maintenance health, license, size, and known vulnerabilities.
+             Its version is pinned by the committed lockfile.
 ```
 
 ## B. Naming and readability
@@ -48,8 +49,9 @@ CS-12 MUST   Errors carry context (operation, entity ids — never secrets or PI
 CS-13 MUST (floor) Validate every external input at the trust boundary (API, queue, file, env, user,
              LLM output) against a schema. Inside the boundary, code works with typed, already-valid data.
 CS-14 MUST   Handle edges explicitly: empty / null / zero / one / many / maximum, duplicates, unicode,
-             time zones (store UTC, render local), money as integer minor units or a decimal type —
-             never binary floating point.
+             time zones (store instants in UTC and render local; store a FUTURE local event as local
+             time + IANA zone, because its UTC offset can still change), money as integer minor units
+             or a decimal type — never binary floating point.
 CS-15 MUST   Anything that can be retried (webhooks, consumers, payments, client-retried POSTs) is
              idempotent or deduplicated. No check-then-act races on persisted data: use constraints,
              transactions, or conditional writes.
@@ -72,7 +74,7 @@ CS-20 SHOULD Immutable by default. Mutate only state you own, as locally as poss
 ## E. Security (floor)
 
 ```text
-CS-21 MUST (floor) No secrets in code, tests, fixtures, logs, or artifacts (R-013). Configuration comes
+CS-21 MUST (floor) No secrets in code, tests, fixtures, prompts, logs, or artifacts (R-013). Configuration comes
              from the environment or a secret manager; .env.example lists names, never values.
 CS-22 MUST (floor) Parameterized queries or the ORM only. No string-built SQL, shell commands, HTML, or
              file paths from untrusted input. Encode output for its context.
@@ -114,7 +116,8 @@ CS-34 MUST   Formatter, linter, type checker, and build are clean with zero NEW 
              carries a reason next to it.
 CS-35 MUST   Behavior, API, config, or env changes update their docs and contracts in the same change
              (README, OpenAPI/AsyncAPI, .env.example, changelog where the project keeps one).
-CS-36 SHOULD Commits are atomic and their messages say why, not what (R-020).
+CS-36 SHOULD Commits are atomic and follow R-020-05: the subject says what changed, the body says why
+             when the diff does not show it.
 ```
 
 ## Review order
@@ -125,10 +128,11 @@ with the wrong design wastes everyone's time:
 ```text
 1. Purpose and design   Does this solve the acceptance criteria in the simplest way that fits the
                         architecture? (CS-01..05)
-2. Correctness          Edges, errors, concurrency, resources, security floor. (CS-11..24)
+2. Correctness          Edges, errors, concurrency, resources, types, data, security floor. (CS-11..24)
 3. Tests                Do they prove the changed behavior and fail when it breaks? (CS-28..32)
-4. Readability          Would the next engineer understand it without the author? (CS-06..10, 17..20)
-5. Finish               Integrity, clean build, docs. (CS-33..36)
+4. Operability          Does it hold up with real data volume, and can we see it fail? (CS-25..27)
+5. Readability          Would the next engineer understand it without the author? (CS-06..10)
+6. Finish               Integrity, clean build, docs. (CS-33..36)
 ```
 
 Approve when the change clearly improves the health of the codebase and no MUST is open. Do not hold a

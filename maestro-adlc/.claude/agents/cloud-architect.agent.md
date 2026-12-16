@@ -97,11 +97,8 @@ Typical triggers:
 ## Referenced skills
 
 ```text
-- skill: cloud-solution-architect
-- skill: aws-cloud-services
-- skill: cloud-platform-routing
-- skill: serverless
-- skill: microservices
+- skill: terraform-knowledge-patch    # IaC
+- skill: kubernetes-knowledge-patch   # K8s
 ```
 
 ## Integration & handoff

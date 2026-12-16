@@ -51,7 +51,7 @@ cross-tool entrypoint updates when the user-facing contract changed
 ```text
 Model routing/response UI: `.maestro/config/model-routing.yaml` and `.maestro/config/response-ui.yaml`
 Local status/activity: `.maestro/runtime/workflow-state.yaml` and `.maestro/runtime/agent-activity.yaml`
-On task creation: task.yaml manifest with unique task_id and task folder
+On task creation: task.yaml manifest with unique task_id and task folder; the id under active.task_ids in .maestro/work/index.yaml
 On every state/artifact change: append task-updates.yaml
 Before governed product coding: task-analysis.yaml plus context_plan and any configured approval
 Before assisted product coding: task.yaml with bounded scope and verification owner

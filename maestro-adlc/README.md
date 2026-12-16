@@ -1,44 +1,73 @@
 # Maestro ADLC
 
-Agent Development Lifecycle: building agentic products — agents with a mission, tools, memory, and a
-planning loop — with a behavior eval gate before done.
+Build AI agents: a mission, tools, memory, and a planning loop. An agent is finished only when it passes its behavior
+evals.
 
-## Quick start — copy, add your information, talk
+You need Claude Code or Codex, Git, and Python 3.9 or newer.
 
-1. **Copy** this folder anywhere and name it after your project: `cp -R maestro-adlc ~/work/my-agent`
-2. **Add your information** — only what you have; nothing is required:
+## Start a new agent
 
-| What you have | Put it in |
+1. **Copy** this folder and name it after your product: `cp -R maestro-adlc ~/work/my-agent`
+2. **Add what you have.** Nothing is required:
+
+| You have | Put it in |
 | --- | --- |
-| Just an idea for an agent | Nothing to copy — describe it in the chat. Maestro drafts a blueprint (mission, tools, memory, eval plan) and asks you to approve it before any code. |
-| Documents: PRD, requirements, API contracts, designs | `docs/product/`, `docs/requirements/`, `docs/architecture/` — or paste the text into the chat |
-| Existing agents / prompts | `agents/<agent-name>/` (`agent.md`, `tools.yaml`, `prompts/`) |
-| Example conversations, golden answers, test datasets | `evals/<agent-name>/` |
-| An existing host app (API / UI) | `app/` |
-| Product name / identity | Nothing — Maestro proposes it during onboarding and writes `.maestro/project.yaml` only after you confirm |
-| Secrets (API keys, passwords) | Never in this folder — keep them in your local `.env`; Maestro asks when a step needs one |
+| Only an idea | Nowhere: describe it in the chat. Maestro drafts a blueprint (mission, tools, memory, eval plan), and asks you to approve it before any code |
+| Documents: requirements, API contracts, designs | `docs/`, or paste the text into the chat |
+| Agents and prompts | `agents/<agent-name>/` (`agent.md`, `tools.yaml`, `prompts/`) |
+| Example conversations, correct answers, test data | `evals/<agent-name>/` |
+| The application that uses the agents | `app/` |
+| Passwords and keys | Your local `.env`, which Git ignores. Never a document, never the chat |
 
-3. **Run** `claude` (or `codex`) inside the folder and just talk — "bạn là ai", "xây cho tôi agent ...",
-   "thêm tool cho agent X", "tình hình?". No commands needed; shortcuts are in COMMAND.md.
+3. **Talk.** Run `claude` or `codex` in the folder and say what you want, in your own language: "build me an agent that
+   …", "give agent X a new tool", "why does it fail this eval?", "what is the status?". You need no commands; the
+   shortcuts are in [COMMAND.md](COMMAND.md).
 
-`.claude/` holds the definitions (agents, skills, commands, engine) and `.maestro/` holds everything
-Maestro writes while working. Check the folder anytime: `python3 scripts/selftest.py`.
+**With Codex:** accept the trust prompt, then type `/hooks` and trust the Maestro hooks. Until then, the guards that block
+secrets and destructive commands do not run.
 
-A self-contained Maestro workspace with an agent-native folder tree: `agents/` for the agents you
-build (one folder per agent: `agent.md` mission, `tools.yaml` contracts, `prompts/` versioned,
-`memory.yaml`, `knowledge/`), `evals/` for behavior eval suites (the eval gate: task success,
-trajectory, tool-call, safety), `app/` for the host application that serves the agents, and `tests/`.
-Copy this folder anywhere, put your agents in `agents/` and the host app in `app/` (register paths in
-`.maestro/registry/components.yaml`),
-then run `claude` (or `codex`) in this folder and JUST DESCRIBE what you want in plain language
-("xây cho tôi agent ...", "thêm tool cho agent X", "tình hình?") — no commands needed; the coordinator
-maps intent to the right flow. Power-user shortcuts exist in COMMAND.md if you want them.
+## The folders of your product
 
-Entry points: `AGENTS.md` (shared instructions for every tool) - `CLAUDE.md` (imports `AGENTS.md`
-+ Claude Code specifics) - `COMMAND.md` (commands) - `.claude/INSTRUCTIONS.md` (control-plane read order).
-Validated against Claude Code 2.1.287 (`claude plugin validate` on agents, skills, commands); the
-`@AGENTS.md` import works on every version.
+```text
+agents/   one folder per agent: mission, tool contracts, prompts, memory, knowledge
+evals/    the eval gate: task success, trajectory, tool calls, safety
+app/      the application that serves the agents
+tests/    tests of the code
+docs/     the official documents of your product
+```
 
-A self-contained workspace — edit it directly (see VARIANT.yaml). The folder tree is fit to developing
-agents: agent definitions in `agents/`, behavior eval suites in `evals/`, host app in `app/`, product
-docs in `docs/`.
+## Add it to a project that already exists
+
+Your code stays where it is. The same commands upgrade an older Maestro:
+
+```bash
+python3 scripts/apply-to.py ~/work/my-app --dry-run   # show the plan, change nothing
+python3 scripts/apply-to.py ~/work/my-app             # do it
+```
+
+Only Maestro's own files are replaced. Your code, documents, `CLAUDE.md`, `README.md`, agents, commands, skills, hooks, and
+settings stay, and so does everything that Maestro has learned about your product. A backup is in
+`.maestro/runtime/apply-backups/`. To change to another template, run that template's `apply-to.py` with
+`--switch-variant`.
+
+## Keep it fast
+
+Every conversation loads the description of every installed skill. After onboarding, keep only what your stack needs:
+
+```bash
+python3 scripts/skills-focus.py --suggest       # show which skills would stay
+python3 scripts/skills-focus.py --apply         # set the others aside
+python3 scripts/skills-focus.py --restore all   # bring them back
+```
+
+## Find your way
+
+| You want to know | Look at |
+| --- | --- |
+| what each folder holds | [folder-guide.md](.claude/engine/docs/folder-guide.md) |
+| how a request becomes a finished result | [visual-flow.md](.claude/engine/docs/visual-flow.md) |
+| how to add your own agent, skill, rule, or command | [customization-guide.md](.claude/engine/docs/customization-guide.md) |
+| whether the workspace is in order | `python3 scripts/selftest.py` |
+
+An upgrade replaces Maestro's own files, so add files of your own instead of changing those. Your own instructions go at
+the end of `AGENTS.md`, below the last line: they stay.

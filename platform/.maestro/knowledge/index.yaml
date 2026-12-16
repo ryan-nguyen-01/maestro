@@ -1,6 +1,6 @@
 version: 1
-generated_at: "2026-05-17"
-generated_by: "memory-structure-migration"
+generated_at: null
+generated_by: "template seed"
 memory_epoch: 1
 memory_root: ".maestro/knowledge"
 
@@ -80,12 +80,12 @@ commands:
   refresh_by_files: "/sync-memory --files <paths> --components <component-ids>"
   refresh_index_only: "/sync-memory --refresh-index"
   partial_component_refresh: "/onboard --refresh <component-id-or-path>"
-  skill_maintenance: "/skills status|audit|update|refresh-registry"
+  skill_maintenance: "/manage-skills status|audit|update|refresh-registry"
   policy_snapshot_check: "/policy-check snapshot --root <workspace-or-snapshot>"
   run_create_cli: "python3 scripts/agent-run.py create --summary <summary>"
   run_checkpoint_cli: "python3 scripts/agent-run.py checkpoint --run-id <run-id> --summary <summary> --next-action <next>"
   run_complete_cli: "python3 scripts/agent-run.py complete --run-id <run-id> --summary <summary>"
-  activity_status: "/status"
+  activity_status: "/progress"
   activity_status_cli: "python3 scripts/status-dashboard.py --mode models"
   activity_start_cli: "python3 scripts/agent-activity.py start --agent-id <agent> --phase <phase> --current-action <summary>"
   activity_heartbeat_cli: "python3 scripts/agent-activity.py heartbeat --agent-id <agent> --current-action <summary>"

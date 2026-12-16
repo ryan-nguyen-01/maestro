@@ -8,27 +8,30 @@ Every agent reads only the minimum files needed. Memory is the agent brain; serv
 
 ```text
 1. .claude/engine/workflow.md
-2. .maestro/runtime/workflow-state.yaml
-3. Its own .claude/agents/<agent>.agent.md
-4. .maestro/knowledge/index.yaml
-5. .maestro/knowledge/project.yaml only when routing/planning needs project facts
-6. .maestro/registry/components.yaml when service discovery or impact analysis is needed
-7. .maestro/registry/agents.yaml when routing or coding
-8. .maestro/config/model-routing.yaml when selecting or reporting agent model profiles
-9. .maestro/runtime/agent-activity.yaml when reporting status or updating activity telemetry
-10. .maestro/config/response-ui.yaml when formatting status, reports, or final responses
-11. .maestro/knowledge/test-policy.yaml when coding, verifying, or QC testing
-12. Relevant .maestro/knowledge/components/<component-id>.yaml files only for impacted components
-13. Relevant .maestro/work/tasks/<task-id> artifacts
+2. .maestro/runtime/session-handoff.yaml — cross-adapter resume pointer (R-027); skip if absent
+3. .maestro/runtime/workflow-state.yaml — authoritative position; wins over the handoff on conflict
+4. Its own .claude/agents/<agent>.agent.md
+5. .maestro/knowledge/index.yaml
+6. .maestro/knowledge/project.yaml only when routing/planning needs project facts
+7. .maestro/registry/components.yaml when service discovery or impact analysis is needed
+8. .maestro/registry/agents.yaml when routing or coding
+9. .maestro/config/model-routing.yaml when selecting or reporting agent model profiles
+10. .maestro/runtime/agent-activity.yaml when reporting status or updating activity telemetry
+11. .maestro/config/response-ui.yaml when formatting status, reports, or final responses
+12. .maestro/knowledge/test-policy.yaml when coding, verifying, or QC testing
+13. Relevant .maestro/knowledge/components/<component-id>.yaml files only for impacted components
+14. Relevant .maestro/work/tasks/<task-id> artifacts
+15. The house standard for the output being produced or reviewed (.claude/engine/standards/<type>.md)
+    plus .maestro/knowledge/conventions.md — only the one(s) the current step needs (R-029)
 ```
 
 If `.maestro/knowledge/index.yaml` or `.maestro/knowledge/project.yaml` is missing, empty, or stale for product-component work, stop normal routing and run onboarding or `/sync-memory --refresh-index`. For framework maintenance, apply the scope exception below first.
 
 ### Framework maintenance scope exception
 
-This repository is the `maestro` product-development control plane. `NEED_ONBOARDING`, an
-empty component registry, and seed project knowledge are expected for framework-only maintenance and
-must not block framework maintenance.
+This repository holds a product, with Maestro's files beside it. Work on Maestro's own files needs no
+product knowledge: `NEED_ONBOARDING`, an empty component registry, and seed project knowledge are
+expected there and must not block it.
 
 Framework maintenance includes changes to:
 
@@ -40,12 +43,10 @@ COMMAND.md
 .claude/agents/**
 .claude/commands/**
 .codex/**
-scripts/**
-SETUP.md
-QUICKSTART.md
-GUIDELINES.md
-CHANGELOG.md
+scripts/**        (Maestro's own scripts)
 ```
+
+The product's own documents and scripts are product work.
 
 For framework maintenance, the coordinator must classify the request before brain checks:
 
@@ -96,9 +97,10 @@ methodology:
 Classification rules:
 
 ```text
-target_scope=framework when the requested change is confined to framework instructions, rules, templates, tool adapters, scripts, or documentation in this repository.
-target_scope=product_component when the request reads or writes a component registered under apps,
-services, packages, infra, or tests.
+target_scope=framework when the requested change is confined to Maestro's own files (the list in section 1):
+instructions, rules, templates, tool adapters, and Maestro's scripts.
+target_scope=product_component when the request reads or writes a component registered
+in .maestro/registry/components.yaml.
 requires_onboarding=false for target_scope=framework unless product-component facts are required.
 requires_full_artifacts=false for trivial framework maintenance with no approval-gate, security, state-machine, generated-coder scope, or service contract impact.
 ```
@@ -241,7 +243,7 @@ Coding profile:
 
 Provider model IDs are configurable aliases. If a tool does not support the configured model, use the closest available equivalent and record the fallback in `.maestro/runtime/agent-activity.yaml`.
 
-`/status` renders the agent activity dashboard from `.maestro/runtime/agent-activity.yaml`:
+`/progress` renders the agent activity dashboard from `.maestro/runtime/agent-activity.yaml`:
 
 ```text
 agent id, workflow phase, current action, status, model profile/model id,
@@ -268,7 +270,7 @@ Response layout is controlled by `.maestro/config/response-ui.yaml`.
 ```text
 compact    -> short status or simple completion update
 concise    -> default final response
-dashboard  -> /status and terminal dashboard
+dashboard  -> /progress and terminal dashboard
 models     -> full model routing and provider profile report
 dev        -> implementation completion report
 review     -> review findings first, then questions/test gaps/summary
@@ -556,6 +558,9 @@ never user entrypoints.
    - Memory Update: technical-writer.
 ```
 
+Only installed advisors count. For a domain without one, the workflow agent of that state does the check itself
+(R-016-16).
+
 ### Flow
 
 ```text
@@ -834,26 +839,8 @@ The visual version of this workflow is maintained in [docs/visual-flow.md](docs/
 
 ## 16. Rule and command layer
 
-Rules live in `.claude/engine/rules/` and are mandatory. Commands live in `.claude/commands/` and are the user-facing entrypoints.
-
-```text
-/coord          Main entrypoint
-/onboard        Build or refresh Project Brain
-/create-coders  Generate service coders after approval
-/analyze-task   Normalize task input
-/plan-dev       Plan implementation
-/dev            Run implementation
-/verify-dev     Evaluate Code Done
-/handoff-qc     Create QC handoff
-/qc             Run QC
-/bug            Route defects
-/sync-memory    Persist durable knowledge
-/skills         Maintain installed skills and registry metadata
-/resume-task    Continue from current state
-/access         Switch tool-permission posture: full / guarded (R-011-14)
-/policy-check   Validate transitions, exceptions, and artifact snapshots
-/status         Print workflow status and agent activity dashboard using response-ui mode
-```
+Rules live in `.claude/engine/rules/` and are mandatory. Commands live in `.claude/commands/` and are the user-facing entrypoints;
+`COMMAND.md` lists all of them.
 
 Agents must load the rules required by the active command before acting.
 

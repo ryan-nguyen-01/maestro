@@ -1,100 +1,68 @@
 # Quickstart
 
-Use `maestro` as the stable root for one product. The root name does not change; product
-identity and component naming come from `.maestro/project.yaml`.
+From nothing to the first result. You need Git, Python 3.9 or newer, and Claude Code or Codex.
 
-## 1. Create The Workspace
-
-Pick the template that matches your purpose (root `maestro-*` folders — sdlc, adlc, enterprise, lite, brownfield;
-see [variants/README.md](variants/README.md)):
+## 1. Get a workspace
 
 ```bash
 git clone <repo-url> maestro
-
-# Greenfield — start a project FROM a template:
-cp -R maestro/maestro-sdlc my-app && cd my-app
-
-# Existing project — apply the brownfield template INTO your repo:
-cd my-existing-app
-cp -R /path/to/maestro/maestro-brownfield/.maestro .
-cp -R /path/to/maestro/maestro-brownfield/.claude .   # skip if you keep your own .claude
-cp    /path/to/maestro/maestro-brownfield/CLAUDE.md . # or add one line to your CLAUDE.md:
-                                                        #   @.maestro/INSTRUCTIONS.md
 ```
 
-Applying a template never requires deleting your existing files; runtime/session state stays local
-(gitignored).
-
-## 2. Configure Product Identity
-
-Set `.maestro/project.yaml`:
-
-```yaml
-product:
-  id: "nova"
-  key: "nova"
-  display_name: "Nova"
-  status: "configured"
-
-naming:
-  component_namespace: "nova"
-```
-
-## 3. Add Product Components
-
-Create or mount components under the appropriate root:
-
-```text
-apps/nova-web-app/
-services/nova-auth-service/
-services/nova-billing-service/
-packages/nova-design-system/
-infra/nova-platform/
-tests/nova-system-tests/
-```
-
-Register every component in `.maestro/registry/components.yaml`. Components may be folders in one
-monorepo or independent repositories.
-
-## 4. Add Product Documentation
-
-Official artifacts live under `docs/`:
-
-```text
-docs/product/prds/
-docs/requirements/features/
-docs/requirements/user-stories/
-docs/experience/user-flows/
-docs/experience/ui-specifications/
-docs/architecture/high-level-design/
-docs/architecture/low-level-design/
-docs/architecture/decisions/
-docs/quality/
-docs/operations/runbooks/
-```
-
-Put external or uncurated references under `inputs/`; onboarding distills relevant facts into
-`.maestro/knowledge/`.
-
-## 5. Choose Execution Depth
-
-Start through Coordinator:
-
-```text
-/coord <request>
-```
-
-- `direct`: fast, low-risk work; user may own verification when agent access is limited.
-- `assisted`: resumable work with task, progress, verification, and continuation memory.
-- `governed`: high-risk or cross-component work with decomposition, analysis, approvals, and QC.
-
-Large work is decomposed as `Initiative -> Epic -> Task -> Subtask`. When a conversation becomes too
-long, the agent writes a checkpoint and continuation handoff before starting a new session.
-
-## 6. Verify The Workspace
+**A new project:** copy the template that fits ([how to choose](../README.md#pick-a-template)) and name it after your
+product.
 
 ```bash
-python3 scripts/build-skill-catalog.py --check
-python3 scripts/status-dashboard.py --mode dashboard
-python3 scripts/architecture-health-check.py --strict
+cp -R maestro/maestro-sdlc ~/work/my-app
 ```
+
+**A project that already exists:** leave your code where it is and install Maestro beside it. Commit your work first, so
+that the change is easy to review.
+
+```bash
+python3 maestro/maestro-brownfield/scripts/apply-to.py ~/work/my-app --dry-run   # the plan; nothing changes
+python3 maestro/maestro-brownfield/scripts/apply-to.py ~/work/my-app             # do it
+```
+
+Your code, documents, `CLAUDE.md`, agents, commands, skills, hooks, and settings stay. A backup of every replaced file is
+in `.maestro/runtime/apply-backups/`.
+
+## 2. Add what you have
+
+Nothing is required: an idea that you describe in the chat is enough. The `README.md` of each template says where documents,
+code, and data go. Keep passwords and keys in your local `.env`, which Git ignores: never in the chat, never in a document.
+
+## 3. Talk
+
+```bash
+cd ~/work/my-app
+claude            # or: codex
+```
+
+| You say | What happens |
+| --- | --- |
+| "Who are you?" | the template's name, your product, and the state of the work |
+| "Analyze this project" | Maestro reads the code and the documents, writes down what it learned, and proposes coders for your components |
+| "Build me an app that …" | it proposes what to build and how, and starts after you approve |
+| "Fix this bug: …" | it finds the cause, fixes it, and shows the proof |
+| "What is the status?" | the current task, what is waiting, and for whom |
+
+Commands such as `/onboard` or `/autopilot` are shortcuts for the same requests: [COMMAND.md](COMMAND.md).
+
+**Codex only:** accept the trust prompt on the first run, then type `/hooks` and trust the Maestro hooks. Until then the
+guards that block secrets, destructive commands, and writes outside the scope do not run
+([details](SETUP.md#codex)).
+
+## 4. Check it
+
+```bash
+python3 scripts/selftest.py                               # links, paths, guards, scripts
+python3 scripts/architecture-health-check.py --strict     # required files and configuration
+```
+
+Both must pass. If one does not: [troubleshooting](SETUP.md#troubleshooting).
+
+## Next
+
+- [GUIDELINES.md](GUIDELINES.md): how to get good results every day
+- [folder-guide.md](.maestro/engine/docs/folder-guide.md): where everything is
+- [customization-guide.md](.maestro/engine/docs/customization-guide.md): add your own agent, skill, rule, or command

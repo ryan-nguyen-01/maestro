@@ -1,3 +1,8 @@
+---
+description: "Run and inspect LLM eval suites in ai/evals/: behavior claims need eval evidence"
+argument-hint: "[run [suite]|status|gaps|add <case>]"
+---
+
 # /evals
 
 ## Purpose

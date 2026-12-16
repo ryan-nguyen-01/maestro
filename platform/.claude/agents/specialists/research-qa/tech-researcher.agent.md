@@ -3,6 +3,7 @@ name: "tech-researcher"
 description: "Use when a task needs technology evaluation, library/framework comparison, spike research, prior-art/precedent search, or recommending options with sourced tradeoffs. Triggers: technology evaluation, library comparison, framework comparison, spike, prior art, precedent search, options tradeoff, vendor evaluation, build vs buy, cite sources, research. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "opus"
+effort: "high"
 category: "research-qa"
 ---
 
@@ -98,8 +99,8 @@ A build-vs-buy decision, vendor selection, or maintenance/license risk assessmen
 ## Referenced skills
 
 ```text
-deep-research
-find-skills
+- skill: find-skills
+- built-in: deep-research when the client offers it; otherwise search the web and cite every source
 ```
 
 ## Integration & handoff

@@ -1,5 +1,10 @@
 {
   "skills": {
+    "accessibility-a11y": {
+      "computedHash": "3117d5b0302f4fbb90cf7b3b65474aa0ea70eadaf91036ab9e20c912d68f9289",
+      "source": "mindrally/skills",
+      "sourceType": "github"
+    },
     "angular-knowledge-patch": {
       "computedHash": "3bb093b45b5e6126ff5f9d5964e73a4eb3664b46b3e779b66b88571fb3c51c1a",
       "source": "nevaberry/nevaberry-plugins",
@@ -165,6 +170,11 @@
       "source": "obra/superpowers",
       "sourceType": "github"
     },
+    "django-celery-expert": {
+      "computedHash": "31eb59e33c4251087afc81387abf26502814885921b93c9c9afa06090c3495ca",
+      "source": "vintasoftware/django-ai-plugins",
+      "sourceType": "github"
+    },
     "django-knowledge-patch": {
       "computedHash": "e1a631f59b9bde04f58254baf99e8c9fd39bbeec7ab0b99c2d210eafa869f17d",
       "source": "nevaberry/nevaberry-plugins",
@@ -255,6 +265,11 @@
       "source": "firebase/agent-skills",
       "sourceType": "github"
     },
+    "firebase-data-connect": {
+      "computedHash": "bb2d5971a7b150a6144ad27b5823e4e0b325d072e8bc8fd8c85123f6c56632c2",
+      "source": "firebase/agent-skills",
+      "sourceType": "github"
+    },
     "firebase-firestore-enterprise-native-mode": {
       "computedHash": "528bd602aa93a4409842a4e6f9888b8438521953253b0a629aeaf10603823bf9",
       "source": "firebase/agent-skills",
@@ -315,6 +330,11 @@
       "source": "cxuu/golang-skills",
       "sourceType": "github"
     },
+    "go-documentation": {
+      "computedHash": "1320b712bd7192c8cf11aa000de552c8751efd8cce35e538408835f2fb8207fa",
+      "source": "cxuu/golang-skills",
+      "sourceType": "github"
+    },
     "go-error-handling": {
       "computedHash": "36cf6f9a7d776f49de5f2da2490a25ef1414b13757de708ee175db191863b864",
       "source": "cxuu/golang-skills",
@@ -347,6 +367,11 @@
     },
     "go-logging": {
       "computedHash": "268a969b7ae3ce99100cf60eb0721880f6faa00c45d01db8be1c377adf61bebd",
+      "source": "cxuu/golang-skills",
+      "sourceType": "github"
+    },
+    "go-naming": {
+      "computedHash": "755889ec4a23ee496e26933c1fa444a6a788b005d3622080071ad65a8db65907",
       "source": "cxuu/golang-skills",
       "sourceType": "github"
     },
@@ -415,6 +440,11 @@
       "source": "nevaberry/nevaberry-plugins",
       "sourceType": "github"
     },
+    "kql": {
+      "computedHash": "49cdf22f6185f2321a969557d19d9d61ac716d6b5ee1036dd067d135a66c4ccb",
+      "source": "microsoft/agent-skills",
+      "sourceType": "github"
+    },
     "kubernetes-knowledge-patch": {
       "computedHash": "47fa51b5d39f4aced23d10dbb05d8f500fee11885eb6ddf07f985b2a4621b6b4",
       "source": "nevaberry/nevaberry-plugins",
@@ -441,6 +471,16 @@
       "sourceType": "github"
     },
     "legacy-code-comprehension": {
+      "installed_at": "2026-06-12",
+      "source": "maestro-local",
+      "sourceType": "local"
+    },
+    "llm-evals": {
+      "installed_at": "2026-06-12",
+      "source": "maestro-local",
+      "sourceType": "local"
+    },
+    "llm-security": {
       "installed_at": "2026-06-12",
       "source": "maestro-local",
       "sourceType": "local"
@@ -510,6 +550,11 @@
       "source": "mindrally/skills",
       "sourceType": "github"
     },
+    "playwright-best-practices": {
+      "computedHash": "320eaf861e3a0a923bfaad0726cb311a3fe30093378f8d26c89b9c5ae5c42b35",
+      "source": "currents-dev/playwright-best-practices-skill",
+      "sourceType": "github"
+    },
     "postgresql-best-practices": {
       "computedHash": "6667a273249881de45d74185b090c5b581abbd2b10e7c10eee1ac6f087c0f73a",
       "source": "mindrally/skills",
@@ -535,6 +580,11 @@
       "source": "nevaberry/nevaberry-plugins",
       "sourceType": "github"
     },
+    "prompt-engineering": {
+      "installed_at": "2026-06-12",
+      "source": "maestro-local",
+      "sourceType": "local"
+    },
     "python-performance-optimization": {
       "computedHash": "1a7009e7e16fd08c201f4a527a44d4f0d9d1d892b15b92ab3492624b23be22b8",
       "source": "wshobson/agents",
@@ -555,14 +605,14 @@
       "source": "jamesrochabrun/skills",
       "sourceType": "github"
     },
+    "rag-patterns": {
+      "installed_at": "2026-06-12",
+      "source": "maestro-local",
+      "sourceType": "local"
+    },
     "rails-knowledge-patch": {
       "computedHash": "88b08514aa6ca3465eaac6dfd57607fa8c081d111fa2db5700104e206c06f172",
       "source": "nevaberry/nevaberry-plugins",
-      "sourceType": "github"
-    },
-    "react-modernization": {
-      "computedHash": "11facc88acf2a1920b9b77d88e7efa109a00577dbf37d1adefca549eb3244d6c",
-      "source": "wshobson/agents",
       "sourceType": "github"
     },
     "receiving-code-review": {
@@ -748,6 +798,11 @@
     "verification-before-completion": {
       "computedHash": "9b446f0c7fe1cfb560b1d34439523b1a76d5f177290007b2c053a1c749a4a8ba",
       "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "computedHash": "f3bc47f890f42a44db1007ab390709ec368e4b8c089baee6b0007182236ac474",
+      "source": "vercel-labs/agent-skills",
       "sourceType": "github"
     },
     "webapp-testing": {

@@ -97,9 +97,7 @@ Typical triggers:
 ## Referenced skills
 
 ```text
-- skill: loom-event-driven
 - skill: kafka-development
-- skill: microservices
 - skill: websocket-development
 ```
 

@@ -3,6 +3,7 @@ name: "data-engineer"
 description: "Use when a task touches data pipelines, ETL/ELT, batch vs streaming, analytics/event tracking schema, data quality, partitioning, or idempotent ingestion. Triggers: data pipeline, ETL, ELT, batch, streaming, event tracking, analytics schema, data quality, partitioning, idempotent ingestion, Kafka, Celery, warehouse. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "sonnet"
+effort: "medium"
 category: "data-ai"
 ---
 
@@ -38,7 +39,7 @@ When you need a partitioning strategy, retention, and idempotent ingestion (exac
 Do not use to write application code (that is the job of generated/built-in coders).
 Do not use as a standalone entrypoint — always invoked via a coordinator/workflow agent.
 Do not use to make gate decisions (Code Done/QC Done/approval) — that authority belongs to workflow agents.
-Do not use for LLM/AI feature design, RAG, or model selection — that is ml-ai-architect.
+Do not use for LLM/AI feature design, RAG, or model selection — that is solution-architect, with eval-engineer for the evals.
 Do not use for high-level system architecture/domain model design — that is solution-architect.
 ```
 
@@ -98,10 +99,10 @@ A decision on batch vs streaming, partitioning, retention, or idempotency.
 ## Referenced skills
 
 ```text
-kafka-development
-celery-expert
-redis-best-practices
-postgresql-best-practices
+- skill: kafka-development
+- skill: django-celery-expert   # Celery in a Django project
+- skill: redis-development
+- skill: postgresql-best-practices
 ```
 
 ## Integration & handoff
@@ -109,7 +110,7 @@ postgresql-best-practices
 ```text
 Upstream (who calls me):   task-analysis, solution-architect
 Downstream (I hand to): solution-architect / coder-leader
-Peers:                 ml-ai-architect (feature data/feature store), solution-architect (data contract)
+Peers:                 eval-engineer (eval datasets), solution-architect (data contract)
 ```
 
 ## Delivery format

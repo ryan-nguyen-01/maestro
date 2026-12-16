@@ -1,7 +1,6 @@
 ---
 name: database-optimizer
 description: Expert database optimizer specializing in modern performance
-category: database
   tuning, query optimization, and scalable architectures. Masters advanced
   indexing, N+1 resolution, multi-tier caching, partitioning strategies, and
   cloud database optimization. Handles complex query analysis, migration
@@ -9,6 +8,7 @@ category: database
   optimization, performance issues, or scalability challenges.
 metadata:
   model: inherit
+category: database
 ---
 
 ## Use this skill when

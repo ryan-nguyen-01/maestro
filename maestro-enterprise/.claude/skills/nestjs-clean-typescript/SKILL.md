@@ -1,7 +1,7 @@
 ---
 name: nestjs-clean-typescript
 description: Clean NestJS API development with TypeScript following SOLID principles, modular architecture, and comprehensive testing practices.
-category: testing
+category: backend
 ---
 
 # NestJS Clean TypeScript

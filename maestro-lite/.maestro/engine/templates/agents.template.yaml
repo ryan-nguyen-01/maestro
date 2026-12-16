@@ -74,7 +74,7 @@ agents:
         - ".maestro/engine/**"
         - ".maestro/**"
         - ".codex/**"
-        - "inputs/**"
+        - "docs/**"
       requires_leader_approval:
         - "production environment changes"
         - "destructive Terraform operations (destroy, taint, force-replace)"
@@ -164,7 +164,7 @@ agents:
         - ".maestro/engine/**"
         - ".maestro/**"
         - ".codex/**"
-        - "inputs/**"
+        - "docs/**"
       requires_leader_approval:
         - "destructive migration (drop table, drop column, truncate, irreversible data rewrite)"
         - "production data backfill or long-running migration"

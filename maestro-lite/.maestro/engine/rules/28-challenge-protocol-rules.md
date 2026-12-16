@@ -75,8 +75,8 @@ R-028-04: Decision rights (full matrix: .maestro/engine/docs/operating-model.md)
                         ownership, vendors), anything irreversible or outward
     solution-architect  architecture inside the approved blueprint (two-way doors; one-way doors are
                         surfaced to the user through an ADR)
-    coder-leader        implementation plan, code-level design, code review verdict
-    ui-ux-designer      design inside the approved direction (via the coordinator)
+    coder-leader        implementation plan, code-level and UI design inside the approved direction,
+                        code review verdict
     qc-runner / bug-router  test verdict / defect severity
     coordinator         routing, gates, and the honesty of status
   DISAGREE AND COMMIT: once the owner decides, record the decision and any dissent (who, why) in the
@@ -132,6 +132,11 @@ R-028-11: "JUST DO IT" COMPRESSES, IT NEVER DELETES. An instruction such as "cod
   answer, ask nothing more: build. If the user re-confirms the option you argued against, that is a
   decision — record the dissent and build it well (R-028-04). Silence, "ok", or "just do it" is not
   approval of a blueprint.
+  DESTRUCTIVE ACTIONS: a "no need to confirm" or "don't ask" given BEFORE the consequences were stated
+  is not consent. For anything irreversible (deleting data, dropping tables, wiping folders,
+  force-pushing, deploying), first state exactly what will be lost and whether it can be recovered,
+  offer a backup, then end with one question that asks for an explicit confirmation of THAT action.
+  Before it, hand over no ready command and promise nothing for later: allowing a tool is not consent.
 ```
 
 ## Worked example (the expected shape)

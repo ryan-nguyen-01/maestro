@@ -13,6 +13,16 @@ selection_policy:
   do_not_fabricate_model_capability: true
   note: "Provider model names, access, pricing, and limits change. Treat model_id fields as defaults or aliases that a local adapter may override."
 
+# How each adapter applies this file. Profiles stay the source of truth; adapters only mirror them.
+adapter_binding:
+  claude:
+    mechanism: "Subagent frontmatter `model` + `effort` in .claude/agents/ mirror provider_defaults.claude for the agent's profile (checked by scripts/architecture-health-check.py --template)."
+    aliases_note: "`opus` / `sonnet` / `haiku` are family aliases: Claude Code resolves each to the newest model of that family. Pin a full model ID only through model_overrides."
+    override_path: "Apply model_overrides by passing the per-invocation `model` to the Agent tool; do not edit agent files."
+    effort_values: ["low", "medium", "high", "xhigh", "max"]
+  codex:
+    mechanism: "No per-agent frontmatter; the session model follows .codex/config.toml and provider_defaults.codex is applied by instruction."
+
 provider_defaults:
   claude:
     deep_reasoning:
@@ -161,8 +171,8 @@ agent_model_map:
   generated_service_coders:
     default_model_profile: "coding"
     escalate_when: ["public contract change", "security-sensitive code", "cross-service ownership unclear"]
-  # Specialist advisors (class 4): advisor-only, triệu hồi trong pipeline. Không phải workflow agents.
-  # Profiles tái dùng các profile chuẩn (không thêm profile mới).
+  # Specialist advisors (class 4): advisors a workflow agent calls inside the pipeline; not workflow agents.
+  # They reuse the standard profiles above; add no new ones.
   specialist_advisors:
     api-designer:
       model_profile: "coding"
@@ -219,7 +229,7 @@ agent_model_map:
 observability:
   activity_file: ".maestro/runtime/agent-activity.yaml"
   response_ui_file: ".maestro/config/response-ui.yaml"
-  status_command: "/status"
+  status_command: "/progress"
   activity_update_cli: "python3 scripts/agent-activity.py <start|heartbeat|block|complete>"
   architecture_health_cli: "python3 scripts/architecture-health-check.py --strict"
   heartbeat_policy: "Record start/end for every workflow phase; update long-running work when the current action changes."

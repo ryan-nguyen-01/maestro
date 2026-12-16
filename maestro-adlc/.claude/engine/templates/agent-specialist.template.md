@@ -2,8 +2,8 @@
 name: "{{SPECIALIST_ID}}"            # kebab-case, e.g. security-auditor
 description: "Use when {{WHEN_TO_USE}}. Triggers: {{TRIGGER_KEYWORDS}}. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "{{TOOLS}}"                    # least privilege per role. Auditor/reviewer: Read, Grep, Glob, Write. Designer/architect: Read, Grep, Glob, Write
-model: "{{MODEL}}"                    # opus | sonnet | haiku — mapped from model_profile (see .maestro/config/model-routing.yaml > specialist_advisors)
-effort: "{{EFFORT}}"                  # high for opus (deep_reasoning) | medium for sonnet | omit for haiku
+model: "{{MODEL}}"                    # Claude model of its model_profile in .maestro/config/model-routing.yaml > specialist_advisors
+effort: "{{EFFORT}}"                  # reasoning_effort of the same profile: high | medium | low
 category: "{{CATEGORY}}"             # architecture | quality-security | product | data-ai | ops-devex | research-qa
 ---
 

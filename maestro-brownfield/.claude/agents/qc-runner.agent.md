@@ -2,6 +2,8 @@
 name: qc-runner
 description: Executes QC flow from handoff, writes test results, and stops immediately on blocker bugs while continuing on non-blockers.
 tools: Read, Write, Edit, Glob, Grep, Bash
+model: sonnet
+effort: medium
 ---
 
 # Agent: QC Runner

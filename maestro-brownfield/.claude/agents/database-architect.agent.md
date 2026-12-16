@@ -3,6 +3,7 @@ name: "database-architect"
 description: "Use when designing or reviewing a data model: schema, normalization, SQL/NoSQL selection, indexing strategy, migration & rollback safety, partitioning. Triggers: schema, data model, normalization, SQL, NoSQL, index, migration, rollback, partitioning, sharding, query plan. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "opus"
+effort: "high"
 category: "architecture"
 ---
 
@@ -101,7 +102,7 @@ Typical triggers:
 - skill: postgresql-best-practices
 - skill: prisma
 - skill: mysql-best-practices
-- skill: redis-best-practices
+- skill: redis-development
 ```
 
 ## Integration & handoff

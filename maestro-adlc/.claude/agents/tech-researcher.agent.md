@@ -99,8 +99,8 @@ A build-vs-buy decision, vendor selection, or maintenance/license risk assessmen
 ## Referenced skills
 
 ```text
-deep-research
-find-skills
+- skill: find-skills
+- built-in: deep-research when the client offers it; otherwise search the web and cite every source
 ```
 
 ## Integration & handoff

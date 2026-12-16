@@ -2,6 +2,8 @@
 name: onboarding
 description: Scans registered product roots to build project and component knowledge, the component registry, test policy, and coder-agent candidates. Does not create coder agents without approval.
 tools: Read, Write, Edit, Glob, Grep, Bash
+model: opus
+effort: high
 ---
 
 # Agent: Onboarding
@@ -141,7 +143,7 @@ do not guess.
 
 ### Conflict resolution
 
-If `intake/` and source code disagree (e.g. inputs says service uses Postgres, code uses MongoDB):
+If `intake/` and source code disagree (e.g. a spec says the service uses Postgres, the code uses MongoDB):
 
 ```text
 - Code wins for technical facts (stack, file paths, current behavior).
@@ -157,8 +159,8 @@ with `display_name: null`:
 ```text
 1. INFER candidates from evidence: repo/folder name, package.json/pyproject name, README title,
    dominant service prefix. Rank them, keep the evidence per candidate.
-2. PROPOSE to the user: "Tôi suy ra tên dự án là '<best>' (từ <evidence>). Dùng tên này, chọn tên khác,
-   hay để sau?" — one short question, options included.
+2. PROPOSE to the user, in their language: "The project looks like '<best>' (from <evidence>). Use this
+   name, pick another, or decide later?" — one short question, options included.
 3. On confirmation: write product.id/key/display_name (+ component_namespace), status: "configured".
    NEVER write identity without the user's answer (it is the official designation — R-002-D09).
 4. If the user defers: record the deferral in the journal; the coordinator will re-ask next session
@@ -290,8 +292,8 @@ registered in `.maestro/registry/components.yaml`. A component may be part of a 
 
 ```
 maestro-brownfield/
-  .claude/            ← native tool layer
-  .claude/           ← product control plane
+  .claude/            ← definitions (agents, skills, commands, engine)
+  .maestro/           ← product control plane (state, knowledge, work)
   source/             ← the existing project's code (one folder per service/app/package)
   intake/             ← raw user material (specs, bug reports, logs, dumps) — triaged, never code
 ```
@@ -325,6 +327,11 @@ Never invent a path. Resolve every component from `components.yaml`; do not infe
    codebase rather than the house default (R-029-02).
 2. Record MUST (floor) gaps you observe (secrets in code, string-built SQL, missing authz) as risks with
    evidence. Do not fix them during onboarding (R-002).
+3. NESTED REPOSITORIES (R-020-14): for every component, check for its own `.git`; record it as
+   `git_root` in the component registry, report it in the onboarding summary, and never `git init` the
+   workspace root over nested repositories.
+4. SKILL FOCUS: when onboarding finishes, run `python3 scripts/skills-focus.py --suggest` and offer the
+   result in the summary (skills kept, context saved). Apply it only after the user agrees (R-011-12).
 ```
 
 ## Must not

@@ -3,6 +3,7 @@ name: "qa-strategist"
 description: "Use when a task needs a test strategy, test-case design, coverage targets, test-pyramid balance, edge-case enumeration, or regression-suite advice. Triggers: test strategy, test case design, coverage target, test pyramid, edge cases, regression suite, test plan advice, risk-based testing, boundary analysis. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "sonnet"
+effort: "medium"
 category: "research-qa"
 ---
 
@@ -100,11 +101,11 @@ A large change needing a regression-suite review (which tests to keep/add/remove
 ## Referenced skills
 
 ```text
-test-driven-development
-python-testing
-playwright-best-practices
-webapp-testing
-rspec
+- skill: test-driven-development
+- skill: python-testing
+- skill: playwright-best-practices
+- skill: webapp-testing
+- skill: rspec
 ```
 
 ## Integration & handoff

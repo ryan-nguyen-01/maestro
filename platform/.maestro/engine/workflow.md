@@ -28,9 +28,9 @@ If `.maestro/knowledge/index.yaml` or `.maestro/knowledge/project.yaml` is missi
 
 ### Framework maintenance scope exception
 
-This repository is the `maestro` product-development control plane. `NEED_ONBOARDING`, an
-empty component registry, and seed project knowledge are expected for framework-only maintenance and
-must not block framework maintenance.
+This repository holds a product, with Maestro's files beside it. Work on Maestro's own files needs no
+product knowledge: `NEED_ONBOARDING`, an empty component registry, and seed project knowledge are
+expected there and must not block it.
 
 Framework maintenance includes changes to:
 
@@ -42,12 +42,10 @@ COMMAND.md
 .claude/agents/**
 .claude/commands/**
 .codex/**
-scripts/**
-SETUP.md
-QUICKSTART.md
-GUIDELINES.md
-CHANGELOG.md
+scripts/**        (Maestro's own scripts)
 ```
+
+The product's own documents and scripts are product work.
 
 For framework maintenance, the coordinator must classify the request before brain checks:
 
@@ -105,9 +103,10 @@ methodology:
 Classification rules:
 
 ```text
-target_scope=framework when the requested change is confined to framework instructions, rules, templates, tool adapters, scripts, or documentation in this repository.
-target_scope=product_component when the request reads or writes a component registered under apps,
-services, packages, infra, or tests.
+target_scope=framework when the requested change is confined to Maestro's own files (the list in section 1):
+instructions, rules, templates, tool adapters, and Maestro's scripts.
+target_scope=product_component when the request reads or writes a component registered
+in .maestro/registry/components.yaml.
 requires_onboarding=false for target_scope=framework unless product-component facts are required.
 requires_full_artifacts=false for trivial framework maintenance with no approval-gate, security, state-machine, generated-coder scope, or service contract impact.
 ```
@@ -249,7 +248,7 @@ Coding profile:
 
 Provider model IDs are configurable aliases. If a tool does not support the configured model, use the closest available equivalent and record the fallback in `.maestro/runtime/agent-activity.yaml`.
 
-`/status` renders the agent activity dashboard from `.maestro/runtime/agent-activity.yaml`:
+`/progress` renders the agent activity dashboard from `.maestro/runtime/agent-activity.yaml`:
 
 ```text
 agent id, workflow phase, current action, status, model profile/model id,
@@ -276,7 +275,7 @@ Response layout is controlled by `.maestro/config/response-ui.yaml`.
 ```text
 compact    -> short status or simple completion update
 concise    -> default final response
-dashboard  -> /status and terminal dashboard
+dashboard  -> /progress and terminal dashboard
 models     -> full model routing and provider profile report
 dev        -> implementation completion report
 review     -> review findings first, then questions/test gaps/summary
@@ -427,11 +426,11 @@ Task sources may be HLD, LLD, ticket text, bug report, production incident, or d
 Task analysis is mandatory for governed implementation. Assisted work needs a task manifest; direct
 work does not create workflow ceremony unless the user requests persistence.
 
-## 6.0. Direction gate (Blueprint) — applies in normal chat too, not only /ship
+## 6.0. Direction gate (Blueprint) — applies in normal chat too, not only /autopilot
 
 This gate is NOT command-specific. Whenever the input is an idea-level / greenfield product build (the
 user describes what they want rather than handing over an already-approved spec), the coordinator runs
-the Direction gate BEFORE any coding — whether the user typed `/ship`, `/coord`, or just chatted in
+the Direction gate BEFORE any coding — whether the user typed `/autopilot`, `/coord`, or just chatted in
 natural language.
 
 ```text
@@ -443,7 +442,7 @@ natural language.
 3. Difference by mode only — the gate itself is the same:
    - Normal chat (/coord, governed/assisted): present the blueprint, STOP for approval, then proceed
      step by step, pausing at each later gate (R-011) for the user.
-   - Autopilot (/ship): same blueprint approval, then auto-approve the soft gates and run to done (R-019).
+   - Autopilot (/autopilot): same blueprint approval, then auto-approve the soft gates and run to done (R-019).
 4. A precise, already-approved spec/ticket may skip the blueprint and go straight to task-analysis; an
    idea/greenfield build may NOT skip it (do not jump from raw idea to coding).
 ```
@@ -575,14 +574,17 @@ never user entrypoints.
 1. Task Analysis lists advisory_required: [<specialist-id>, ...] in task-analysis.yaml, OR
 2. A workflow agent detects a domain risk during its state:
    - Solution Architect (ARCHITECTURE_REVIEWING): api-designer, database-architect, cloud-architect,
-     event-architect, ml-ai-architect, data-engineer.
+     event-architect, ml-ai-architect, eval-engineer, data-engineer, tech-researcher.
    - Coder Leader (PLANNED/IMPLEMENTING): ui-ux-designer, migration-strategist, code-reviewer.
    - Dev Verification (DEV_VERIFYING): security-auditor, performance-engineer, accessibility-auditor,
      sre-observability, code-reviewer.
-   - QC Handoff (QC): qa-strategist.
+   - QC Handoff (QC): qa-strategist, eval-engineer (eval-gate readiness).
    - Coordinator (pre-pipeline / discovery): discovery-analyst, business-analyst, product-strategist.
    - Memory Update: technical-writer.
 ```
+
+Only installed advisors count. For a domain without one, the workflow agent of that state does the check itself
+(R-016-16).
 
 ### Flow
 
@@ -602,7 +604,7 @@ advisory only). They never assign coders or mark gates.
 ## 6.5. Autonomous delivery lane (Autopilot)
 
 Autopilot runs the pipeline to a finished, runnable product without stopping at soft gates. It is the
-`autonomous` execution mode, started with `/ship` and governed by R-019. Full contract:
+`autonomous` execution mode, started with `/autopilot` and governed by R-019. Full contract:
 `.maestro/engine/rules/19-autonomous-delivery-rules.md`.
 
 ```text
@@ -618,8 +620,9 @@ Autopilot runs the pipeline to a finished, runnable product without stopping at 
    run (R-019-00b). Autopilot never deploys or provisions infra; that is a separate phase after the user
    confirms the local result and requests it (R-019-00c).
 1. Grant: record the one-time autonomy grant in workflow-state.yaml.autopilot (R-019-01). The grant is
-   per-run and expires at DONE, cancel, or user revoke. Enable tool fullaccess for the run so calls do
-   not prompt per command; the scope/secret/destructive hooks still run.
+   per-run and expires at DONE, cancel, or user revoke. Ask in the same approval whether calls may run
+   without a prompt (/access-mode full, R-011-14) and switch back to guarded when the run ends; the
+   scope/secret/destructive hooks still run.
 2. Soft gates auto-approve and record (R-019-04): create coders, run onboarding when knowledge is
    missing, create tests, governed analysis -> coder leader. Each writes an approval record with
    decided_by: autopilot.
@@ -907,26 +910,8 @@ The visual version of this workflow is maintained in [docs/visual-flow.md](docs/
 
 ## 16. Rule and command layer
 
-Rules live in `.maestro/engine/rules/` and are mandatory. Commands live in `.claude/commands/` and are the user-facing entrypoints.
-
-```text
-/coord          Main entrypoint
-/onboard        Build or refresh Project Brain
-/create-coders  Generate service coders after approval
-/analyze-task   Normalize task input
-/plan-dev       Plan implementation
-/dev            Run implementation
-/verify-dev     Evaluate Code Done
-/handoff-qc     Create QC handoff
-/qc             Run QC
-/bug            Route defects
-/sync-memory    Persist durable knowledge
-/skills         Maintain installed skills and registry metadata
-/resume-task    Continue from current state
-/access         Switch tool-permission posture: full / guarded (R-011-14)
-/policy-check   Validate transitions, exceptions, and artifact snapshots
-/status         Print workflow status and agent activity dashboard using response-ui mode
-```
+Rules live in `.maestro/engine/rules/` and are mandatory. Commands live in `.claude/commands/` and are the user-facing entrypoints;
+`COMMAND.md` lists all of them.
 
 Agents must load the rules required by the active command before acting.
 

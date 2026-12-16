@@ -28,7 +28,8 @@ DS-06 MUST   Every data view specifies and implements: loading (skeleton when > 
              is + the next action), error (what happened + how to recover, with retry), success /
              partial, and offline or slow where the product can be used on mobile networks.
 DS-07 MUST   Every form specifies: default, focus, filled, inline validation error next to the field with a
-             specific message, disabled, submitting (double submit prevented), and success.
+             specific message, disabled, submitting (double submit prevented), and success. Paste,
+             autofill, and password managers work in every credential and code field (WCAG 2.2).
 DS-08 SHOULD Stress content: very long names and words, 0 / 1 / many / thousands of items (pagination or
              virtualization), missing images, and +30% text expansion for localization.
 ```
@@ -49,13 +50,15 @@ DS-12 SHOULD The same thing looks and behaves the same everywhere. Reuse an exis
 ## D. Accessibility (floor)
 
 ```text
-DS-13 MUST (floor) Fully operable by keyboard: visible focus indicator, logical tab order, no traps,
-             Escape closes overlays, focus returns to the trigger.
+DS-13 MUST (floor) Fully operable by keyboard: visible focus indicator that no sticky header or overlay
+             hides, logical tab order, no traps, Escape closes overlays, focus returns to the trigger.
 DS-14 MUST (floor) Semantic HTML first — button for actions, a for navigation, label for every input,
-             headings in order, landmarks. ARIA only fills real gaps and never contradicts native roles.
+             headings in order, landmarks, and the page language (lang). ARIA only fills real gaps and
+             never contradicts native roles.
 DS-15 MUST (floor) Images carry alt text (empty alt when decorative); icon-only controls have accessible
              names; color is never the only carrier of meaning (add text, icon, or pattern).
-DS-16 MUST   Pointer targets >= 24 x 24 CSS px (WCAG 2.2); primary mobile actions >= 44 x 44.
+DS-16 MUST   Pointer targets >= 24 x 24 CSS px (WCAG 2.2); primary mobile actions >= 44 x 44. Anything done
+             by dragging can also be done with single clicks or taps.
 DS-17 SHOULD Motion is purposeful and short (UI transitions <= 300 ms) and respects
              prefers-reduced-motion. Nothing flashes more than three times per second.
 ```
@@ -63,12 +66,16 @@ DS-17 SHOULD Motion is purposeful and short (UI transitions <= 300 ms) and respe
 ## E. Responsive layout and content
 
 ```text
-DS-18 MUST   Works from 320 px wide to large desktop with no horizontal scrolling of content. The screen
-             spec states the layout at each breakpoint.
+DS-18 MUST   Works from 320 px wide to large desktop with no horizontal scrolling of the page (a wide
+             table or diagram may scroll inside its own container). The screen spec states the layout at
+             each breakpoint.
 DS-19 SHOULD Microcopy is plain and specific: buttons are verbs ("Save changes", not "OK"); errors say what
              went wrong and how to fix it, without blame, jargon, or raw codes.
 DS-20 SHOULD Visual hierarchy matches importance: the most important information and the primary action
              are the most prominent; headings are scannable and state the point.
+DS-24 MUST   UI copy is in the end users' language: infer it from the brief, record it in the blueprint's
+             ui_ux.ui_language, and ship the prototype in it. The framework's own documents being
+             English never decides the product's language.
 ```
 
 ## F. Process
@@ -92,10 +99,14 @@ the product's personality in the Direction gate (and record the choice in the bl
 ```css
 :root {
   /* color — neutral surfaces, one confident accent, semantic roles */
-  --color-bg: #fbfbfa;        --color-surface: #ffffff;   --color-border: #e6e4df;
+  --color-bg: #fbfbfa;        --color-surface: #ffffff;
+  --color-border: #e6e4df;         /* decorative dividers and cards only: 1.2:1 */
+  --color-border-strong: #87837a;  /* inputs, checkboxes, and other control edges: 3.6:1 (DS-04) */
   --color-text: #1c1b19;      --color-text-muted: #5f5c55;
-  --color-primary: #2f5bea;   --color-primary-contrast: #ffffff;
-  --color-success: #1f7a4d;   --color-warning: #9a6200;   --color-danger: #c2362b;
+  --color-primary: #2f5bea;   --color-primary-hover: #2448c7;   --color-primary-contrast: #ffffff;
+  --color-success: #1f7a4d;   --color-warning: #9a6200;   --color-danger: #c2362b;   --color-info: #1d6a96;
+  /* interaction — used by every control: outline: var(--focus-ring); outline-offset: 2px; */
+  --focus-ring: 2px solid var(--color-primary);   --opacity-disabled: 0.5;
   /* type — system stack, restrained scale */
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -106,6 +117,7 @@ the product's personality in the Direction gate (and record the choice in the bl
   /* shape and depth — quiet */
   --radius-sm: 6px; --radius-md: 10px;
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06); --shadow-md: 0 4px 12px rgb(0 0 0 / 0.08);
+  --z-sticky: 10; --z-overlay: 100; --z-toast: 1000;
   /* motion — quick, eased out */
   --duration-fast: 120ms; --duration-base: 200ms; --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -118,19 +130,22 @@ Signature habits that make a Maestro UI recognizable regardless of palette:
 - Generous whitespace over borders and boxes; one accent color used sparingly for the primary action.
 - Real copy and realistic data in prototypes — never lorem ipsum in a screen the user approves.
 - Empty states that teach and lead somewhere; error states that offer a way out.
-- Numbers right-aligned in tables with units in headers; dates relative when recent, absolute on hover.
+- Numbers right-aligned in tables with units in headers; dates relative when recent, exact on hover, focus, or tap.
 - Every interactive element has hover, focus-visible, active, and disabled styles defined in tokens.
 ```
 
-## Design review checklist (run before presenting a prototype)
+## Design review checklist
+
+Run it before a prototype is presented (DS-22); UI code waits for the approval (DS-21).
 
 ```text
 [ ] Tokens only (DS-01) and contrast passes in every theme (DS-04)
 [ ] Every screen shows loading / empty / error / success; every form shows its states (DS-06/07)
 [ ] Stress content tried: long text, many items, missing data (DS-08)
-[ ] One primary action per region; destructive actions guarded (DS-09)
+[ ] One primary action per region; destructive actions guarded; every action answers within 100 ms (DS-09/10)
 [ ] Keyboard path works end to end; focus visible; semantic elements (DS-13/14)
+[ ] Alt text and icon names present; color is never the only signal (DS-15); targets large enough (DS-16)
 [ ] 320 px and desktop layouts both checked (DS-18)
-[ ] Copy is specific and human; no lorem ipsum (DS-19)
+[ ] Copy is specific and human, in the end users' language; no lorem ipsum (DS-19, DS-24)
 [ ] Screen specs complete (DS-23)
 ```

@@ -7,7 +7,9 @@ agents:
   specialists: none
 commands_exclude: [evals]
 methodology_default: "risk-based-routing"
-quickstart_idea: "Nothing to copy — describe it in the chat. Maestro confirms a 5-line mini-brief (what, stack, done-when) and builds."
+execution_mode_default: "direct"   # machine default in methodology.yaml; scope-guard reads it
+instructions: compact              # CLAUDE.md keeps behaviour sections verbatim, reference material as pointers
+quickstart_idea: "Nowhere: describe it in the chat. Maestro confirms a brief of five lines (what, stack, done when), and builds it"
 
 skills:
   categories: [workflow, testing, meta-process]

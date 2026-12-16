@@ -18,7 +18,7 @@ R-009-08: Blocker bug fixes return through Coder Leader and Dev Verification bef
 R-009-09: Do not downgrade blocker severity just to keep QC moving.
 R-009-10: Every defect must have one canonical bug artifact under `.maestro/work/bugs/blockers/` or `.maestro/work/bugs/non-blockers/`.
 R-009-11: `.maestro/work/tasks/<task-id>/bugs.yaml` is only a task-local index and must reference each canonical bug with `bug_id`, `severity`, `status`, `canonical_path`, and `retest_scope`.
-R-009-12: User/manual defects found after an agent reports done still route through `/bug`; if the original task is not accepted yet, attach the bug index to that task, otherwise create a new bug-report task linked by `source_task`.
+R-009-12: User/manual defects found after an agent reports done still route through `/route-bug`; if the original task is not accepted yet, attach the bug index to that task, otherwise create a new bug-report task linked by `source_task`.
 R-009-13: Confirmed coding defects must include prevention fields when known: `root_cause`, `recurrence_key`, `prevention_rule`, and `regression_check`.
 R-009-14: Bugs with reusable prevention must set `prevention.promote_to_feedback: true` so Memory Update can create or promote feedback entries.
 ```

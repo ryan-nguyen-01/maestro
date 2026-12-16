@@ -31,13 +31,13 @@ REPORT_MD = RUNTIME / "reports" / "architecture-health-report.md"
 
 EXPECTED_COUNTS = {
     "agents": 32,
-    "skills": 227,
+    "skills": 223,
     "rules": 30,
     "templates": 64,
     "commands": 20,
 }
 
-# Framework-owned agents: 12 workflow + 17 specialist advisors + 3 built-in coders.
+# Framework-owned agents: workflow + specialist advisors + built-in coders (generated coders excluded).
 # Generated service coders (coders/coder-<svc>.agent.md) are intentionally excluded so
 # this count stays stable in applied workspaces.
 BUILT_IN_CODERS = {"coder-infra", "coder-database", "coder-data"}
@@ -134,6 +134,8 @@ REQUIRED_PATHS = [
     "scripts/agent-run.py",
     "scripts/architecture-health-check.py",
     "scripts/selftest.py",
+    "scripts/apply-to.py",
+    "scripts/skills-focus.py",
     "scripts/behavior-eval.py",
     "source/README.md",
     "intake/README.md",
@@ -172,23 +174,6 @@ ENTRYPOINT_REQUIREMENTS = {
         "scripts/status-dashboard.py",
     ],
 }
-
-STALE_TEXT_PATTERNS = [
-    re.compile(r"\b225\s+skills?\b", re.I),
-    re.compile(r"\b213\s+technical\s+skills?\b", re.I),
-    re.compile(r"\b15\s+workflow\s+rules?\b", re.I),
-    re.compile(r"R-015-01\.\.18"),
-    re.compile(r"workflow-policy-check\.py"),
-]
-
-SERVICE_POLICY_DOCS = [
-    "AGENTS.md",
-    "README.md",
-    "SETUP.md",
-    "QUICKSTART.md",
-    "GUIDELINES.md",
-    ".claude/README.md",
-]
 
 SECRET_PATTERNS = [
     re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----", re.I),
@@ -257,27 +242,235 @@ def count_framework_agents() -> int:
 def count_files() -> dict[str, int]:
     return {
         "agents": count_framework_agents(),
-        "skills": len(list((ROOT / ".claude" / "skills").rglob("SKILL.md"))),
+        "skills": len(list((ROOT / ".claude" / "skills").glob("*/SKILL.md"))),
         "rules": len([p for p in (ENGINE / "rules").glob("*.md") if p.name != "README.md"]),
         "templates": len([p for p in (ENGINE / "templates").iterdir() if p.is_file()]),
         "commands": len([p for p in (ROOT / ".claude" / "commands").glob("*.md") if p.name != "README.md"]),
     }
 
 
-def check_required_paths(findings: list[dict[str, str]]) -> None:
+def check_required_paths(findings: list[dict[str, str]], exact: bool) -> None:
+    """A workspace owns its product folders (docs/, apps/, source/, ...): their READMEs are required of a template only."""
+    framework = (".claude", ".maestro", ".codex", ".claude-plugin", "scripts")
     for raw in REQUIRED_PATHS:
-        path = ROOT / raw
-        if not path.exists():
+        if not exact and "/" in raw and raw.split("/")[0] not in framework:
+            continue
+        if not (ROOT / raw).exists():
             add(findings, "error", "missing-required-file", f"Missing required file: {raw}", raw)
 
 
-def check_counts(findings: list[dict[str, str]]) -> dict[str, int]:
+def check_counts(findings: list[dict[str, str]], exact: bool) -> dict[str, int]:
+    """A workspace may add its own skills, commands, or templates, and archive skills its stack does not need
+    (scripts/skills-focus.py): only a missing one is drift there. With --template the numbers must match exactly."""
     counts = count_files()
+    archived = len(list((ROOT / ".maestro" / "skills-archive").glob("*/SKILL.md")))
     for key, expected in EXPECTED_COUNTS.items():
-        actual = counts.get(key)
-        if actual != expected:
-            add(findings, "error", "count-drift", f"{key} count drift: expected {expected}, got {actual}", key)
+        actual = counts.get(key, 0)
+        present = actual + (archived if key == "skills" else 0)
+        if actual != expected if exact else present < expected:
+            add(findings, "error", "count-drift", f"{key} count drift: expected {expected}, got {actual if exact else present}", key)
     return counts
+
+
+# --template only: counts written in framework docs must equal the files on disk (they drifted silently
+# before). Engine docs should not carry counts at all: the entry docs do, and this check keeps them true.
+DOC_COUNT_PATTERNS = [
+    (r"\b(\d+) skills at\b", "skills"),
+    (r"\b(\d+) skills \(\d+ workflow \+ \d+ technical\)", "skills"),
+    (r"\b\d+ skills \((\d+) workflow \+ \d+ technical\)", "workflow_skills"),
+    (r"\b\d+ skills \(\d+ workflow \+ (\d+) technical\)", "technical_skills"),
+    (r"\*\*(\d+) technical skills\*\*", "technical_skills"),
+    (r"\*\*(\d+) workflow skills\*\*", "workflow_skills"),
+    (r"\ball (\d+) skills\b", "skills"),
+    (r"(?m)^## Commands \((\d+)", "commands"),
+    (r"(?m)^## Slash commands \((\d+)\)", "commands"),
+    (r"\b(\d+) slash commands\b", "commands"),
+    (r"(?m)^## Specialist Advisors \((\d+) advisors\)", "specialists"),
+    (r"\b(\d+) specialist advisors\b", "specialists"),
+    (r"(?m)^## Rules \((\d+) workflow rules\)", "rules"),
+    (r"\b(\d+) workflow rules at\b", "rules"),
+    (r"\bAll (\d+) rules\b", "rules"),
+    (r"\b(\d+) rules, \d+ templates\b", "rules"),
+    (r"\b\d+ rules, (\d+) templates\b", "templates"),
+    (r"\b(\d+) templates at\b", "templates"),
+    (r"SKILL\.md`: (\d+) skills\b", "skills"),
+    (r"\((\d+) advisor-only experts\b", "specialists"),
+    (r"\b(\d+) domain experts\b", "specialists"),
+    (r"\b(\d+) technical skills\b", "technical_skills"),
+    (r"\| (\d+) skills \|", "skills"),
+    (r"\| (\d+) commands \|", "commands"),
+    (r"\| (\d+) agents:", "agents"),
+    (r"\b(\d+) (?:installed )?skills in\b", "skills"),
+    (r"\b(\d+) skill definitions\b", "skills"),
+    (r"\b(\d+) (?:workflow|engine) rules\b", "rules"),
+    (r"\b(\d+) workflow commands\b", "commands"),
+    (r"\b(\d+) artifact templates\b", "templates"),
+    (r"/badge/Agents-(\d+)-", "agents"),
+    (r"/badge/Skills-(\d+)-", "skills"),
+]
+DOC_COUNT_SKIP = ("skills", "marketplace", "runtime", "variants", ".agent", ".git", "node_modules")
+
+
+def actual_doc_counts() -> dict[str, int]:
+    counts = dict(count_files())
+    counts["workflow_skills"] = len(list((ROOT / ".claude" / "skills").glob("skill-*/SKILL.md")))
+    counts["technical_skills"] = counts["skills"] - counts["workflow_skills"]
+    spec_dir = ROOT / ".claude" / "agents" / "specialists"
+    if spec_dir.is_dir():
+        counts["specialists"] = len(list(spec_dir.rglob("*.agent.md")))
+    else:  # flat agents folder: advisors carry a category: frontmatter
+        counts["specialists"] = sum(1 for p in (ROOT / ".claude" / "agents").glob("*.agent.md")
+                                    if re.search(r"(?m)^category:", p.read_text(encoding="utf-8", errors="ignore")))
+    return counts
+
+
+def framework_docs(*suffixes: str) -> list[Path]:
+    return [p for p in sorted(ROOT.rglob("*")) if p.suffix in suffixes and p.name != "CHANGELOG.md"
+            and not set(DOC_COUNT_SKIP) & set(p.relative_to(ROOT).parts[:-1])]
+
+
+def check_doc_counts(findings: list[dict[str, str]]) -> None:
+    actual = actual_doc_counts()
+    for path in framework_docs(".md"):
+        rel = path.relative_to(ROOT)
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        seen = set()  # one finding per number in the text, however many patterns match it
+        for pattern, key in DOC_COUNT_PATTERNS:
+            for m in re.finditer(pattern, text):
+                if int(m.group(1)) != actual[key] and m.start(1) not in seen:
+                    seen.add(m.start(1))
+                    where = f"{rel.as_posix()}:{text.count(chr(10), 0, m.start()) + 1}"
+                    add(findings, "error", "doc-count-drift",
+                        f"{where} says {m.group(0).strip()!r} but there are {actual[key]} ({key})", where)
+
+
+# Letters only Vietnamese uses, plus three unaccented words no English text has.
+VIETNAMESE = re.compile(r"[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]|\b(?:khong|duoc|nguoi)\b", re.I)
+
+
+def check_language(findings: list[dict[str, str]]) -> None:
+    """--template only: framework documents are English (language-policy.md). Sample user phrases stay in quotes."""
+    for path in framework_docs(".md", ".yaml"):
+        rel = path.relative_to(ROOT).as_posix()
+        text = re.sub(r'"[^"\n]*(?:\n[^"\n]+)?"', lambda m: "\n" * m.group(0).count("\n"),
+                      path.read_text(encoding="utf-8", errors="ignore"))
+        for i, line in enumerate(text.splitlines(), 1):
+            if VIETNAMESE.search(line):
+                add(findings, "error", "language-drift",
+                    f"{rel}:{i} is not English outside quoted examples: {line.strip()[:90]}", f"{rel}:{i}")
+
+
+def check_commands(findings: list[dict[str, str]]) -> None:
+    """--template only: the / menu says what each command does, and each entry doc that lists commands names them
+    all (both drifted silently before)."""
+    names = []
+    for path in sorted((ROOT / ".claude" / "commands").glob("*.md")):
+        rel = path.relative_to(ROOT).as_posix()
+        if path.name == "README.md":
+            add(findings, "error", "command-readme", f"{rel}: Claude Code turns every .md here into a command, so this one shows up as /README; the index is COMMAND.md", rel)
+            continue
+        names.append(path.stem)
+        if not re.match(r"---\n(?:.*\n)*?description: *\S", path.read_text(encoding="utf-8")):
+            add(findings, "error", "command-description-missing", f"{rel}: no description frontmatter for the / menu", rel)
+    for raw in ("CLAUDE.md", "AGENTS.md", "COMMAND.md"):
+        path = ROOT / raw
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        for imp in re.findall(r"(?m)^@([\w./-]+)\s*$", text):  # CLAUDE.md may import AGENTS.md
+            if (ROOT / imp).is_file():
+                text += (ROOT / imp).read_text(encoding="utf-8")
+        missing = [n for n in names if not re.search(rf"/{re.escape(n)}(?![\w-])", text)]
+        if missing:
+            add(findings, "error", "command-list-drift",
+                f"{raw} does not name {len(missing)} command(s): " + ", ".join(f"/{n}" for n in missing), raw)
+
+
+def check_agent_frontmatter(findings: list[dict[str, str]]) -> None:
+    """--template only: an agent runs on the model and effort its routing profile names, and a built-in coder has one
+    write scope (its file = the registry the scope guard reads) that never covers the framework or workspace state."""
+    routing = load_yaml(CONFIG / "model-routing.yaml")
+    defaults = routing.get("provider_defaults", {}).get("claude", {})
+    want: dict[str, tuple[str, str]] = {}
+    for group in ("workflow_agents", "built_in_coders", "specialist_advisors"):
+        for agent, cfg in (routing.get("agent_model_map", {}).get(group) or {}).items():
+            profile = routing.get("model_profiles", {}).get(cfg.get("model_profile"), {})
+            default = defaults.get(profile.get("default_provider_profile"), {})
+            want[agent] = (default.get("model_id", ""), default.get("reasoning_effort", ""))
+    scopes = {a.get("id"): a.get("permissions", {}) for a in load_yaml(REGISTRY / "agents.yaml").get("agents") or []}
+    for path in sorted((ROOT / ".claude" / "agents").rglob("*.agent.md")):
+        agent, rel, text = path.name.removesuffix(".agent.md"), path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8")
+        head = re.match(r"---\n(.*?)\n---\n", text, re.S)
+        meta = dict(re.findall(r"(?m)^(\w+): *\"?([^\"\n]*)", head.group(1))) if head else {}
+        if (meta.get("model"), meta.get("effort")) != want.get(agent):
+            add(findings, "error", "agent-model-drift", f"{rel} runs on {meta.get('model')}/{meta.get('effort')}, model-routing.yaml says {'/'.join(want.get(agent, ('nothing',)))}", rel)
+        if re.search(r"\bTask\b", meta.get("tools", "")):
+            add(findings, "error", "agent-tool-renamed", f"{rel} lists the tool 'Task'; Claude Code calls it 'Agent'", rel)
+        for key in ("allowed_write_paths", "forbidden_paths") if agent in BUILT_IN_CODERS else ():
+            block = re.search(rf"(?m)^{key}:\n((?:  (?:- |#).*\n)+)", text)
+            mine = set(re.findall(r'(?m)^  - "([^"]+)"', block.group(1))) if block else set()
+            if mine != set(scopes.get(agent, {}).get(key) or []):
+                add(findings, "error", "coder-scope-drift", f"{rel}: {key} differs from .maestro/registry/agents.yaml", rel)
+            if key == "forbidden_paths" and not {".claude/**", ".maestro/**"} <= mine:
+                add(findings, "error", "coder-scope-open", f"{rel}: forbidden_paths must hold .claude/** and .maestro/**", rel)
+
+
+def check_layout_docs(findings: list[dict[str, str]]) -> None:
+    """--template only: a folder list in the docs (a fenced block naming two or more real root folders) names only
+    folders this template has, each once; a folder created on demand says so ("optional")."""
+    for path in sorted(ROOT.rglob("*.md")):
+        rel = path.relative_to(ROOT)
+        if path.name == "CHANGELOG.md" or set(DOC_COUNT_SKIP) & set(rel.parts[:-1]):
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for block in re.finditer(r"(?ms)^```\w*\n(.*?)^```", text):
+            rows = [m for m in re.finditer(r"(?m)^([a-z][a-z0-9-]*)/(?:[ {].*)?$", block.group(1)) if "optional" not in m.group(0)]
+            names = [m.group(1) for m in rows]
+            if len({n for n in names if (ROOT / n).is_dir()}) < 2:
+                continue
+            for i, m in enumerate(rows):
+                if names[i] in names[:i] or not (ROOT / names[i]).is_dir():
+                    where = f"{rel.as_posix()}:{text.count(chr(10), 0, block.start(1) + m.start()) + 1}"
+                    add(findings, "error", "layout-drift", f"{where} lists {names[i]}/ " + ("twice" if names[i] in names[:i] else "but there is no such folder"), where)
+
+
+def check_state_machine(findings: list[dict[str, str]]) -> None:
+    """--template only: allowed_transitions is the source of the state machine. The list in workflow.md, the table in
+    workflow-reference.md and the diagram in visual-flow.md repeat it for the reader and must say the same."""
+    source = ENGINE / "templates" / "workflow-state.template.yaml"
+    state, moves = "", set()
+    for line in source.read_text(encoding="utf-8").split("allowed_transitions:\n", 1)[-1].splitlines():
+        hit = re.match(r"  (\w+):|    - (\w+)", line)
+        if hit and hit.group(1):
+            state = hit.group(1)
+        elif hit:
+            moves.add((state, hit.group(2)))
+        elif re.match(r"\w", line):
+            break
+    listed = re.search(r"(?s)## 2\. Workflow states\s+```text\n(.*?)```", (ENGINE / "workflow.md").read_text(encoding="utf-8"))
+    rows = re.findall(r"(?m)^\| ([A-Z_]+) \| [^|]* \| ([^|]*) \|", (ENGINE / "docs" / "workflow-reference.md").read_text(encoding="utf-8"))
+    diagram = (ENGINE / "docs" / "visual-flow.md").read_text(encoding="utf-8").split("stateDiagram-v2", 1)[-1].split("```", 1)[0]
+    for doc, want, got in (
+            ("workflow.md", {(s,) for move in moves for s in move}, {(s,) for s in (listed.group(1).split() if listed else [])}),
+            ("docs/workflow-reference.md", moves, {(s, n) for s, cell in rows for n in re.findall(r"[A-Z_]{3,}", cell)}),
+            ("docs/visual-flow.md", moves, set(re.findall(r"(?m)^\s*(\w+) --> (\w+)", diagram)))):
+        rel = (ENGINE / doc).relative_to(ROOT).as_posix()
+        for pairs, what in ((want - got, "does not show"), (got - want, "shows, against the template,")):
+            if pairs:
+                add(findings, "error", "state-machine-drift", f"{rel} {what} " + ", ".join(" -> ".join(p) for p in sorted(pairs)) + f" (source: {source.name})", rel)
+
+
+def check_codex_config(findings: list[dict[str, str]]) -> None:
+    """--template only: TOML gives a key below a [table] line to that table, and Codex ignores it there without a word.
+    The commented examples count too: someone will uncomment them."""
+    table = ""
+    for i, line in enumerate((ROOT / ".codex" / "config.toml").read_text(encoding="utf-8").splitlines(), 1):
+        head = re.match(r"\[+([^\]]+)\]", line)
+        key = re.match(r"(?:# ?)?(approval_policy|sandbox_mode|web_search|model\w*|project_\w+) *=", line)
+        if head:
+            table = head.group(1)
+        elif key and table:
+            add(findings, "error", "codex-config-misplaced", f".codex/config.toml:{i} sets {key.group(1)} inside [{table}], where Codex ignores it; move it above the first [table]", f".codex/config.toml:{i}")
 
 
 def check_entrypoints(findings: list[dict[str, str]]) -> None:
@@ -287,33 +480,16 @@ def check_entrypoints(findings: list[dict[str, str]]) -> None:
             add(findings, "error", "entrypoint-missing", f"Missing entrypoint {raw}", raw)
             continue
         text = path.read_text(encoding="utf-8")
+        # installed into an existing project (scripts/apply-to.py): the project's own CLAUDE.md / AGENTS.md
+        # point at Maestro's copy in .claude/, so the fragments may live there
+        side = {"CLAUDE.md": ".claude/MAESTRO.md", "AGENTS.md": ".claude/MAESTRO-AGENTS.md"}.get(raw)
+        if side and (ROOT / side).exists():
+            if side not in text and any(fragment not in text for fragment in fragments):
+                add(findings, "error", "entrypoint-not-imported", f"{raw} no longer points to {side}, so Maestro is not loaded; rerun scripts/apply-to.py from the template", raw)
+            text += (ROOT / side).read_text(encoding="utf-8")
         for fragment in fragments:
             if fragment not in text:
                 add(findings, "error", "entrypoint-drift", f"{raw} missing required fragment: {fragment}", raw)
-
-
-def iter_scan_files() -> list[Path]:
-    suffixes = {".md", ".mdc", ".yaml", ".yml", ".json", ".toml", ".py", ".sh"}
-    ignored_dirs = {".git", "source", "intake", "__pycache__", "node_modules"}
-    files: list[Path] = []
-    for path in ROOT.rglob("*"):
-        if any(part in ignored_dirs or part.startswith("maestro-") for part in path.parts):
-            continue
-        if path.is_file() and path.suffix in suffixes:
-            files.append(path)
-    return files
-
-
-def check_stale_text(findings: list[dict[str, str]]) -> None:
-    for path in iter_scan_files():
-        rel = path.relative_to(ROOT)
-        if rel.as_posix() == "skills-lock.json":
-            continue
-        text = path.read_text(encoding="utf-8", errors="ignore")
-        for pattern in STALE_TEXT_PATTERNS:
-            match = pattern.search(text)
-            if match:
-                add(findings, "error", "stale-text", f"Stale reference `{match.group(0)}` in {rel}", str(rel))
 
 
 def check_model_routing(findings: list[dict[str, str]]) -> None:
@@ -574,7 +750,7 @@ def check_status_dashboard(findings: list[dict[str, str]]) -> None:
                     findings,
                     "error",
                     "status-contract-missing-section",
-                    f"dashboard mode missing required /status fragments: {missing}",
+                    f"dashboard mode missing required /progress fragments: {missing}",
                     "status-dashboard.py",
                 )
     try:
@@ -606,33 +782,14 @@ def check_status_dashboard(findings: list[dict[str, str]]) -> None:
                 add(findings, "error", "generated-status-html-style-drift", "Generated HTML status does not use github-readme-card style", str(raw))
 
 
-def check_services_workspace_policy(findings: list[dict[str, str]]) -> None:
+def check_component_roots(findings: list[dict[str, str]]) -> None:
+    """--template only: every code root the template registers is there and says what belongs in it."""
     registry = load_yaml(REGISTRY / "components.yaml")
     discovery = registry.get("discovery", {}) if isinstance(registry, dict) else {}
-    scan_roots = discovery.get("scan_roots", []) if isinstance(discovery, dict) else []
-    registered_roots = {
-        str(item.get("path"))
-        for item in scan_roots
-        if isinstance(item, dict) and item.get("path")
-    }
-    required_roots = registered_roots  # component roots are project-defined in this template
-    if registered_roots != required_roots:
-        add(
-            findings,
-            "error",
-            "component-roots-drift",
-            f"components.yaml scan roots must be {sorted(required_roots)}, got {sorted(registered_roots)}",
-            ".maestro/registry/components.yaml",
-        )
-    for root_name in required_roots:
-        if not (ROOT / root_name / "README.md").is_file():
-            add(
-                findings,
-                "error",
-                "component-root-missing",
-                f"Missing component root documentation: {root_name}/README.md",
-                root_name,
-            )
+    for item in discovery.get("scan_roots") or []:
+        readme = f"{item.get('path')}/README.md"
+        if not (ROOT / readme).is_file():
+            add(findings, "error", "component-root-missing", f"Missing component root documentation: {readme}", readme)
 
 
 def collect_task_bug_refs(value: Any) -> list[Any]:
@@ -793,13 +950,12 @@ def check_agent_activity(findings: list[dict[str, str]]) -> None:
             add(findings, "error", "activity-secret-risk", "agent-activity.yaml appears to contain secret-like text", "agent-activity.yaml")
 
 
-
-def check_specialists(findings: list[dict[str, str]]) -> None:
+def check_specialists(findings: list[dict[str, str]], exact: bool) -> None:
     if not AGENTS_DIR.is_dir():
         add(findings, "error", "agents-dir-missing", "Missing .claude/agents/ directory", "agents")
         return
     files = specialist_files()
-    if len(files) != EXPECTED_SPECIALIST_COUNT:
+    if len(files) < EXPECTED_SPECIALIST_COUNT or (exact and len(files) != EXPECTED_SPECIALIST_COUNT):
         add(findings, "error", "specialist-count-drift", f"specialist count drift: expected {EXPECTED_SPECIALIST_COUNT}, got {len(files)}", "specialists")
 
     routing = load_yaml(CONFIG / "model-routing.yaml")
@@ -836,8 +992,9 @@ def check_specialists(findings: list[dict[str, str]]) -> None:
         add(findings, "error", "specialist-routing-missing", "model-routing.yaml missing agent_model_map.specialist_advisors", "model-routing.yaml")
 
     # Guard the integration: specialists must be operationally wired into the agents that invoke them,
-    # not just defined. Each of these workflow agents must reference the advisory contract.
-    wiring = {
+    # not just defined. Each of these workflow agents must reference the advisory contract. A template that ships
+    # no specialist wires none (R-016-16).
+    wiring = {} if not files else {
         "task-analysis": "advisory_required",
         "solution-architect": "advisor",
         "coder-leader": "advisor",
@@ -852,24 +1009,48 @@ def check_specialists(findings: list[dict[str, str]]) -> None:
 
 
 def check_claude_hooks(findings: list[dict[str, str]]) -> None:
-    settings_path = ROOT / ".claude" / "settings.json"
-    try:
-        settings = json.loads(settings_path.read_text(encoding="utf-8"))
-    except Exception as exc:  # noqa: BLE001
-        add(findings, "error", "claude-settings-invalid", f"Cannot parse .claude/settings.json: {exc}", ".claude/settings.json")
-        return
-    hooks = settings.get("hooks", {})
-    pre = hooks.get("PreToolUse", []) if isinstance(hooks, dict) else []
-    commands = " ".join(
-        h.get("command", "")
-        for group in pre if isinstance(group, dict)
-        for h in group.get("hooks", []) if isinstance(h, dict)
-    )
-    for script in ("scope-guard.py", "secret-guard.py", "destructive-guard.py"):
-        if script not in commands:
-            add(findings, "error", "claude-hook-missing", f"settings.json PreToolUse missing {script}", ".claude/settings.json")
+    """Each guard must be registered under a matcher that really covers its tools (R-017-01), in Claude
+    (.claude/settings.json) and, when present, Codex (.codex/hooks.json)."""
+    required = {  # script -> tools it must see
+        "scope-guard.py": ("Write", "Edit", "MultiEdit", "NotebookEdit"),
+        "secret-guard.py": ("Write", "Edit", "MultiEdit", "NotebookEdit", "Bash"),
+        "destructive-guard.py": ("Bash",),
+    }
+    codex_required = {
+        "scope-guard.py": ("apply_patch",),
+        "secret-guard.py": ("apply_patch", "Bash"),
+        "destructive-guard.py": ("Bash",),
+    }
+    for script in required:
         if not (ROOT / "scripts" / "hooks" / script).is_file():
             add(findings, "error", "claude-hook-script-missing", f"Missing hook script scripts/hooks/{script}", f"scripts/hooks/{script}")
+    for rel, needs, full in ((".claude/settings.json", required, True), (".codex/hooks.json", codex_required, False)):
+        path = ROOT / rel
+        if not path.is_file():
+            if full:
+                add(findings, "error", "claude-settings-invalid", f"Missing {rel}", rel)
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            add(findings, "error", "claude-settings-invalid", f"Cannot parse {rel}: {exc}", rel)
+            continue
+        hooks = data.get("hooks", {}) if isinstance(data, dict) else {}
+        groups = hooks.get("PreToolUse", []) if isinstance(hooks, dict) else []
+        for script, tools in needs.items():
+            for tool in tools:
+                covered = False
+                for group in groups if isinstance(groups, list) else []:
+                    if not isinstance(group, dict):
+                        continue
+                    try:
+                        hit = re.fullmatch(str(group.get("matcher", "")), tool) if full else re.search(str(group.get("matcher", "")), tool)
+                    except re.error:
+                        hit = None
+                    cmds = " ".join(str(h.get("command", "")) for h in group.get("hooks", []) if isinstance(h, dict))
+                    covered = covered or bool(hit and script in cmds)
+                if not covered:
+                    add(findings, "error", "claude-hook-missing", f"{rel} PreToolUse: {script} does not cover {tool}", rel)
 
 
 def check_plugin_wrapper(findings: list[dict[str, str]]) -> None:
@@ -913,7 +1094,7 @@ def check_skill_taxonomy(findings: list[dict[str, str]]) -> None:
         return
     tax = load_yaml(tax_path)
     total = tax.get("total_skills") if isinstance(tax, dict) else None
-    actual = len(list((ROOT / ".claude" / "skills").rglob("SKILL.md")))
+    actual = len(list((ROOT / ".claude" / "skills").glob("*/SKILL.md")))
     if total != actual:
         add(findings, "error", "skill-taxonomy-stale", f"skill-taxonomy total_skills={total} but {actual} SKILL.md found; rerun scripts/build-skill-catalog.py", "skill-taxonomy.yaml")
     if not (ENGINE / "docs" / "skill-catalog.md").is_file():
@@ -926,26 +1107,33 @@ def check_skill_taxonomy(findings: list[dict[str, str]]) -> None:
             findings,
             "error",
             "skill-registry-incomplete",
-            f"skills.yaml catalog must address all {actual} skills; found {len(catalog) if isinstance(catalog, dict) else 0}",
+            f"skills.yaml catalog must address all {actual} skills; found {len(catalog) if isinstance(catalog, dict) else 0}; rerun scripts/build-skill-catalog.py",
             ".maestro/registry/skills.yaml",
         )
         return
-    for skill_id, entry in catalog.items():
-        path = entry.get("path") if isinstance(entry, dict) else None
-        capability = entry.get("capability") if isinstance(entry, dict) else None
-        if not path or not (ROOT / str(path)).is_file() or not capability:
-            add(
-                findings,
-                "error",
-                "skill-registry-entry-invalid",
-                f"Skill {skill_id} must have an existing path and non-empty capability",
-                ".maestro/registry/skills.yaml",
-            )
+    for skill_id, entry in catalog.items():  # "<domain> | <what it is for>"
+        if not (ROOT / ".claude/skills" / str(skill_id) / "SKILL.md").is_file() or not str(entry).partition(" | ")[2]:
+            add(findings, "error", "skill-registry-entry-invalid",
+                f"Skill {skill_id}: the catalog must name an installed skill and say what it is for; rerun scripts/build-skill-catalog.py",
+                ".maestro/registry/skills.yaml")
+
+
+def check_skill_metadata(findings: list[dict[str, str]]) -> None:
+    """--template only: Claude picks a skill by its description, so a frontmatter that lost it hides the skill."""
+    spec = importlib.util.spec_from_file_location("build_skill_catalog", ROOT / "scripts" / "build-skill-catalog.py")
+    catalog = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(catalog)
+    for path in sorted((ROOT / ".claude" / "skills").glob("*/SKILL.md")):
+        meta, rel = catalog.parse_frontmatter(path.read_text(encoding="utf-8")), path.relative_to(ROOT).as_posix()
+        if meta.get("name") != path.parent.name or len(meta.get("description", "")) < 20:
+            add(findings, "error", "skill-metadata-invalid", f"{rel}: name must be the folder name and description must say when to use the skill", rel)
+        elif meta.get("category") not in set(catalog.CATEGORY_LABELS) - {"project"}:
+            add(findings, "error", "skill-category-invalid", f"{rel}: category {meta.get('category', '')[:40]!r} is not a library category", rel)
 
 
 # Commands excluded from the Codex prompt surface (Claude-plugin-specific). Keep in sync with
 # scripts/build-codex-prompts.py EXCLUDE.
-CODEX_PROMPT_EXCLUDE = {"access"}
+CODEX_PROMPT_EXCLUDE = {"access-mode"}
 
 
 def check_codex_plugin(findings: list[dict[str, str]]) -> None:
@@ -1048,25 +1236,33 @@ def write_report(report: dict[str, Any]) -> None:
     REPORT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def run_checks() -> dict[str, Any]:
+def run_checks(exact: bool = False) -> dict[str, Any]:
     findings: list[dict[str, str]] = []
-    check_required_paths(findings)
-    counts = check_counts(findings)
+    check_required_paths(findings, exact)
+    counts = check_counts(findings, exact)
     check_entrypoints(findings)
-    check_stale_text(findings)
+    if exact:
+        check_doc_counts(findings)
+        check_language(findings)
+        check_commands(findings)
+        check_agent_frontmatter(findings)
+        check_layout_docs(findings)
+        check_state_machine(findings)
+        check_codex_config(findings)
+        check_component_roots(findings)
+        check_skill_metadata(findings)
+        check_codex_prompts(findings)  # legacy copies that current Codex ignores: no reason to fail a workspace
     check_model_routing(findings)
     check_model_routing_template(findings)
     check_response_ui(findings)
     check_status_dashboard(findings)
-    check_services_workspace_policy(findings)
     check_bug_artifact_integrity(findings)
     check_feedback_loop_contract(findings)
     check_agent_activity(findings)
-    check_specialists(findings)
+    check_specialists(findings, exact)
     check_claude_hooks(findings)
     check_skill_taxonomy(findings)
     check_codex_plugin(findings)
-    check_codex_prompts(findings)
     return build_report(findings, counts)
 
 
@@ -1075,9 +1271,10 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="Print JSON report.")
     parser.add_argument("--write-report", action="store_true", help="Write .maestro/runtime/reports/architecture-health-report.json and .md.")
     parser.add_argument("--strict", action="store_true", help="Return non-zero on warnings as well as errors.")
+    parser.add_argument("--template", action="store_true", help="Framework maintenance: counts on disk and in the docs must match exactly (a workspace may add its own skills and commands).")
     args = parser.parse_args()
 
-    report = run_checks()
+    report = run_checks(exact=args.template)
     if args.write_report:
         write_report(report)
     print(json.dumps(report, indent=2, ensure_ascii=False, sort_keys=True) if args.json else render_text(report))

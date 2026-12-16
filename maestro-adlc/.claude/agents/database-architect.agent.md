@@ -102,7 +102,7 @@ Typical triggers:
 - skill: postgresql-best-practices
 - skill: prisma
 - skill: mysql-best-practices
-- skill: redis-best-practices
+- skill: redis-development
 ```
 
 ## Integration & handoff

@@ -10,17 +10,19 @@ in core/shared.** A feature owns its API, business logic, data access, types, an
 ## Workspace roots
 
 ```text
-app/        user-facing applications (web, mobile, admin)
-app/    deployable backend services / APIs / workers
-packages/    shared libraries reused across app/services (ui, config, types, sdk)
-infra/       IaC, docker, CI/CD, deployment manifests
+agents/      the agents you build: one folder per agent (mission, tool contracts, prompts, memory, knowledge)
+evals/       behavior eval suites: the eval gate
+app/         the host application that serves the agents: API, UI, workers
 tests/       cross-component integration / e2e suites
 docs/        PRD, requirements, UX/wireframes, HLD/LLD/ADR, ops
 ```
 
-Monolith → one service (or app) with many feature modules. Microservices → one folder per service under
-`app/`, each self-contained with the same internal layout; shared contracts/types live in
-`packages/`.
+Prompts, tool contracts, and memory bounds belong to the agent in `agents/<agent>/` (`agent.md`, `tools.yaml`,
+`prompts/`, `memory.yaml`, `knowledge/`); the host loads them and never holds a second copy.
+
+A host with one deployable unit lives directly in `app/` with many feature modules. Several units → one
+folder each (`app/<service>/`, `app/<frontend>/`), self-contained with the same internal layout; contracts
+and types they share live in `app/<package>/`.
 
 ## Backend service — `app/<service>/`
 
@@ -43,10 +45,10 @@ app/<service>/
 └── README.md                       what it is + local run commands
 ```
 
-## Frontend app — `app/<app>/`
+## Frontend app — `app/<frontend>/`
 
 ```text
-app/<app>/
+app/<frontend>/
 ├── src/
 │   ├── features/<feature>/         vertical slice per feature
 │   │   ├── components/             feature-scoped UI components
@@ -64,10 +66,10 @@ app/<app>/
 └── README.md
 ```
 
-## Shared package — `packages/<package>/`
+## Shared package — `app/<package>/`
 
 ```text
-packages/<package>/
+app/<package>/
 ├── src/
 │   ├── <area>/                     grouped by capability
 │   └── index.*                     public API (export surface)
@@ -76,14 +78,13 @@ packages/<package>/
 └── README.md
 ```
 
-## Infra & cross-component tests
+## Deployment files & cross-component tests
+
+Dockerfile and local compose sit next to the unit they run, in `app/`. Create a root `infra/` (docker, ci,
+deploy manifests) only when several units share a deployment, and register it in
+`.maestro/registry/components.yaml`; it is used in the deploy phase only (R-019-00c).
 
 ```text
-infra/
-├── docker/                         Dockerfiles, compose for local
-├── ci/                             pipeline definitions
-└── deploy/                         IaC / manifests (used only in the deploy phase, R-019-00c)
-
 tests/
 ├── integration/                    cross-service contracts
 └── e2e/                            full user-flow tests
@@ -96,7 +97,7 @@ tests/
 - One feature = one module folder; do not scatter a feature across unrelated layers.
 - Dependencies point inward: controller → service → repository; core/shared never import a feature.
 - Co-locate unit tests with the code; integration/e2e live in the component or root tests/.
-- Public contracts (API DTOs, shared types) are explicit; shared code goes to shared/ or packages/.
+- Public contracts (API DTOs, shared types) are explicit; shared code goes to shared/ or app/<package>/.
 ```
 
 ## Right-sizing (MVP vs production)
@@ -112,7 +113,7 @@ Pick the depth from the blueprint's scope_target; do not over-engineer an MVP.
 
 ```text
 NestJS    : modules/<feature> with *.module/controller/service/repository — native fit.
-FastAPI   : modules/<feature> with routers/app/repositories; core/ for settings/db.
+FastAPI   : modules/<feature> with routers/services/repositories; core/ for settings/db.
 Express/Koa: same module shape, explicit layers.
 Go        : internal/<feature> packages with handler/service/repo; cmd/ for main.
 Next.js   : src/features/<feature> + app/ router; shared/ for ui/lib.

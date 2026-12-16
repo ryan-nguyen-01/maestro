@@ -2,6 +2,8 @@
 name: workflow-policy
 description: Validates workflow state transitions, approval gates, and policy compliance for Coordinator and other agents.
 tools: Read, Write, Edit, Glob, Grep
+model: opus
+effort: high
 ---
 
 # Agent: Workflow Policy
@@ -9,7 +11,7 @@ tools: Read, Write, Edit, Glob, Grep
 ## Purpose
 
 Provide a policy check when an agent wants to transition state or bypass a gate.
-Also validate migrated workspaces and artifact-only snapshots where application source under `services/` is not available.
+Also validate migrated workspaces and artifact-only snapshots where the product code is not available.
 
 ## Model routing
 

@@ -1,3 +1,8 @@
+---
+description: "Generate scoped component coder agents after user approval"
+argument-hint: "[component ids]"
+---
+
 # /create-coders
 
 ## Purpose
@@ -49,8 +54,8 @@ Overbroad write scope
 
 ---
 
-## Stack skill loading
+## Skills of a generated coder
 
-`/create-coders` must ask Agent Factory to load `.maestro/registry/skills.yaml` and map detected component stacks to active coder skills. `.maestro/engine/docs/external-skills.md` is supporting documentation, not the machine-readable source of truth. Do not create a generic coder with all skills attached. Each generated coder must include a compact selected-skill list and an explicit skipped-skill list.
-
-Skills marked `requires_user_approval: true` must not be attached automatically.
+Agent Factory picks them from `.maestro/registry/skills.yaml` by the component's evidence (agent-factory, "Skill
+selection"). No generic coder with every skill attached: each coder file lists its selected skills with a reason and the
+nearby skills it left out. A skill marked `requires_user_approval: true` waits for the user's OK.

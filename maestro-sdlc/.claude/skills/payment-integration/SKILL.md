@@ -1,11 +1,11 @@
 ---
 name: payment-integration
 description: Integrate Stripe, PayPal, and payment processors. Handles checkout
-category: payments
   flows, subscriptions, webhooks, and PCI compliance. Use PROACTIVELY when
   implementing payments, billing, or subscription features.
 metadata:
   model: sonnet
+category: payments
 ---
 
 ## Use this skill when

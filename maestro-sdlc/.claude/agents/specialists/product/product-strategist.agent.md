@@ -3,6 +3,7 @@ name: "product-strategist"
 description: "Use when you need a roadmap, prioritization (RICE/MoSCoW), release scoping, sprint-planning advice, or tradeoff framing before investing. Triggers: roadmap, prioritization, RICE, MoSCoW, release scope, sprint planning, tradeoff, backlog ordering. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "opus"
+effort: "high"
 category: "product"
 ---
 

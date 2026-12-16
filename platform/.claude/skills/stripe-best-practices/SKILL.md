@@ -1,7 +1,6 @@
 ---
 name: stripe-best-practices
 description: >-
-category: payments
   Guides Stripe integration decisions — API selection (Checkout Sessions vs
   PaymentIntents), Connect platform setup (Accounts v2, controller properties),
   billing/subscriptions, Treasury financial accounts, integration surfaces
@@ -11,7 +10,7 @@ category: payments
   including accepting payments, building marketplaces, integrating Stripe,
   processing payments, setting up subscriptions, creating connected accounts, or
   implementing secure key handling.
-
+category: payments
 ---
 
 Latest Stripe API version: **2026-03-25.dahlia**. Always use the latest API version and SDK unless the user specifies otherwise.

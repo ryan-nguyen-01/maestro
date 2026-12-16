@@ -1,9 +1,9 @@
 version: 1
-access_mode: "guarded"                       # guarded | fullaccess — tool-permission posture only (R-011-14), switch via /access
-default_execution_mode: "assisted"          # direct | assisted | governed | autonomous
-active_execution_mode: null
+access_mode: "guarded"                       # guarded | fullaccess — tool-permission posture only (R-011-14), switch via /access-mode
+default_execution_mode: "assisted"          # direct | assisted | governed
+active_execution_mode: null                 # the same, or autonomous while an autopilot run is active (R-019)
 verification_owner: "shared"                # agent | user | shared
-autopilot:                                   # set by /ship (R-019); per-run autonomy grant, null when off
+autopilot:                                   # set by /autopilot (R-019); per-run autonomy grant, null when off
   enabled: false
   granted_by: null
   granted_at: null

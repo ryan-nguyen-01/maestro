@@ -102,11 +102,9 @@ Typical triggers:
 ## Referenced skills
 
 ```text
-react-modernization             ← React legacy → modern patterns migration
-laravel-upgrade                 ← Laravel version upgrade path & breaking changes
-upgrade-stripe                  ← Stripe SDK/API version upgrade
-upgrading-expo                  ← Expo SDK upgrade & deprecation handling
-prisma-knowledge-patch          ← Prisma schema/migration & version changes
+- skill: react-modernization      # legacy React to modern patterns
+- skill: laravel-upgrade          # Laravel upgrade path and breaking changes
+- skill: prisma-knowledge-patch   # Prisma schema, migration, and version changes
 ```
 
 ## Integration & handoff

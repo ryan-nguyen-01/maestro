@@ -2,29 +2,59 @@
 
 Classic software delivery: web, mobile, API products built greenfield through the full BA -> design -> UI/UX -> code -> QC pipeline.
 
-## Quick start — copy, add your information, talk
+You need Claude Code or Codex, Git, and Python 3.9 or newer.
 
-1. **Copy** this folder anywhere and name it after your project: `cp -R maestro-sdlc ~/work/my-app`
-2. **Add your information** — only what you have; nothing is required:
+## Start a new product
 
-| What you have | Put it in |
+1. **Copy** this folder and name it after your product: `cp -R maestro-sdlc ~/work/my-app`
+2. **Add what you have.** Nothing is required:
+
+| You have | Put it in |
 | --- | --- |
-| Just an idea | Nothing to copy — describe it in the chat. Maestro drafts a blueprint and a clickable UI prototype and asks you to approve it before any code. |
-| Documents: PRD, specs, user stories, API contracts, designs, glossary | `inputs/` (agents read it, never edit it; facts are cited back to the file) |
-| Existing code | `apps/` (web, mobile, CLI) · `services/` (backends, workers) · `packages/` (shared libraries) |
-| Product name / identity | Nothing — Maestro proposes it during onboarding and writes `.maestro/project.yaml` only after you confirm |
-| Secrets (API keys, passwords) | Never in this folder — keep them in your local `.env`; Maestro asks when a step needs one |
+| Only an idea | Nowhere: describe it in the chat. Maestro drafts a blueprint and a clickable UI prototype, and asks you to approve it before any code |
+| Documents: requirements, API contracts, designs, a glossary | `inputs/`. Agents read them and never change them |
+| Code | `apps/` (web, mobile, CLI), `services/` (backends, workers), `packages/` (shared libraries) |
+| Passwords and keys | Your local `.env`, which Git ignores. Never a document, never the chat |
 
-3. **Run** `claude` (or `codex`) inside the folder and just talk — "bạn là ai", "phân tích dự án này", "build cho tôi app ...", "sửa bug X", "tình hình?". No commands needed; shortcuts are in COMMAND.md.
+3. **Talk.** Run `claude` or `codex` in the folder and say what you want, in your own language: "analyze this project",
+   "build me an app that …", "fix this bug: …", "what is the status?". You need no commands; the shortcuts are in
+   [COMMAND.md](COMMAND.md).
 
-## What is in the folder
+**With Codex:** accept the trust prompt, then type `/hooks` and trust the Maestro hooks. Until then, the guards that block
+secrets and destructive commands do not run.
 
-```text
-.claude/    definitions: agents, skills, commands, settings — Maestro does not edit these while working
-.maestro/   engine + workspace state: everything Maestro writes while working (runtime/ stays local)
-docs/       official product documents Maestro produces (requirements, design, architecture, QC)
+## Add it to a project that already exists
+
+Your code stays where it is. The same commands upgrade an older Maestro:
+
+```bash
+python3 scripts/apply-to.py ~/work/my-app --dry-run   # show the plan, change nothing
+python3 scripts/apply-to.py ~/work/my-app             # do it
 ```
 
-Entry points: `CLAUDE.md` (Claude) · `AGENTS.md` (Codex) · `COMMAND.md` (commands) · `.maestro/INSTRUCTIONS.md` (workflow brain). Check the folder anytime: `python3 scripts/selftest.py`.
+Only Maestro's own files are replaced. Your code, documents, `CLAUDE.md`, `README.md`, agents, commands, skills, hooks, and
+settings stay, and so does everything that Maestro has learned about your product. A backup is in
+`.maestro/runtime/apply-backups/`. To change to another template, run that template's `apply-to.py` with
+`--switch-variant`.
 
-Generated from the maestro platform — do not edit framework files by hand (see VARIANT.yaml).
+## Keep it fast
+
+Every conversation loads the description of every installed skill. After onboarding, keep only what your stack needs:
+
+```bash
+python3 scripts/skills-focus.py --suggest       # show which skills would stay
+python3 scripts/skills-focus.py --apply         # set the others aside
+python3 scripts/skills-focus.py --restore all   # bring them back
+```
+
+## Find your way
+
+| You want to know | Look at |
+| --- | --- |
+| what each folder holds | [folder-guide.md](.maestro/engine/docs/folder-guide.md) |
+| how a request becomes a finished result | [visual-flow.md](.maestro/engine/docs/visual-flow.md) |
+| how to add your own agent, skill, rule, or command | [customization-guide.md](.maestro/engine/docs/customization-guide.md) |
+| whether the workspace is in order | `python3 scripts/selftest.py` |
+
+An upgrade replaces Maestro's own files, so add files of your own instead of changing those. Your own instructions go at
+the end of `CLAUDE.md` and `AGENTS.md`, below the last line: they stay.

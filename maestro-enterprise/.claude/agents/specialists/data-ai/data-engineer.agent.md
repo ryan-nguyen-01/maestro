@@ -3,6 +3,7 @@ name: "data-engineer"
 description: "Use when a task touches data pipelines, ETL/ELT, batch vs streaming, analytics/event tracking schema, data quality, partitioning, or idempotent ingestion. Triggers: data pipeline, ETL, ELT, batch, streaming, event tracking, analytics schema, data quality, partitioning, idempotent ingestion, Kafka, Celery, warehouse. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "sonnet"
+effort: "medium"
 category: "data-ai"
 ---
 
@@ -98,10 +99,10 @@ A decision on batch vs streaming, partitioning, retention, or idempotency.
 ## Referenced skills
 
 ```text
-kafka-development
-celery-expert
-redis-best-practices
-postgresql-best-practices
+- skill: kafka-development
+- skill: django-celery-expert   # Celery in a Django project
+- skill: redis-development
+- skill: postgresql-best-practices
 ```
 
 ## Integration & handoff

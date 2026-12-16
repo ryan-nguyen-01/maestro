@@ -122,4 +122,4 @@ Dev Verification must block or request fixes when:
 
 - [visual-flow.md](visual-flow.md) — All workflow diagrams including deep onboarding
 - [skill-composition.md](skill-composition.md) — How skills are attached to coder agents after onboarding
-- [folder-guide.md](folder-guide.md) — Full `.claude` folder reference
+- [folder-guide.md](folder-guide.md) — what each folder is for

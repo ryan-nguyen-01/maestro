@@ -3,6 +3,7 @@ name: "code-reviewer"
 description: "Use when a change needs a deep code-quality review beyond the coder-leader pass — correctness bugs, edge cases, error handling, naming, reuse/duplication, simplification. Triggers: code review, deep review, correctness, edge case, error handling, duplication, simplify, code quality. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "opus"
+effort: "high"
 category: "quality-security"
 ---
 

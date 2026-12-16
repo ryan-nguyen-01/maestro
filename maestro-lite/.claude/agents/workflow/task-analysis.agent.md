@@ -2,6 +2,8 @@
 name: task-analysis
 description: Deeply analyzes HLD, LLD, tickets, bug reports, or user text into a normalized task spec for Coder Leader. Does not code.
 tools: Read, Write, Edit, Glob, Grep
+model: opus
+effort: high
 ---
 
 # Agent: Task Analysis
@@ -90,32 +92,10 @@ Return a concise task note in the final response or task update with:
   - verification evidence or reason no command applies
 ```
 
-## Specialist advisories
+## Domain risks
 
-When a domain risk is detected, populate `advisory_required[]` in task-analysis.yaml so the downstream
-workflow agent invokes the right specialist advisor (advisor-only, R-016 + workflow.md §6.4). Map risk → advisor:
-
-```text
-API/contract design ........ api-designer            (invoked by solution-architect)
-schema/migration/datastore . database-architect      (invoked by solution-architect)
-cloud topology/IAM/DR ...... cloud-architect         (invoked by solution-architect)
-event/messaging/saga ....... event-architect         (invoked by solution-architect)
-AI/LLM/RAG feature ......... ml-ai-architect          (invoked by solution-architect)
-data pipeline/ETL .......... data-engineer            (invoked by solution-architect)
-UI/UX/design system ........ ui-ux-designer           (invoked by coder-leader)
-migration/upgrade/refactor . migration-strategist     (invoked by coder-leader)
-auth/PII/security surface .. security-auditor         (invoked by dev-verification)
-latency/throughput/caching . performance-engineer     (invoked by dev-verification)
-WCAG/a11y .................. accessibility-auditor     (invoked by dev-verification)
-monitoring/SLO/runbook ..... sre-observability         (invoked by dev-verification)
-deep code-quality review ... code-reviewer            (invoked by coder-leader/dev-verification)
-test strategy/coverage ..... qa-strategist            (invoked by qc-handoff)
-tech evaluation/spike ...... tech-researcher          (invoked by task-analysis/solution-architect)
-```
-
-Record each as `{ id, reason, invoke_at }`. Advisories never gate or write code; the owning workflow
-agent resolves `handoff.must_address` before continuing (R-016-09, R-016-12). Do not flag advisors for
-trivial fast-track tasks.
+This template has no specialist advisors: leave `advisory_required` empty. For a security, data, performance,
+accessibility, or migration risk, add a critical check that the owning workflow agent verifies (R-016-16).
 
 ## House style: challenge, craft, learning (R-028 / R-029 / R-030)
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render the maestro status dashboard from runtime YAML files.
 
-This script is a tool-agnostic mirror of the /status command. It does not
+This script is a tool-agnostic mirror of the /progress command. It does not
 require third-party packages. It mutates files only when --write is passed.
 """
 
@@ -757,13 +757,14 @@ def render_overview(snapshot: dict[str, Any]) -> str:
     methodology = load_yaml(ROOT / ".maestro" / "methodology.yaml")
     ws = project.get("workspace", {}) if isinstance(project.get("workspace"), dict) else {}
     prod = project.get("product", {}) if isinstance(project.get("product"), dict) else {}
+    croots = project.get("component_roots", {}) if isinstance(project.get("component_roots"), dict) else {}
 
     # framework structure counts
     ad = ROOT / ".claude" / "agents"
     wf = len(list((ad / "workflow").glob("*.agent.md")))
     sp = len(list((ad / "specialists").rglob("*.agent.md")))
     cd = len(list((ad / "coders").glob("*.agent.md")))
-    skills = len(list((ROOT / ".claude" / "skills").rglob("SKILL.md")))
+    skills = len(list((ROOT / ".claude" / "skills").glob("*/SKILL.md")))
     rules = len([p for p in (ROOT / ".maestro" / "engine" / "rules").glob("*.md") if p.name != "README.md"])
     templates = len([p for p in (ROOT / ".maestro" / "engine" / "templates").iterdir() if p.is_file()])
     commands = len([p for p in (ROOT / ".claude" / "commands").glob("*.md") if p.name != "README.md"])
@@ -780,7 +781,7 @@ def render_overview(snapshot: dict[str, Any]) -> str:
         "Project",
         f"- workspace: {fmt(ws.get('name'), fmt(ws.get('id')))}",
         f"- product: {fmt(prod.get('display_name'), 'not-configured')} (lifecycle={fmt(prod.get('lifecycle'))}, status={fmt(prod.get('status'))})",
-        f"- component roots: apps, services, packages, infra, tests",
+        f"- component roots: {', '.join(f'{v}/' for v in croots.values() if v) or 'not declared (.maestro/project.yaml)'}",
         "",
         "Methodology & mode",
         f"- methodology: {fmt(methodology.get('methodology'))}",

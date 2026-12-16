@@ -1,205 +1,91 @@
 # Skill Guide
 
-> Diagram: see **[Skill composition](visual-flow.md#7-skill-composition)** in visual-flow.md (Mermaid).
+> Diagram: [Skill composition](visual-flow.md#7-skill-composition).
 
-This document explains how skills work, how they are organized, and how agents use them.
+What a skill is, which ones the workflow itself uses, and how to write one for your project. To add a third-party skill,
+read [external-skills.md](external-skills.md).
 
-## What is a skill?
+## What a skill is
 
-A skill is a **reusable capability** that an agent can load to gain domain-specific knowledge or procedures. Skills are not agents — they do not have independent state, permissions, or workflow ownership.
+A skill is a folder, `.claude/skills/<name>/`, with a `SKILL.md`: knowledge and procedures for one domain, plus any
+references or scripts it needs. It has no state, permissions, or place in the workflow of its own. Those belong to the
+agent that loads it, so one agent uses several skills and one skill serves several agents (R-014).
 
-```text
-Agent = role + responsibility + permissions + workflow state
-Skill = knowledge + procedures + best practices for a domain
-```
+There are three kinds:
 
-Key principle from R-014:
+| Kind | How to recognize it | What it holds |
+| --- | --- | --- |
+| Workflow | name starts with `skill-` | one duty of the control plane (table below) |
+| Technical | every other skill the template ships | a language, framework, database, cloud service, or practice |
+| Your project's own | `category: project` | what your team knows and a model cannot guess |
 
-```text
-One agent can use many skills.
-One skill can be used by many agents.
-Skills are selected by task context, not agent identity.
-```
+[skill-catalog.md](skill-catalog.md) lists everything that is installed, by domain. It is generated, so it is also the
+only place with a count that stays right.
 
-## Skill inventory
+### The 12 workflow skills
 
-The system includes 231 skills in two categories:
+| Skill | Used by | Purpose |
+| --- | --- | --- |
+| skill-project-brain | coordinator, onboarding, memory-update | Read and maintain project knowledge |
+| skill-project-onboarding | onboarding | Build the first project knowledge by scanning |
+| skill-agent-factory | agent-factory | Generate component-specific coders |
+| skill-task-analysis | task-analysis | Turn a request into a normalized spec |
+| skill-coder-leader | coder-leader | Plan and coordinate the coders |
+| skill-service-coder | generated coders | Implement inside the allowed paths |
+| skill-dev-verification | dev-verification | Decide Code Done |
+| skill-qc-handoff | qc-handoff | Write the Dev-to-QC handoff |
+| skill-qc-runner | qc-runner | Run QC and record the results |
+| skill-bug-routing | bug-router, qc-runner | Classify and route defects |
+| skill-memory-update | memory-update | Persist durable learnings |
+| skill-workflow-policy | workflow-policy | Validate transitions and gates |
 
-### 12 workflow skills
+## How an agent gets its skills
 
-These power the workflow agents and are prefixed with `skill-`:
+An agent loads its required skills every time and adds contextual and optional ones when the component's stack or the
+task calls for them. R-014 has the selection order and the budget, `.maestro/registry/skills.yaml` has the names, and
+[skill-composition.md](skill-composition.md) shows how a generated coder declares the result.
 
-| Skill                    | Used by                                | Purpose                                 |
-| ------------------------ | -------------------------------------- | --------------------------------------- |
-| skill-project-brain      | Coordinator, Onboarding, Memory Update | Manage project brain files              |
-| skill-project-onboarding | Onboarding                             | Build initial project brain by scanning |
-| skill-agent-factory      | Agent Factory                          | Generate component-specific coder agents  |
-| skill-task-analysis      | Task Analysis                          | Convert tasks into normalized spec      |
-| skill-coder-leader       | Coder Leader                           | Coordinate service coders               |
-| skill-service-coder      | Generated Coders                       | Implement code within scoped boundaries |
-| skill-dev-verification   | Dev Verification                       | Evaluate Code Done status               |
-| skill-qc-handoff         | QC Handoff                             | Create Dev-to-QC handoff document       |
-| skill-qc-runner          | QC Runner                              | Run QC and record test results          |
-| skill-bug-routing        | Bug Router, QC Runner                  | Classify and route defects              |
-| skill-memory-update      | Memory Update                          | Persist durable learnings               |
-| skill-workflow-policy    | Workflow Policy                        | Validate transitions and gates          |
+Claude Code also offers every installed skill to the main session by its `description`, so each one costs a little
+context in every session. When a project uses only a few stacks, `python3 scripts/skills-focus.py` archives the rest, and
+`--restore <name>` brings one back.
 
-### 219 technical skills
+## Write a skill for your project
 
-These provide domain expertise across technology stacks:
+Write one when the agent keeps needing the same project knowledge: house conventions, a release procedure, the traps of
+an internal library. Leave out what a capable engineer already knows.
 
-| Category            | Example skills                                                                 |
-| ------------------- | ------------------------------------------------------------------------------ |
-| Frontend Frameworks | react, angular, vue, svelte, next-best-practices, astro                        |
-| Backend Frameworks  | fastapi-python, nestjs-clean-typescript, java-spring-development, ruby-rails   |
-| Databases & ORM     | postgresql-best-practices, prisma, drizzle-orm, supabase, redis-best-practices |
-| Mobile              | flutter, building-native-ui, expo-\*, android-development                      |
-| Cloud & DevOps      | aws-cloud-services, docker, cloudformation, lambda, azure-kubernetes           |
-| Testing             | playwright-best-practices, python-testing, rspec                               |
-| Go Language         | go-concurrency, go-testing, go-error-handling, golang-pro                      |
-| CSS & Styling       | tailwindcss, scss-best-practices, styled-components-best-practices, shadcn     |
-| Architecture        | api-design-principles, microservices, loom-event-driven                        |
-| State Management    | redux-toolkit, zustand-state-management, react-query                           |
-| Payment             | stripe-best-practices, payment-integration, paypal-integration                 |
-| Knowledge Patches   | \*-knowledge-patch (latest framework/library updates)                          |
+1. Create `.claude/skills/<name>/SKILL.md`:
 
-### External skills
+   ```markdown
+   ---
+   name: release-notes
+   description: Writes our release notes from merged pull requests. Use when the user prepares a release.
+   category: project
+   ---
 
-Skills installed from `skills.sh` or third-party sources. See [external-skills.md](external-skills.md) for the full registry.
+   # Release notes
 
-## How skills are loaded
+   The steps, the commands, one good example, and the mistakes to avoid.
+   ```
 
-Skills follow a **progressive loading** model — only load what the task needs:
+   `name` equals the folder name. `description` says what the skill does and when to use it, because the agent decides
+   from that line alone.
+2. Keep `SKILL.md` short, about 500 lines at most, and move long references into files beside it that it links to.
+3. Run `python3 scripts/build-skill-catalog.py` to list it in the catalog and the registry.
+4. When coders should get it, add its name to the matching `skill_groups` entry in `.maestro/registry/skills.yaml`. Agent
+   Factory decides again the next time it creates or updates a coder (R-014-16).
 
-### 1. Required skills
-
-Always loaded for an agent's core responsibility. Defined in the agent contract.
-
-```text
-Coordinator always loads: skill-project-brain, skill-workflow-policy
-QC Runner always loads: skill-qc-runner, skill-bug-routing
-Generated Coder always loads: skill-service-coder
-```
-
-### 2. Optional skills
-
-Loaded only when the task context requires them:
-
-```text
-Auth/password/token task → security skill
-Database schema task → database/migration skill
-Frontend UI task → accessibility skill
-Payment task → security + audit skill
-Performance issue → performance/observability skill
-```
-
-### 3. Contextual skills
-
-Selected from project and service metadata. These match the project's actual stack:
-
-```text
-Project uses NestJS + Prisma + PostgreSQL
-  → nestjs-clean-typescript, prisma, postgresql-best-practices
-
-Project uses React + TailwindCSS
-  → react, tailwindcss
-
-Project uses FastAPI + SQLAlchemy
-  → fastapi-python, postgresql-best-practices
-```
-
-## Skill composition for generated coders
-
-A generated service coder combines skills from multiple categories:
-
-```text
-coder-payment-service might use:
-  Workflow:    skill-service-coder
-  Language:    typescript
-  Framework:   nestjs-clean-typescript
-  Database:    prisma, postgresql-best-practices
-  API:         api-design-principles
-  Security:    stripe-best-practices, payment-integration
-  Testing:     playwright-best-practices
-  Artifact:    skill-qc-handoff
-```
-
-### Skill declaration in agent contracts
-
-Generated coders declare skills in their contract:
-
-```yaml
-skills:
-  required_skills:
-    - skill-service-coder
-  optional_skills:
-    - skill-dev-verification
-    - skill-memory-update
-  contextual_skills:
-    language: [typescript]
-    framework: [nestjs-clean-typescript]
-    database: [prisma, postgresql-best-practices]
-    api: [api-design-principles]
-    testing: []
-    security: []
-    observability: []
-```
-
-See also: [skill-composition.md](skill-composition.md) for the full composition standard.
-
-## Skill files
-
-Every skill is a folder under `.claude/skills/` containing a `SKILL.md` file:
-
-```text
-.claude/skills/
-├── skill-project-brain/SKILL.md        ← Workflow skill
-├── react/SKILL.md                      ← Technical skill
-├── postgresql-best-practices/SKILL.md  ← Technical skill
-├── playwright-best-practices/SKILL.md  ← External skill
-└── ...
-```
-
-### SKILL.md structure
-
-Each skill file typically contains:
-
-```text
-Name and description
-When to use this skill
-Core principles and best practices
-Code patterns and examples
-Anti-patterns to avoid
-Integration notes with other skills
-```
+Do not start the name with `skill-`: that prefix marks the workflow skills. An upgrade of the template
+(`scripts/apply-to.py`) keeps your own skills.
 
 ## Knowledge patches
 
-Skills with the `-knowledge-patch` suffix contain updates for frameworks and libraries that changed after the AI model's training cutoff:
+A skill whose name ends in `-knowledge-patch` holds the changes of a framework or library after the model's training
+cutoff. Load it together with the base skill, before writing code against that framework.
 
-```text
-fastapi-knowledge-patch     → FastAPI 0.112-0.135.3 changes
-prisma-knowledge-patch      → Prisma v7 ESM rewrite
-django-knowledge-patch      → Django 6.0 composite PKs
-tailwind-knowledge-patch    → Tailwind CSS v4.1 changes
-```
+## When two skills disagree
 
-Load the knowledge patch **before** working with the corresponding framework to avoid using outdated APIs.
-
-## Conflict resolution
-
-When two skills provide conflicting guidance:
-
-```text
-1. Workflow rules and component knowledge win over generic skill guidance
-2. Project-specific conventions win over generic best practices
-3. Security skills take priority for auth/payment/PII tasks
-4. Knowledge patches override base skill guidance for version-specific APIs
-```
-
-## Related documents
-
-- [skill-composition.md](skill-composition.md) — Full skill composition standard
-- [external-skills.md](external-skills.md) — Installed external skills
-- [agent-catalog.md](agent-catalog.md) — Agent descriptions and their skills
-- [deep-onboarding.md](deep-onboarding.md) — How onboarding detects project stack for skill selection
+1. Workflow rules, approval gates, and the component's knowledge file win over any skill.
+2. The project's conventions win over generic best practice.
+3. For version-specific APIs, the knowledge patch wins over the base skill.
+4. If it is still unclear, follow the code that exists and say so in the result.

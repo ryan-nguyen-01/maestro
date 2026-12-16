@@ -46,7 +46,7 @@ If a rule conflicts with workflow.md, workflow.md defines the state machine and 
 ```
 
 R-027 is reserved: session continuity lives in the hand-maintained templates (maestro-adlc,
-maestro-brownfield). R-028..R-030 keep the same ids in every Maestro template so findings and
+maestro-gdlc, maestro-brownfield). R-028..R-030 keep the same ids in every Maestro template so findings and
 challenges cite one vocabulary everywhere.
 
 House standards referenced by R-029 live in `../standards/` (see `../standards/README.md`).

@@ -53,3 +53,4 @@ optional_domains:
   - ".maestro/decision"
   - ".maestro/work/initiatives"
   - ".maestro/work/epics"
+  - ".maestro/skills-archive"         # skills set aside by scripts/skills-focus.py (not loaded)
