@@ -341,9 +341,9 @@ def user_project() -> dict[str, str]:
     }
 
 
-def apply_to(t: Path, project: Path) -> str:
+def apply_to(t: Path, project: Path, *options: str) -> str:
     """Run a template's apply-to.py on a project: what went wrong, or "" when the project passes its checks."""
-    r = subprocess.run([sys.executable, str(t / FRAMEWORK / "scripts/apply-to.py"), str(project), "--yes"],
+    r = subprocess.run([sys.executable, str(t / FRAMEWORK / "scripts/apply-to.py"), str(project), "--yes", *options],
                        capture_output=True, text=True)
     out = r.stdout + r.stderr
     if r.returncode == 0 and re.search(r"-> PASS", out) and "result: pass" in out:
@@ -421,6 +421,21 @@ def check_install(fails: list[str]) -> None:
             if (project / rel).read_text(encoding="utf-8") != (lite / rel).read_text(encoding="utf-8") + own)
         if problem:
             fails.append(f"[install] a copy of maestro-lite: upgrade failed: {problem}")
+
+
+def check_switch(fails: list[str]) -> None:
+    """A change of the template takes over what that template does with the user's orders, in both directions (R-017-16)."""
+    with tempfile.TemporaryDirectory(prefix="maestro-switch-") as tmp:
+        project = Path(tmp) / "app"
+        project.mkdir()
+        (project / "main.py").write_text("print(1)\n", encoding="utf-8")
+        for name in ("maestro-lite", "maestro-direct", "maestro-sdlc"):
+            problem = apply_to(REPO / name, project, "--switch-variant")
+            got, want = ([ln for ln in (root / ".workspace/methodology.yaml").read_text(encoding="utf-8").splitlines()
+                          if re.match(r"methodology:|  execution_mode:|  user_orders:", ln)] for root in (project, REPO / name))
+            if problem or [ln.split("#")[0].strip() for ln in got] != [ln.split("#")[0].strip() for ln in want]:
+                fails.append(f"[install] change to {name}: {problem or f'{got}, want {want}'}")
+                return
 
 
 def check_old_layout(fails: list[str]) -> None:
@@ -535,6 +550,7 @@ def main() -> int:
                      ("version", check_version), ("standards", check_standards), ("known", check_known),
                      ("templates", None if args.fast else check_templates),
                      ("install", None if args.fast else check_install),
+                     ("switch", None if args.fast else check_switch),
                      ("old layout", None if args.fast else check_old_layout),
                      ("claude", lambda f: check_claude(f, bool(shutil.which("claude")) and not args.fast))):
         if fn is None:

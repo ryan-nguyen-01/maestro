@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib.util
+import os
 import re
 import subprocess
 import sys
@@ -70,7 +71,17 @@ def download(url: str, yes: bool) -> Path:
             sys.exit("Nothing was changed. Use --yes to download it without a question, or --source <folder>.")
         CACHE.mkdir(parents=True, exist_ok=True)
         cmd = ["git", "clone", "--filter=blob:none", "--quiet", "--", url, str(folder)]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    quiet = dict(os.environ)
+    if not sys.stdin.isatty():  # nobody can answer: fail, do not wait for a password
+        quiet.update(GIT_TERMINAL_PROMPT="0", GIT_SSH_COMMAND=os.environ.get("GIT_SSH_COMMAND", "ssh -o BatchMode=yes"))
+    r = subprocess.run(cmd, capture_output=True, text=True, env=quiet)
+    github = re.match(r"(?:ssh://)?git@github\.com[:/](.+)$", url)
+    if r.returncode != 0 and github:  # this machine has no SSH key for GitHub; a public repository needs none over HTTPS
+        cmd = [f"https://github.com/{github.group(1)}" if part == url else part for part in cmd]
+        if "pull" in cmd:
+            cmd[cmd.index("--quiet"):] = ["--quiet", f"https://github.com/{github.group(1)}", "HEAD"]
+        r2 = subprocess.run(cmd, capture_output=True, text=True, env=quiet)
+        r = r2 if r2.returncode == 0 else r
     if r.returncode != 0:
         sys.exit(f"Could not get Maestro from {url}:\n{r.stderr.strip()}\nNothing was changed. "
                  "With a copy on this machine: --source <folder>")

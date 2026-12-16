@@ -1,0 +1,23 @@
+# >>> maestro local runtime >>>
+.workspace/local/*
+!.workspace/local/README.md
+# Your own Claude Code settings (/access-mode writes its allowlist here)
+.claude/settings.local.json
+# Passwords and keys: Maestro tells you to keep them in .env
+.env
+.env.local
+.env.*.local
+# <<< maestro local runtime <<<
+# Codex plugin: skills copied from .claude/skills by .workspace/framework/scripts/build-codex-plugin.py (single source = .claude/skills)
+.codex/marketplace/plugins/maestro/skills/
+
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# Session logs written by user-global Claude hooks (~/.claude/settings.json); never workspace content
+.agent/

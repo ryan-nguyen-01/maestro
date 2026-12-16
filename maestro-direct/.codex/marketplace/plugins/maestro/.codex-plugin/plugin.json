@@ -1,0 +1,37 @@
+{
+  "name": "maestro",
+  "version": "3.1.0",
+  "description": "Coordinator-driven multi-agent workflow skills for software engineering: 37 skills across frameworks, databases, cloud, security, testing, and the maestro workflow.",
+  "author": {
+    "name": "maestro"
+  },
+  "homepage": "https://github.com/ryan-nguyen-01/maestro",
+  "repository": "https://github.com/ryan-nguyen-01/maestro",
+  "license": "MIT",
+  "keywords": [
+    "workflow",
+    "multi-agent",
+    "coordinator",
+    "skills",
+    "code-review",
+    "specialists"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Maestro",
+    "shortDescription": "Multi-agent workflow skills",
+    "longDescription": "The skill layer of the maestro framework: 25 composable technical skills (frameworks, databases, cloud, security, testing) plus the 12 workflow skills. Use inside the maestro repo for the full coordinator-driven workflow.",
+    "developerName": "maestro",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Analyze this project and build the workspace brain",
+      "Add a feature through the coordinator workflow",
+      "Review the current change for correctness and quality"
+    ],
+    "screenshots": []
+  }
+}

@@ -33,7 +33,7 @@ LOCK = ".workspace/install.json"  # fingerprints of the template's files, for a 
 ENTRY_DOCS = ("CLAUDE.md", "AGENTS.md")
 PACK_KEYS = {"name", "display_name", "output", "purpose", "role", "methodology_default", "execution_mode_default",
              "quickstart_idea", "instructions", "entry_docs", "references", "structure", "skills", "agents", "commands_exclude",
-             "remove", "profile"}
+             "remove", "profile", "user_orders"}
 
 
 def COPY_IGNORE(dir_: str, names: list[str]) -> set[str]:
@@ -263,7 +263,7 @@ def parse_manifest(path: Path) -> dict:
         return val or None
 
     for key in ("name", "display_name", "output", "purpose", "methodology_default", "execution_mode_default",
-                "quickstart_idea", "instructions", "role", "entry_docs", "references"):
+                "quickstart_idea", "instructions", "role", "entry_docs", "references", "user_orders"):
         val = scalar(key)
         if val:
             data[key] = val
@@ -478,9 +478,9 @@ def add_files(pack: Path, out: Path) -> None:
         shutil.copy2(f, out / rel)
 
 
-def render_entry_docs(pack: Path, out: Path, shared: bool) -> None:
-    """`entry_docs: shared` in pack.yaml: CLAUDE.md and AGENTS.md come from packs/_shared/, where AGENTS.md is the one
-    text and CLAUDE.md imports it. In those two files
+def render_entry_docs(pack: Path, out: Path, source: str | None) -> None:
+    """`entry_docs` in pack.yaml: CLAUDE.md and AGENTS.md come from packs/_shared/ ("shared") or packs/<name>/entry/
+    ("own"), where AGENTS.md is the one text and CLAUDE.md imports it. In those two files
 
       {{core: <heading>}}            is that section of the core's document of the same name, so text is written once
       {{core CLAUDE.md: <heading>}}  the same, from the other document
@@ -488,12 +488,15 @@ def render_entry_docs(pack: Path, out: Path, shared: bool) -> None:
       {{own?: <name>}}               the same; nothing (no line either) when the pack has no such part
       {{count: <what>}}              is a number counted in the template (template_counts)"""
     own_file = pack / "entry.md"
-    if not shared:
-        if own_file.exists():
-            sys.exit(f"ERROR: {pack.name} has entry.md, but its pack.yaml does not say `entry_docs: shared`")
+    for needs, part_of_pack in (("shared", own_file), ("own", pack / "entry")):
+        if part_of_pack.exists() != (source == needs):
+            sys.exit(f"ERROR: packs/{pack.name}/{part_of_pack.name} and `entry_docs: {needs}` in its pack.yaml go together")
+    if source is None:
         return
+    folder = PACKS / "_shared" if source == "shared" else pack / "entry"
+    name = folder.relative_to(PACKS).as_posix()
     own = {k.strip(): v.strip("\n") for k, v in
-           re.findall(r"(?ms)^# ([^\n]+)\n(.*?)(?=^# |\Z)", own_file.read_text(encoding="utf-8"))}
+           re.findall(r"(?ms)^# ([^\n]+)\n(.*?)(?=^# |\Z)", own_file.read_text(encoding="utf-8") if source == "shared" else "")}
     used: set[str] = set()
     core = {d: _sections((out / d).read_text(encoding="utf-8"))[1] for d in ENTRY_DOCS}
     counts = template_counts(out)
@@ -501,16 +504,16 @@ def render_entry_docs(pack: Path, out: Path, shared: bool) -> None:
         def section(m: re.Match) -> str:
             found = core.get(m.group(1) or doc, {}).get(m.group(2))
             if found is None:
-                sys.exit(f"ERROR: packs/_shared/{doc} takes the section {m.group(2)!r}, which the core does not have")
+                sys.exit(f"ERROR: packs/{name}/{doc} takes the section {m.group(2)!r}, which the core does not have")
             return found.rstrip("\n")
 
         def part(m: re.Match) -> str:
             used.add(m.group(2))
             if m.group(2) not in own and not m.group(1):
-                sys.exit(f"ERROR: packs/{pack.name}/entry.md has no part `# {m.group(2)}`, which packs/_shared/{doc} needs")
+                sys.exit(f"ERROR: packs/{pack.name}/entry.md has no part `# {m.group(2)}`, which packs/{name}/{doc} needs")
             return own.get(m.group(2), "")
 
-        text = (PACKS / "_shared" / doc).read_text(encoding="utf-8")
+        text = (folder / doc).read_text(encoding="utf-8")
         text = re.sub(r"(?m)^\{\{core(?: ([\w.]+))?: (.+?)\}\}$", section, text)
         text = re.sub(r"(?m)^\{\{own\?: (.+?)\}\}\n", lambda m: m.group(0) if m.group(1) in own else "", text)
         text = re.sub(r"\{\{own(\?)?: (.+?)\}\}", part, text)
@@ -1035,6 +1038,10 @@ def build(pack: Path) -> bool:
     ], regex=True)
     if f'defaults:\n  execution_mode: "{mode}"' not in (out / ".workspace" / "methodology.yaml").read_text(encoding="utf-8"):
         sys.exit("ERROR: could not set defaults.execution_mode in .workspace/methodology.yaml (format changed?)")
+    if m.get("user_orders", "confirm") not in ("confirm", "run"):
+        sys.exit(f"ERROR: user_orders must be confirm|run, got {m['user_orders']!r}")
+    if m.get("user_orders") == "run":  # R-017-16
+        patch(out / ".workspace" / "methodology.yaml", [('  user_orders: "confirm"', '  user_orders: "run"')])
 
     # CLAUDE.md: variant banner + profile right after the language-policy line
     claude = out / "CLAUDE.md"
@@ -1111,7 +1118,10 @@ def build(pack: Path) -> bool:
     examples += [x for x in shipped if x not in examples][:max(0, len(favourites) - len(examples))]
     patch(out / "CLAUDE.md", [(r"(?m)^(- \*\*\d+ technical skills\*\*: ).*$",
                                lambda mt: mt.group(1) + ", ".join(examples) + ", etc.")], regex=True)
-    shared = m.get("entry_docs") == "shared"
+    source = m.get("entry_docs")
+    if source not in (None, "shared", "own"):
+        sys.exit(f"ERROR: entry_docs must be shared|own, got {source!r}")
+    shared = source is not None
     edits = [PACKS / "_shared" / "edits"] * shared + [pack / "edits"]
     for e in edits:
         apply_edits(e, out, entry_docs=False)
@@ -1129,7 +1139,7 @@ def build(pack: Path) -> bool:
         print(f"   instructions: compact CLAUDE.md {len(ctext):,} chars, AGENTS.md {len(atext):,} chars")
     cpath.write_text(ctext, encoding="utf-8")
 
-    render_entry_docs(pack, out, shared)
+    render_entry_docs(pack, out, source)
     for e in edits:
         apply_edits(e, out, entry_docs=True)
     write_expected(out)

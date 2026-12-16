@@ -30,9 +30,14 @@ branches do not conflict there.
 file in the tool call itself. In a test they blocked 7 of 7 dangerous calls and let 4 of 4 harmless ones through. They work
 in Claude Code, and in Codex after you trust them (`/hooks`).
 
-**It costs more.** The rules and the skill list add about 23,500 tokens to every turn. A session of the tests above cost 56%
-more, and a plain question 3 to 4 times as much. [Loading only the skills of your stack](#already-have-a-project) removes
-about half of that overhead in a typical web project.
+**It costs more.** The rules and the skill list add about 26,000 tokens to every turn in `maestro-sdlc`, 12,000 in
+`maestro-lite`, and 7,000 in `maestro-direct`. A session of the tests above cost 56% more, and a plain question 3 to 4 times
+as much. [Loading only the skills of your stack](#already-have-a-project) removes about half of that overhead in a typical
+web project.
+
+**You do not want to be asked?** `maestro-direct` turns the first two rows around on purpose: it builds the six services, and it
+deletes what you named, after a quick backup. A hook still blocks a dangerous command that you did *not* order. The limits that
+Claude and GPT have themselves stay: they can still decline a harmful request.
 
 **Use Claude or Codex alone** for a question, a one-off script, or an experiment that you will throw away.
 
@@ -45,6 +50,7 @@ about half of that overhead in a typical web project.
 | [`maestro-gdlc/`](maestro-gdlc/) | Make an original, polished **game**: idea, concept, prototype, vertical slice, release, with a playtest at every step. Agents can drive Blender, Godot, and Aseprite | playtest-driven-game-dev | 192 |
 | [`maestro-enterprise/`](maestro-enterprise/) | Work under rules: compliance, an audit trail, and named owners for agents in production | enterprise-agent-governance | 179 |
 | [`maestro-lite/`](maestro-lite/) | Finish a small tool or a prototype fast, with little ceremony and no specialist advisors | risk-based-routing | 36 |
+| [`maestro-direct/`](maestro-direct/) | Have your words **carried out at once**: no plan to approve, no objections, no confirmation. It reports afterwards | risk-based-routing | 37 |
 | [`maestro-brownfield/`](maestro-brownfield/) | Maintain an **existing** project: learn it first, change it precisely, and **ask instead of guessing** | risk-based-routing | 223 |
 
 ## Start
@@ -72,6 +78,7 @@ no commands.
 | The project is an AI agent, a chatbot, or a RAG application | `maestro-adlc` | install it. New agents go into `agents/`, evals into `evals/` |
 | The project is a game (Godot, Unity, Phaser, three.js, …) | `maestro-gdlc` | install it. The game goes into `game/`, art and audio into `assets/` |
 | A small tool or script | `maestro-lite` | install it |
+| You work alone, know what you want, and do not want to be asked | `maestro-direct` | install it |
 | It needs an audit trail, compliance, or rules for agents in production | `maestro-enterprise` | install it |
 | It runs an older Maestro | the same template | the same commands upgrade it |
 | It started on `maestro-lite` and became a product | `maestro-sdlc` | change the template with `--switch-variant` |
@@ -107,7 +114,8 @@ installer above. Details: [SETUP.md](platform/SETUP.md).
 
 ## The Maestro Way
 
-Every template has the same house style:
+Every template has the same house style. `maestro-direct` applies it only to what you leave open: your word wins, without a
+challenge first.
 
 - **House standards.** One explicit quality bar for code (`CS`), UI and UX (`DS`), architecture (`AS`), writing (`WS`), and AI
   agents (`AG`). Each item is `MUST (floor)`, `MUST`, or `SHOULD`. Reviews cite the ids, so quality is checked and not a

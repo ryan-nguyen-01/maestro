@@ -1,0 +1,26 @@
+{
+  "counts": {
+    "agents": 15,
+    "skills": 37,
+    "rules": 31,
+    "templates": 65,
+    "commands": 21
+  },
+  "specialists": 0,
+  "built_in_coders": [
+    "coder-data",
+    "coder-database",
+    "coder-infra"
+  ],
+  "plugin": false,
+  "claude_imports_agents": true,
+  "required_paths": [
+    "apps/README.md",
+    "deliverables/README.md",
+    "docs/README.md",
+    "infra/README.md",
+    "packages/README.md",
+    "services/README.md",
+    "tests/README.md"
+  ]
+}

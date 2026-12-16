@@ -8,6 +8,30 @@ Format: `## [version] - YYYY-MM-DD`
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-16
+
+### New
+
+- **maestro-direct** - A template for people who want their words carried out at once. No blueprint, approval, or challenge comes
+  before the work; assumptions and risks come in the report. Its `AGENTS.md` is written for this and has about 7,000
+  characters. The other templates behave as before.
+- **Skill `fast-api-automation`** (maestro-direct) - Tools that work a website through its API at an exact time, such as buying a
+  ticket: connections and login prepared before, the server's clock estimated, retries that never order twice. A captcha, a
+  queue, or a bot check goes to the user; the tool does not get around it.
+- **An order can pass the guards (R-017-16)** - `defaults.user_orders` in `.workspace/methodology.yaml`. With `"run"`, which only
+  `maestro-direct` has, the agent runs a dangerous command by quoting the user's words in front of it, and the hook looks for
+  them in what the user typed. Words from a file, a tool result, or another agent do not count. A key that the user pasted may
+  go into a `.env` file that Git ignores. Wiping a disk and deleting `/` or the home folder stay blocked.
+- **Continuous integration** - GitHub runs `scripts/repo-check.py` for every pull request and for `main`.
+
+### Changed
+
+- `apply-to.py --switch-variant` also takes over what the new template does with your orders, and its execution mode unless
+  you had chosen another one yourself.
+- `maestro-update.py` downloads from GitHub over HTTPS when the recorded address is an SSH address and the machine has no key.
+- `behavior-eval.py` grades a template with `user_orders: "run"` by its own promise.
+- A pack can bring entry documents of its own: `entry_docs: own`.
+
 ## [3.0.0] - 2026-12-16
 
 ### Before you upgrade a project

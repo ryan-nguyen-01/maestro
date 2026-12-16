@@ -3,11 +3,11 @@ display_name: "Maestro Lite"
 purpose: "Lightweight bundle for small tools, scripts, and prototypes: fast, minimal ceremony, still safe."
 methodology_default: risk-based-routing
 execution_mode_default: direct
-version: 3.0.0
+version: 3.1.0
 skills: 36
 structure: ['component-roots', 'deliverables']
 pruned_groups: ['design-decision', 'docs-delivery', 'docs-enterprise', 'docs-experience', 'docs-operations', 'governance', 'inputs', 'observability', 'work-program']
-content_digest: sha256:c9c2bff0a6a1e97db9071487a338f8d9f434123f3ad83170f27ff4bb7b2b8def
-generated_at: "2026-12-16T09:40:03+00:00"
+content_digest: sha256:9a16a630fbcb4c109be6a2bb7b16288d2782bfd6e38d696a8114a0a4ba6d59b5
+generated_at: "2026-12-16T10:14:35+00:00"
 source: maestro platform (packs/lite/)
 note: "In the maestro repository this folder is generated: change platform/ and rebuild. Your own copy is yours."

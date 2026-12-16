@@ -3,11 +3,11 @@ display_name: "Maestro ADLC"
 purpose: "Agent Development Lifecycle: building agentic products (agents with mission, tools, memory, planning loop) with a behavior eval gate before done."
 methodology_default: eval-driven-ai
 execution_mode_default: assisted
-version: 3.0.0
+version: 3.1.0
 skills: 160
 structure: ['deliverables', 'design-decision', 'docs-delivery', 'docs-experience', 'observability', 'work-program']
 pruned_groups: ['component-roots', 'docs-enterprise', 'docs-operations', 'governance', 'inputs']
-content_digest: sha256:172f0c42fbcf296ef797e48b3c9119b77cc8810c14e5303a41d0ec97ccf7886c
-generated_at: "2026-12-16T09:39:43+00:00"
+content_digest: sha256:ddd2a832449c9ef557c1b6353baeac879d382c79b1a6f9725eaddceb6160c73a
+generated_at: "2026-12-16T10:14:07+00:00"
 source: maestro platform (packs/adlc/)
 note: "In the maestro repository this folder is generated: change platform/ and rebuild. Your own copy is yours."

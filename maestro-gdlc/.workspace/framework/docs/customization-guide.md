@@ -13,6 +13,7 @@ and keeps what you added. So add a file rather than edit a shipped one.
 | an instruction for every conversation | write it at the end of `AGENTS.md`, below the last line. Claude Code and Codex both read it, and an update keeps it |
 | a team convention | say it. Memory Update records it as a convention (`PC-n`) in `.workspace/knowledge/conventions.md`, and it wins over every [house standard](../standards/README.md) that is not marked MUST (floor) |
 | a lighter or stricter default process | `defaults.execution_mode` in `.workspace/methodology.yaml`: `direct`, `assisted`, or `governed` |
+| dangerous commands that you order run without a second step | `defaults.user_orders: "run"` in `.workspace/methodology.yaml` (R-017-16). The agents still ask first: the template `maestro-direct` is the one that does not |
 | every task approved, no fast-track | `fast_track_enabled: false` in `.workspace/knowledge/test-policy.yaml` (R-011-11) |
 | another model or effort for an agent | `model_overrides` in `.workspace/config/model-routing.yaml`, not the agent file |
 | another reply format | `.workspace/config/response-ui.yaml` |

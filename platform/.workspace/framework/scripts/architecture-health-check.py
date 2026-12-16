@@ -356,6 +356,8 @@ def check_commands(findings: list[dict[str, str]]) -> None:
             if (ROOT / imp).is_file():
                 text += (ROOT / imp).read_text(encoding="utf-8")
         missing = [n for n in names if not re.search(rf"/{re.escape(n)}(?![\w-])", text)]
+        if raw != "COMMAND.md" and len(names) - len(missing) < 3 and "COMMAND.md" in text:
+            continue  # no list in this document: it points to the index
         if missing:
             add(findings, "error", "command-list-drift",
                 f"{raw} does not name {len(missing)} command(s): " + ", ".join(f"/{n}" for n in missing), raw)
