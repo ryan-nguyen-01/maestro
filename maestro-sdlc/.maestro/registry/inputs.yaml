@@ -5,5 +5,4 @@ status: "not_scanned"
 root: "inputs"
 files: []
 notes:
-  - "Placeholder index shipped with the framework distribution."
-  - "Onboarding replaces this file after scanning workspace inputs/."
+  - "Empty until onboarding or /intake has scanned inputs/."

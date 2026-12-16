@@ -102,10 +102,7 @@ Typical triggers:
 ## Referenced skills
 
 ```text
-cloudwatch                      ← logs, metrics, alarms, dashboards, Insights queries
-cost-optimization               ← retention/sampling/cardinality and observability cost tradeoffs
-docker                          ← container health checks, logging drivers, deployment safety
-kubernetes-knowledge-patch      ← probes, rollout strategy, HPA, deployment safety on K8s
+- skill: kubernetes-knowledge-patch   # probes, rollout strategy, HPA
 ```
 
 ## Integration & handoff

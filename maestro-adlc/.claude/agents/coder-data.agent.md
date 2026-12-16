@@ -107,6 +107,7 @@ forbidden_paths:
   - "**/*.key"
   # Framework engine
   - ".claude/**"
+  - ".maestro/**"
   - ".codex/**"
   - "docs/**"
 
@@ -116,7 +117,7 @@ requires_leader_approval:
   - "expanding allowed_write_paths beyond this contract"
 ```
 
-## Data standards (what "chuẩn" means)
+## Data standards (what "good data" means)
 
 ```text
 - Conform to schema: every generated row satisfies types, constraints, FKs, and referential integrity.
@@ -144,7 +145,6 @@ contextual_skills:
   database_engine:
     - postgresql-best-practices
     - mysql-best-practices
-    - mongodb
 skill_selection_policy:
   load_required_for_primary_command: true
   load_contextual_when_task_touches_stack: true

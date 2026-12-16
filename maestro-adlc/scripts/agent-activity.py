@@ -148,7 +148,7 @@ def seed_activity() -> dict[str, Any]:
             "mode": "text-status",
             "source_of_truth": ".maestro/runtime/agent-activity.yaml",
             "response_ui": ".maestro/config/response-ui.yaml",
-            "rendered_by": "/status",
+            "rendered_by": "/progress",
             "refresh_policy": "Read this file plus workflow-state.yaml. Do not scan task folders unless a task id is active or requested.",
         },
         "automation": {

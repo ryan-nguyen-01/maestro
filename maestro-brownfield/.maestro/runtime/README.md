@@ -9,7 +9,7 @@ Typical files:
 - `session-handoff.yaml`: adapter-neutral resume pointer (R-027) — see engine/docs/session-continuity.md.
 - `agent-activity.yaml`: transient activity and telemetry.
 - `active-context.yaml`: current session, subtask, checkpoint, and verification owner.
-- `cache/sync.json`: local SHA-256 baseline used to guard framework-owned files during sync.
+- `cache/generated.json`: SHA-256 of what the generators wrote last, so that a file you edited by hand is reported, not overwritten.
 - `cache/`, `locks/`, `reports/`: generated local data.
 
 Canonical operating domains live in `.claude/engine/` (workflow, rules, templates) and `.maestro/work/`.

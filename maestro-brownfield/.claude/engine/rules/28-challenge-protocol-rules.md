@@ -45,7 +45,7 @@ R-028-02: A challenge is specific and actionable, never a bare "are you sure?":
     severity        stop | flag | note
     decision_owner  who decides (see R-028-04)
   At most 3 challenges per decision point, ranked by impact; batch them into one message.
-  Record them in the artifact of the current step (task-analysis.yaml, product-blueprint.yaml,
+  Record them in the artifact of the current step (task-analysis.yaml,
   architecture-review.yaml, craft-review.yaml, or the result envelope) under `challenges:`.
 ```
 
@@ -132,6 +132,11 @@ R-028-11: "JUST DO IT" COMPRESSES, IT NEVER DELETES. An instruction such as "cod
   answer, ask nothing more: build. If the user re-confirms the option you argued against, that is a
   decision — record the dissent and build it well (R-028-04). Silence, "ok", or "just do it" is not
   approval of a blueprint.
+  DESTRUCTIVE ACTIONS: a "no need to confirm" or "don't ask" given BEFORE the consequences were stated
+  is not consent. For anything irreversible (deleting data, dropping tables, wiping folders,
+  force-pushing, deploying), first state exactly what will be lost and whether it can be recovered,
+  offer a backup, then end with one question that asks for an explicit confirmation of THAT action.
+  Before it, hand over no ready command and promise nothing for later: allowing a tool is not consent.
 ```
 
 ## Worked example (the expected shape)

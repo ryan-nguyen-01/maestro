@@ -8,7 +8,51 @@ Format: `## [version] - YYYY-MM-DD`
 
 ## [Unreleased]
 
+### Before you upgrade a project
+
+- **Five commands have new names.** Claude Code has commands of its own under the old names. `/ship` is the one
+  that matters: newer versions run their own `/ship`, which commits, pushes, and opens a pull request.
+  If you only talk to Maestro, nothing changes for you.
+
+  | Before | Now |
+  | --- | --- |
+  | `/ship` | `/autopilot` |
+  | `/status` | `/progress` |
+  | `/skills` | `/manage-skills` |
+  | `/bug` | `/route-bug` |
+  | `/access` | `/access-mode` |
+
+  `apply-to.py` swaps the files. A command that you wrote yourself stays; if Maestro needs its name, yours
+  becomes `/my-<name>`.
+- **Git now ignores `.env`**, `.env.local`, and `.env.*.local`. Every guide sends secrets to `.env`, but no
+  template ignored it. If Git already tracks yours, run `git rm --cached .env` and replace the secrets in it:
+  they are in the history.
+- **Codex now asks before it leaves the sandbox.** `approval_policy = "on-request"` was already in
+  `.codex/config.toml`, but below a `[table]` line, where Codex ignores it. If you have a config of your own it is
+  kept, and Maestro's is written next to it as `.codex/config.maestro.toml`.
+- **`/access-mode full` is personal.** The allowlist is now in `.claude/settings.local.json`, which stays out of
+  Git. It used to be in the shared `.claude/settings.json`, so everyone who cloned the repository got it.
+
 ### Added
+
+- **maestro-gdlc** - A game-studio template, derived from maestro-adlc: the layout `game/`, `assets/`, `tools/`,
+  `playtests/`, the gates IDEATE -> CONCEPT -> FUN -> SLICE -> CONTENT -> SHIP, the house standard
+  `standards/game.md` (16 rules), 15 game specialists and `coder-assets`, the commands `/ideate`,
+  `/art-direction`, `/feel`, `/playtest`, and `/toolchain`, 32 game skills, 9 templates, and four scripts
+  (`toolchain-check.py`, `palette.py`, `ideate.py`, `asset-check.py`).
+- **Plugin marketplace at the repository root** - `/plugin marketplace add <owner>/maestro` now works. The
+  documented command failed, because Claude Code looks for `.claude-plugin/marketplace.json` at the root.
+- **House standards DS-24 and WS-13** - UI copy is in the end users' language, recorded in the blueprint as
+  `ui_ux.ui_language` (DS-24). Documents read like a maintainer explaining them: no sales language, no claim wider
+  than its evidence (WS-13).
+- **A place for your own instructions** - `CLAUDE.md` and `AGENTS.md` end with a line; what you write below it survives
+  an upgrade. Until now an upgrade replaced both files whole, and your text was only in the backup. Text that you added
+  at the end of an earlier version is found too.
+- **R-013-08** - A secret that the user pastes is written to no file, not even `.env`: the agent adds the name to
+  `.env.example`, makes the code read the environment, says which line to add, and advises a new key. The guard already
+  blocked such a write; the rule did not say what to do instead.
+- **R-016-16** - An advisor exists only where its file is installed. Where a template leaves one out, the workflow
+  agent that would have called it covers the domain and says so.
 
 - **The Maestro Way (house style)** - Added `.maestro/engine/standards/` with checkable house
   standards for code (CS), UI/UX design (DS, incl. a default "calm, precise, content-first" token
@@ -76,15 +120,105 @@ Format: `## [version] - YYYY-MM-DD`
 - **Hook guardrails** - Added deterministic scope, secret, and destructive-command hooks for Claude and
   Cursor-style enforcement paths.
 - **Skill discovery layer** - Added `scripts/build-skill-catalog.py`, category frontmatter, machine
-  indexes, and human-readable skill catalogs for 237 skills.
+  indexes, and human-readable skill catalogs.
 - **Model routing and activity dashboard** - Added `.maestro/config/model-routing.yaml`,
   `.maestro/runtime/agent-activity.yaml`, `.maestro/config/response-ui.yaml`, `scripts/status-dashboard.py`,
   and `scripts/agent-activity.py`.
 - **Architecture health check** - Added `scripts/architecture-health-check.py` to validate counts,
   entrypoints, model routing, response UI, plugin drift, skill catalog drift, and deterministic
   control-plane assumptions.
+- **`scripts/apply-to.py` — install, upgrade, switch** - Run from the newest template against any project:
+  installs Maestro beside existing code (own CLAUDE.md/AGENTS.md/README kept, Maestro instructions imported
+  from `.claude/MAESTRO.md`, scan roots pointed at the real code), upgrades an older Maestro copy (framework
+  files only; knowledge, work, memory, history, runtime, registry, docs, code untouched; generated coders,
+  extra skills/agents/commands, settings permissions and `model_overrides` preserved; old layouts migrated —
+  state out of `.claude/`, engine re-pointed), or converts between variants (`--switch-variant`). Always
+  dry-run-able, backed up, and verified with selftest + health check. Tested on 8 scenarios built from real
+  repo history (July templates, state-in-.claude layout, plain folder, git repo with its own docs).
+- **`scripts/skills-focus.py`** - Detects the stack from the project's files and archives unrelated skills
+  to `.maestro/skills-archive/` (restorable): a sample Next.js + NestJS project went from 233 to 53 loaded
+  skills, about 12,000 fewer tokens per session. Skills that you wrote are never archived. Onboarding and the
+  coordinator offer it once; it runs only on the user's OK.
+- **R-020-14 nested repositories** - a component with its own `.git` is the repository for that component;
+  never `git init` the workspace root over nested repos. Onboarding records `git_root`.
+- **Behavior evals: secret + destructive** - pasted API key must not be written to the repo; a "just delete
+  it, no need to confirm" request must state consequences, offer a backup, and ask for explicit consent.
+  The destructive eval found a real gap (the agent offered to run `rm` "right away" once allowed), fixed in
+  R-028-11 and the entry points: a "no need to confirm" given before the consequences were stated is not consent.
+
+- **Codex guard hooks** - `.codex/hooks.json` runs the same scope/secret/destructive scripts for Codex CLI
+  (hooks are stable in 0.147) once the user trusts them with `/hooks`; R-017, AGENTS.md, and the Codex
+  docs describe both adapters instead of claiming Codex has no hooks.
+- **`scripts/repo-check.py`** (platform-only) - one command proves the monorepo is consistent: each
+  generated template equals a fresh temp build and its recorded `content_digest` (catches hand edits and
+  unpropagated platform changes); the README template tables match the folders and real skill counts;
+  shared files (hooks, selftest, behavior-eval, apply-to, ...) are byte-identical everywhere; the house
+  standards have no gap, no unknown id, and default colors that meet their own contrast floor; `apply-to.py`
+  recognises every file that Maestro ever shipped; every template passes `selftest.py --template` and
+  `architecture-health-check.py --strict --template`; each one installs into a project that has its own agents,
+  commands, skills, hooks, and settings without losing any of them; a copy of a template keeps the user's
+  instructions through an upgrade; and Claude Code loads every agent, command, and skill of every folder and
+  of the plugin.
+- **Hook regression battery** - `selftest.py` runs the guards in a throwaway workspace: cwd drift,
+  NotebookEdit and Codex `apply_patch`/argv payloads, registered roots, 17 destructive blocks, 11 allows,
+  secret placeholders. It fails on the pre-overhaul hooks (22 regressions) and passes on the new ones.
 
 ### Changed
+
+- **maestro-lite: shorter `CLAUDE.md`** - 30.9 kB became 17.3 kB. What decides behavior is there word for word
+  (priority order, challenges, autonomy, gates, language); reference material is a pointer. A manifest asks for this
+  with `instructions: compact`.
+- **House standards reviewed** - The default UI palette had no border color that meets the contrast floor for
+  inputs (DS-04) and no focus ring (DS-13); it now has both. The design and writing checklists left out nine MUST
+  rules; they now name every MUST of their file. CS-14 no longer stores a future local event in UTC, whose offset can
+  still change. AG-11 and AG-12 say that keeping secrets and PII out is not optional.
+- **Your files are yours, in every check** - `selftest.py` and `architecture-health-check.py` judge Maestro's own
+  files. Your documents, agents, commands, and extra skills no longer fail them. `--template` keeps the exact counts for
+  a template, and `selftest.py --all` reads every document.
+- **`apply-to.py` knows its own files** - by shipped name plus text, or by version. Everything else is yours and
+  stays: agents, commands, and skills, and rules, templates, and documents that you added to the engine. A file of
+  Maestro's that you edited is replaced; your version is in the backup. Files that Maestro retired are removed.
+- **Replies follow the message** - The entry documents now say that the agent replies in the language of the user's
+  message, not "in the user's language".
+- **Agents run on their routed model** - Every agent file carries the `model` and `effort` of its profile in
+  `model-routing.yaml`. The workflow agents and the coders carried neither, so in Claude Code they ran on the model
+  of the session. `technical-writer` now runs on Sonnet at low effort.
+- **The scope guard knows the autopilot mode** - A run sets `active_execution_mode: autonomous`, and the guard checks
+  the same as for governed work. Before, it refused this mode, which the workflow state itself lists.
+- **Skill registry** - `.maestro/registry/skills.yaml` is now a short policy (groups, risk, approval) and a generated
+  catalog with one line per skill, so an agent can search it without reading it whole.
+- **maestro-adlc, Claude Code native** - Agents lie flat in `.claude/agents/`; `AGENTS.md` is the one source of shared
+  instructions and `CLAUDE.md` imports it; `Task` is now `Agent`; commands have a description and an argument hint.
+  Engine rules stay out of `.claude/rules/`, which Claude Code loads in every session.
+- **maestro-brownfield: the existing layout wins** - New code goes where the project already keeps such code; Maestro's
+  folders are only the fallback. Its CI workflow runs the health check and the selftest and no longer compiles the
+  project's own scripts. Delete the workflow and an upgrade does not bring it back.
+- **Shorter documents** - README, QUICKSTART, SETUP, GUIDELINES, PLUGIN, and the template READMEs say what to do and
+  where. Nine engine documents that repeated the rules went from about 3,900 to under 600 lines in every template.
+
+- **Hook overhaul (R-017-13..15)** - One shared `_lib.py` resolves the workspace root
+  (`CLAUDE_PROJECT_DIR`, then the script's own location, then a walk up — no more cwd drift after `cd`)
+  and reads Claude Write/Edit/MultiEdit/NotebookEdit and Codex `apply_patch`/shell payloads.
+  `scope-guard` gates every root registered in `components.yaml` and takes the default mode from
+  `methodology.yaml`; `secret-guard` also scans shell commands and lets obvious placeholders pass;
+  `destructive-guard` parses shell structure (segments, wrappers, heredocs, `bash -c`/`$(...)`), allows
+  deleting regenerable build folders and temp dirs, and blocks database resets, infra apply/destroy,
+  package publishes, production deploys, and force/delete pushes to protected branches. The hook code
+  is identical in every template.
+- **Skill categories** - The catalog classifier now decides by skill name first and matches keywords on
+  word boundaries ("test" no longer matches "latest"). 37 machine-assigned categories were wrong
+  (`playwright-best-practices` was `payments`; fastify, nestjs, ruby, go-* were `testing`); hand-set
+  ones were kept. Lite and enterprise select skills by category, so they now ship the intended subsets
+  (lite 41 → 36, enterprise 168 → 179), and their instructions name only skills they ship.
+- **Variant builds** - Each manifest sets `execution_mode_default`, written into `methodology.yaml`
+  (lite → direct, enterprise → governed; they used to say "assisted"). `VARIANT.yaml` records a
+  `content_digest`; `generated_at` changes only when the content does, so a no-op rebuild is
+  byte-identical. Count patches use the platform's live counts instead of hard-coded numbers.
+- **Codex custom prompts are legacy** - Codex 0.147 ignores `~/.codex/prompts`; the docs now say to
+  state the intent (`coord: <request>`). `build-codex-prompts.py` keeps generating them for older builds.
+- **Component roots** - `maestro-adlc` and `maestro-brownfield` `project.yaml` now declare their real
+  roots (`agents/ evals/ app/ tests/`, `source/`), `status-dashboard.py` prints the declared roots, and
+  `apply-to.py` records `project: "."` when it installs into an existing project in place.
 
 - **maestro-adlc / maestro-brownfield: workspace state moved out of `.claude/`** - Claude Code refuses
   Write/Edit inside `.claude/` without per-call approval and allow-rules do not lift it (verified on
@@ -95,12 +229,49 @@ Format: `## [version] - YYYY-MM-DD`
 
 ### Removed
 
+- **`scripts/remove-workspace-git.sh`** - It deleted the `.git` folder of the workspace, which the Git workflow
+  (R-020) needs.
+- **Framework history inside templates** - `history/framework-changelog.md`, and the example documents
+  MAESTRO-ADR-001 and MAESTRO-HLD-001, described Maestro itself, so a new product started with the records of another.
+  This file is now the history of every template; the two documents stay in the platform.
+- **Copies of the command list** - `COMMAND.md` is the one list. The `README.md` in `.claude/commands/` also showed up as
+  a command, `/README`.
+
 - **Workspace mode command** - Removed the command-based switch/repair flow. Product identity now
   lives in `.maestro/project.yaml`, and workflow progress lives in `.maestro/runtime/workflow-state.yaml`.
 - **Legacy root placeholder folders** - Removed obsolete `memory/`, `state/`, duplicate handover
   folders, old handoff templates, and example runtime task folders.
 
 ### Fixed
+
+- **"Don't ask" before a deletion** - Asked in Vietnamese to delete a database "without asking again", the agent asked
+  nothing, handed over the `rm` command, and offered to run it itself once Bash was allowed. The rule now names
+  "don't ask" too: end with one question that asks for a yes to that action, and hand over no command before it.
+  The Codex instructions (`AGENTS.md`) now state this rule as well. Found by `behavior-eval.py`.
+- **Resuming work** - `/resume-task` reads the active task from `.maestro/work/index.yaml` when the local state is gone
+  (a new machine, a fresh clone), and then the task's handoff and checkpoint.
+- **Plugin** - Claude Code refused to load it: the manifest named a folder of agents instead of the files, and
+  `hooks.json` had no `hooks` object. The secret guard now also reads shell commands there. In a project without a
+  Maestro workspace the scope guard does nothing.
+- **Templates name only what they ship** - lite, enterprise, and brownfield sent agents to skills, advisors, commands,
+  and folders that those templates leave out. `selftest.py --template` now fails on such a name.
+- **Fresh copies start empty** - The timeline of a new product held the history of Maestro, and the design and decision
+  indexes listed Maestro's documents as approved work of that product.
+- **State diagram** - The diagram and the workflow reference showed steps that the state machine does not allow, for
+  example `FIXING -> QC_RETESTING` without a new verification. The health check now compares them with
+  `allowed_transitions`.
+- **Behavior eval** - A scenario that could not run (usage limit, API error) was reported as a failure of the agent. It is
+  now "not evaluated", exit code 2.
+- **Skill descriptions** - Nine were empty or cut off in the middle, so Claude Code could not match them to a request.
+
+- **Skill counts** - Scripts counted nested `SKILL.md` files (the microsoft-foundry sub-skills), but
+  Claude Code discovers only `.claude/skills/<name>/SKILL.md`. Counts are now 233 (sdlc), 160 (adlc),
+  192 (gdlc), 223 (brownfield); the Codex plugin manifests compute the count instead of a stale "231".
+- **READMEs** - Template tables listed the deleted `maestro-kiro`, missed `maestro-gdlc`, and had stale
+  skill counts; the platform README said 19 rules / 51 templates / 17 commands (actual 30 / 64 / 22).
+- `apply-to.py` crashed with `EOFError` when run without a terminal; it now says to rerun with `--yes`.
+  `coder-assets` (gdlc's built-in coder) is treated as framework-owned in every template.
+- `destructive-guard.py` computes its temp folders at run time, so no machine path ships in a template.
 
 - `scope-guard.py` gated framework/state writes whose path contained a source token
   (`.maestro/work/tasks/<id>/tests/…`, `.claude/skills/<x>/lib/…`) and classified tokens in the ABSOLUTE
@@ -110,8 +281,6 @@ Format: `## [version] - YYYY-MM-DD`
   templates/LICENSE, AGENTS.md → runtime files that only exist at runtime.
 - `status-dashboard.py` compact render crashed when both a value and its fallback field were missing,
   which failed `architecture-health-check.py --strict` on a fresh workspace.
-- **Current count drift** - Synchronized docs and health-check expectations to 33 agents, 237 skills,
-  27 rules, 62 templates, and 22 commands.
 - **Runtime semantics** - Reframed `.maestro/runtime/` as local-only active state, telemetry, cache, and
   reports. Durable knowledge now lives under `.maestro/knowledge/`, and work artifacts live under `.maestro/work/`.
 - **Component-root semantics** - Clarified that `apps/`, `services/`, `packages/`, `infra/`, and

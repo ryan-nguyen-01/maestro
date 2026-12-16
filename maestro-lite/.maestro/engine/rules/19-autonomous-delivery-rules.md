@@ -8,17 +8,16 @@ Coordinator, Coder Leader, Service Coders, Dev Verification, QC Runner, Bug Rout
 
 Autopilot lets the coordinator run the full pipeline to a finished product
 (`analysis → plan → dev → verify → QC → fix-loop → done`) without stopping at every soft gate,
-while keeping the non-waivable safety stops. It is started with `/ship` (or `/coord` + an explicit
+while keeping the non-waivable safety stops. It is started with `/autopilot` (or `/coord` + an explicit
 autonomous grant) and is a property of the active run, not a permanent project setting.
 
 ## Blueprint gate (direction approval — the one upfront human decision)
 
 ```text
-R-019-0a: For idea-level or greenfield product work — whether via /ship, /coord, or plain natural-language
+R-019-0a: For idea-level or greenfield product work — whether via /autopilot, /coord, or plain natural-language
   chat — the system MUST NOT start building until the user approves a Product Blueprint (this gate is not
   command-specific; see workflow.md §6.0). Autopilot auto-proceeds after approval; normal chat stops at
-  each later gate. First run discovery + architecture proposal (discovery-analyst,
-  product-strategist, solution-architect advisories feed it) and write
+  each later gate. First run discovery + architecture proposal (solution-architect) and write
   .maestro/work/tasks/<task-id>/product-blueprint.yaml from
   .maestro/engine/templates/product-blueprint.template.yaml. It MUST cover:
     - problem, goal, target users
@@ -32,7 +31,7 @@ R-019-0a: For idea-level or greenfield product work — whether via /ship, /coor
     - assumptions, risks/tradeoffs, out-of-scope (deployment is always out-of-scope here, R-019-00c)
     - open_questions that could change scope/behavior
 R-019-0a-ui: If the product has any UI, the blueprint MUST include a UI/UX proposal the user approves
-  BEFORE coding (ui-ux-designer produces it; accessibility-auditor advises). The deliverable is a
+  BEFORE coding (coder-leader produces it). The deliverable is a
   viewable static HTML/CSS prototype the user opens in a browser, plus the supporting spec:
     - docs/experience/wireframes/index.html — links every screen (the entry the user opens to review)
     - docs/experience/wireframes/<screen>.html — one static page per key screen, real layout,
@@ -68,8 +67,9 @@ R-019-01: Autopilot requires ONE explicit user grant per run, captured together 
     granted_at: "<iso8601>"
     task_id: "<task-id>"
     max_attempts_per_stage: <int, default 5>
-    pre_authorized_gates: [R-011-01, R-011-06, R-011-10]
-  The grant expires when the task reaches DONE, is cancelled, or the user revokes it.
+    pre_authorized_gates: [R-011-01, R-011-03, R-011-06, R-011-10]
+  and set active_execution_mode: "autonomous" in the same file for the run. The grant expires when the
+  task reaches DONE, is cancelled, or the user revokes it; then set active_execution_mode back to null.
 R-019-02: While the grant is active, the pre-authorized soft gates change from "stop and ask" to
   "auto-approve and record". Each auto-approval still writes an approval record (R-011 "Approval
   record") with decided_by: "autopilot".
@@ -144,7 +144,7 @@ R-019-10: Autopilot must not fabricate green. A "done" claim requires real passi
 
 ```text
 R-019-QC1: Under autopilot, QC plays a real end user and tests hard, not a token smoke pass. QC Runner
-  (using qa-strategist for strategy and accessibility-auditor where there is UI) produces a FULL test
+  produces a FULL test
   plan from the approved blueprint's features/acceptance criteria, covering every relevant dimension:
     - Functional: each feature's happy path + alternate paths.
     - UI: rendering, states (empty/loading/error/success), forms/validation, navigation, responsive,
@@ -189,6 +189,6 @@ R-019-12: On DONE, autopilot delivers a handover: what was built, changed files,
 
 ```text
 R-019-13: Throughout the run, keep .maestro/runtime/agent-activity.yaml and workflow-state.yaml
-  current (current stage, attempt count, last error, next action) so /status shows real progress and
+  current (current stage, attempt count, last error, next action) so /progress shows real progress and
   the run is resumable after an interruption (R-015, /resume-task).
 ```

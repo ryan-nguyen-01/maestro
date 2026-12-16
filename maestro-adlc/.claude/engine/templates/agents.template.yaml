@@ -58,7 +58,6 @@ agents:
         - "app/*/src/**"
         - "app/*/app/**"
         - "packages/*/src/**"
-        - "app/*/src/**"
         - "db/**"
         - "**/migrations/**"
         - "schema/**"
@@ -71,6 +70,7 @@ agents:
         - "**/*.pem"
         - "**/*.key"
         - ".claude/**"
+        - ".maestro/**"
         - ".codex/**"
         - "docs/**"
       requires_leader_approval:
@@ -159,6 +159,7 @@ agents:
         - "**/*.pem"
         - "**/*.key"
         - ".claude/**"
+        - ".maestro/**"
         - ".codex/**"
         - "docs/**"
       requires_leader_approval:

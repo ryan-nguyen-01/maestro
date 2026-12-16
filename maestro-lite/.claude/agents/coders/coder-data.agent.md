@@ -2,6 +2,8 @@
 name: coder-data
 description: Cross-cutting coder that generates standard project data — DB seeds, fixtures, factories, and realistic synthetic sample/mock datasets that conform to the schema, contracts, and business rules. Scoped writes only; never changes schema/migrations, application logic, or infrastructure.
 tools: Read, Write, Edit, Glob, Grep, Bash
+model: sonnet
+effort: medium
 ---
 
 # Built-in Cross-Cutting Coder: Data
@@ -46,7 +48,7 @@ of sensitive shapes, and record the reason in `.maestro/runtime/agent-activity.y
 .maestro/engine/docs/code-layout.md                  (where seeds/fixtures live)
 .maestro/engine/docs/ba-documentation-standard.md    (business rules, NFR volume)
 docs/requirements/                                    (business rules, acceptance data shapes)
-inputs/domain/                                        (entity definitions/glossary, if present)
+docs/domain/                                        (entity definitions/glossary, if present)
 ```
 
 ## Permission contract
@@ -107,7 +109,7 @@ forbidden_paths:
   - ".claude/**"
   - ".maestro/**"
   - ".codex/**"
-  - "inputs/**"
+  - "docs/**"
 
 requires_leader_approval:
   - "loading data into a shared/remote/production database (local only by default, R-019-00c)"
@@ -115,7 +117,7 @@ requires_leader_approval:
   - "expanding allowed_write_paths beyond this contract"
 ```
 
-## Data standards (what "chuẩn" means)
+## Data standards (what "good data" means)
 
 ```text
 - Conform to schema: every generated row satisfies types, constraints, FKs, and referential integrity.
@@ -135,15 +137,7 @@ required_skills:
   - skill-dev-verification
 optional_skills:
   - skill-memory-update
-contextual_skills:
-  orm_seeders:
-    - prisma
-    - drizzle-orm
-    - typeorm
-  database_engine:
-    - postgresql-best-practices
-    - mysql-best-practices
-    - mongodb
+contextual_skills: {}
 skill_selection_policy:
   load_required_for_primary_command: true
   load_contextual_when_task_touches_stack: true

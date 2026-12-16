@@ -93,27 +93,20 @@ freshness:
   # Drift detection fields consumed by Coordinator startup.
   last_indexed_at: "{{GENERATED_AT}}"          # YYYY-MM-DD; updated by onboarding/sync-memory
   stale_after_days: 14                          # threshold; raise for slow-moving projects
-  tracked_paths:                                # directories whose mtimes signal possible drift
-    - "services"
-    - "src"
-    - "packages"
-    - "apps"
-    - "infra"
-    - "tests"
-    - "inputs"
+  tracked_paths: []                             # component paths and inputs.root; their mtimes signal drift
   last_drift_check_at: ""
   last_drift_check_result: "unknown"            # fresh | stale | unknown
 
 # User-provided reference docs scanned by Onboarding (R-002-09..12).
 # Detailed index lives in .maestro/registry/inputs.yaml.
 inputs:
-  root: "inputs"
+  root: "docs"
   index: ".maestro/registry/inputs.yaml"
   categories: ["product", "architecture", "api", "domain", "runbooks", "misc"]
   last_scanned_at: ""
   file_count: 0
 
-# Conflicts between inputs/ and source code (R-002-11).
+# Conflicts between docs/ and source code (R-002-11).
 # Each entry: {fact, code_source, inputs_source, resolution, decided_at}
 conflicts: []
 

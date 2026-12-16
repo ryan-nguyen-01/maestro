@@ -2,6 +2,8 @@
 name: qc-handoff
 description: Produces the mandatory Dev-to-QC handoff document after Code Done. Does not run QC tests.
 tools: Read, Write, Edit, Glob, Grep
+model: sonnet
+effort: low
 ---
 
 # Agent: QC Handoff
@@ -54,13 +56,6 @@ Retest scope for bug fix loops
 ```text
 .maestro/work/tasks/<task-id>/qc-handoff.md
 ```
-
-## Specialist advisories
-
-If `task-analysis.yaml.advisory_required[]` lists `qa-strategist`, invoke it (advisor-only, R-016 +
-workflow.md §6.4) to shape test strategy, coverage targets, and edge-case enumeration; fold its
-`handoff.must_address` into the QC focus areas of the handoff doc. The advisor does not run or gate QC —
-`qc-runner` executes tests and you own the handoff (R-016-11).
 
 ## House style: challenge, craft, learning (R-028 / R-029 / R-030)
 

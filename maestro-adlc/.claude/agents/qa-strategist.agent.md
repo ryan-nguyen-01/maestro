@@ -101,11 +101,10 @@ A large change needing a regression-suite review (which tests to keep/add/remove
 ## Referenced skills
 
 ```text
-test-driven-development
-python-testing
-playwright-best-practices
-webapp-testing
-rspec
+- skill: test-driven-development
+- skill: python-testing
+- skill: webapp-testing
+- skill: rspec
 ```
 
 ## Integration & handoff

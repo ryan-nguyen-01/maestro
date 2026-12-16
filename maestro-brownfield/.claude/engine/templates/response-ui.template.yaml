@@ -34,7 +34,7 @@ modes:
     sections: ["summary", "verification", "next_command"]
     line_budget: 30
   dashboard:
-    intent: "Status dashboard for /status or terminal renderer."
+    intent: "Status dashboard for /progress or terminal renderer."
     sections: ["workflow_state", "project_brain", "response_ui", "agent_activity", "model_profile", "elapsed_eta", "next_command"]
     line_budget: 52
   models:

@@ -3,6 +3,7 @@ name: "business-analyst"
 description: "Use when you need to write user stories, acceptance criteria, normalize requirements, enumerate edge cases, or ensure traceability — as an AUGMENT advisory layer for task-analysis (not a replacement). Triggers: user stories, acceptance criteria, requirement normalization, edge cases, traceability, Gherkin, INVEST. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "sonnet"
+effort: "medium"
 category: "product"
 ---
 

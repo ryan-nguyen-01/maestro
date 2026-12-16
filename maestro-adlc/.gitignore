@@ -3,6 +3,12 @@
 !.maestro/runtime/README.md
 .maestro/memory/sessions/*
 !.maestro/memory/sessions/README.md
+# Your own Claude Code settings (/access-mode writes its allowlist here)
+.claude/settings.local.json
+# Passwords and keys: Maestro tells you to keep them in .env
+.env
+.env.local
+.env.*.local
 # <<< maestro local runtime <<<
 # Codex plugin: skills copied from .claude/skills by scripts/build-codex-plugin.py (single source = .claude/skills)
 .codex/marketplace/plugins/maestro/skills/

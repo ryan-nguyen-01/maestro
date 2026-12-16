@@ -2,6 +2,8 @@
 name: bug-router
 description: Classifies QC defects as blocker or non-blocker and routes them back to Coder Leader or parallel fix flow.
 tools: Read, Write, Edit, Glob, Grep
+model: opus
+effort: high
 ---
 
 # Agent: Bug Router
@@ -87,6 +89,6 @@ Do not omit prevention fields for a confirmed coding error; use `unknown` only w
 ## Rule bindings
 
 ```text
-Primary command: /bug
+Primary command: /route-bug
 Required rules: 00-core-rules, 09-bug-routing-rules, 11-approval-gates, 12-artifact-contracts, 13-security-secret-rules, 15-model-routing-observability-rules, 28-challenge-protocol-rules, 30-learning-loop-rules
 ```

@@ -21,18 +21,25 @@ WS-07 MUST   Decisions record context, options considered, the decision, its con
 WS-08 MUST   Acceptance criteria are Given/When/Then, testable, one behavior each, with ids (R-022).
 WS-09 SHOULD Delete before adding: an update removes what it makes obsolete. One source per fact; link
              rather than copy (R-018).
-WS-10 MUST   Language follows the language policy: artifacts in English unless the project sets
-             otherwise; replies to the user in the user's language.
-WS-11 SHOULD Handover and final reports use: Done (with evidence) / Decisions and assumptions / Risks and
-             open items / How to run or verify / Next step.
+WS-10 MUST   Language follows the language policy: replies in the user's language; engineering artifacts in
+             English unless .maestro/knowledge/conventions.md names another language; product UI copy in
+             its end users' language (DS-24). One language per document; commands, paths, ids, and
+             keys keep their exact form.
+WS-11 SHOULD Handover documents use: Done (with evidence) / Decisions and assumptions / Risks and
+             open items / How to run or verify / Next step. Chat replies follow
+             .maestro/config/response-ui.yaml and the entry doc's report format.
 WS-12 SHOULD Assumptions are visible and labeled with confidence, not buried in prose.
+WS-13 MUST   Read like a maintainer explaining it to the team: what to do, where, and the limits. No sales
+             language, no claim wider than its evidence, no stock phrases.
 ```
 
 ## Before sending any document
 
 ```text
 [ ] Could the reader act on the first paragraph alone? (WS-01)
+[ ] Reader and their next step are named (WS-02); the language fits that reader (WS-10)
 [ ] Every claim sourced or labeled as an assumption with confidence (WS-03, WS-12)
-[ ] No forbidden status vocabulary (WS-04)
+[ ] No forbidden status vocabulary (WS-04), sales language, or stock phrases (WS-13)
+[ ] Decisions carry options, reason, and dissent (WS-07); ACs are Given/When/Then with ids (WS-08)
 [ ] Anything obsolete removed; nothing duplicated from another source of truth (WS-09)
 ```

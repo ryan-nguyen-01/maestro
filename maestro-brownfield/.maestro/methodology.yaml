@@ -121,7 +121,7 @@ execution_modes:
       - "progress.yaml"
       - "verification.yaml"
     workflow_state_machine: true
-# No "autonomous" execution mode in this variant: NO AUTOPILOT — /ship is removed. Every step
+# No "autonomous" execution mode in this variant: NO AUTOPILOT: this template has no /autopilot command. Every step
 # confirms with the user (see CLAUDE.md Variant Profile).
 
 methodology_triggers:

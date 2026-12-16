@@ -1,37 +1,68 @@
 # Maestro Brownfield
 
-Maintain an EXISTING, running project: deep onboarding first, execute assigned tasks precisely, ask when unclear — never infer.
+Maintain a project that already exists. Maestro learns it first, does exactly what you ask, and asks when something is
+unclear.
 
-## Quick start — copy, add your information, talk
+You need Claude Code or Codex, Git, and Python 3.9 or newer.
 
-1. **Copy** this folder anywhere and name it after your project: `cp -R maestro-brownfield ~/work/my-app-ws`
-2. **Add your information** — only what you have:
+## Start
 
-| What you have | Put it in |
+**One repository:** leave the code where it is, and install Maestro beside it. Commit your work first.
+
+```bash
+python3 scripts/apply-to.py ~/work/my-app --dry-run   # show the plan, change nothing
+python3 scripts/apply-to.py ~/work/my-app             # do it
+```
+
+The same commands upgrade an older Maestro. Only Maestro's own files are replaced. Your code, documents, `CLAUDE.md`,
+`README.md`, agents, commands, skills, hooks, and settings stay, and so does everything that Maestro has learned about
+your project. A backup is in `.maestro/runtime/apply-backups/`.
+
+**Several repositories that belong together:** copy this folder, and put each repository in `source/<name>/`. Each one
+keeps its own Git history.
+
+```bash
+cp -R maestro-brownfield ~/work/my-app-workspace
+```
+
+Then add what helps, and talk:
+
+| You have | Put it in |
 | --- | --- |
-| The existing project's code | `source/<service-or-app>/` — one folder per service, app, or package (keep its own git history if you like) |
-| Specs, bug reports, error logs, screenshots, data dumps | `intake/` — anything goes; Maestro triages it first and never quotes secrets it finds |
-| A brand-new idea (no existing code) | Use `maestro-sdlc` or `maestro-lite` instead — this template maintains existing projects |
-| Product name / identity | Nothing — Maestro proposes it during onboarding and writes `.maestro/project.yaml` only after you confirm |
-| Secrets (API keys, passwords) | Never in this folder — keep them in your local `.env`; Maestro asks when a step needs one |
+| Specifications, bug reports, logs, screenshots, data dumps | `intake/`. Maestro sorts them first, and never quotes a secret that it finds |
+| An idea for a new product, and no code | This is the wrong template: take `maestro-sdlc` or `maestro-lite` |
+| Passwords and keys | Your local `.env`, which Git ignores. Never a document, never the chat |
 
-3. **Run** `claude` (or `codex`) inside the folder and just talk — "phân tích dự án này" first, then
-   "sửa bug trong intake/...", "thêm tính năng X", "tình hình?". Maestro asks whenever something is
-   unclear instead of guessing (ask-don't-infer).
+Run `claude` or `codex` in the folder and say what you want, in your own language: "analyze this project" first, then
+"fix the bug in intake/login-error.log", "add …", "what is the status?". You need no commands; the shortcuts are in
+[COMMAND.md](COMMAND.md).
 
-`.claude/` holds the definitions (agents, skills, commands, engine) and `.maestro/` holds everything
-Maestro writes while working. Check the folder anytime: `python3 scripts/selftest.py`.
+**With Codex:** accept the trust prompt, then type `/hooks` and trust the Maestro hooks. Until then, the guards that block
+secrets and destructive commands do not run.
 
-A self-contained Maestro workspace with a purpose-fit folder tree: `source/` for the existing
-project's code (one folder per service/app/package) and `intake/` for raw material you drop in
-(specs, bug reports, error logs, dumps). Copy this folder anywhere, move your project into `source/`,
-drop any material into `intake/`,
-then run `claude` (or `codex`) in this folder and JUST DESCRIBE what you want in plain language
-("phân tích dự án này", "sửa bug X", "tình hình?") — no commands needed; the coordinator maps
-intent to the right flow. Power-user shortcuts exist in COMMAND.md if you want them.
+## GitHub
 
-Entry points: `CLAUDE.md` (Claude) - `AGENTS.md` (Codex) - `COMMAND.md` (commands)
-- `.claude/INSTRUCTIONS.md` (workflow brain).
+`.github/workflows/architecture-health-check.yml` checks Maestro's own files on every push and pull request. Delete it if
+you do not want it.
 
-A self-contained workspace — edit it directly (see VARIANT.yaml). The folder tree is fit to
-maintenance work: code in `source/`, raw user material in `intake/`.
+## Keep it fast
+
+Every conversation loads the description of every installed skill. After onboarding, keep only what your stack needs:
+
+```bash
+python3 scripts/skills-focus.py --suggest       # show which skills would stay
+python3 scripts/skills-focus.py --apply         # set the others aside
+python3 scripts/skills-focus.py --restore all   # bring them back
+```
+
+## Find your way
+
+| You want to know | Look at |
+| --- | --- |
+| what each folder holds | [folder-guide.md](.claude/engine/docs/folder-guide.md) |
+| how a request becomes a finished result | [visual-flow.md](.claude/engine/docs/visual-flow.md) |
+| how to add your own agent, skill, rule, or command | [customization-guide.md](.claude/engine/docs/customization-guide.md) |
+| whether the workspace is in order | `python3 scripts/selftest.py` |
+
+An upgrade replaces Maestro's own files, so add files of your own instead of changing those. Your own instructions go at
+the end of `CLAUDE.md` and `AGENTS.md`, below the last line: they stay.

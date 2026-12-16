@@ -45,22 +45,37 @@ def framework_version() -> str:
         return "0.0.0"
 
 
+def agent_files() -> list[str]:
+    """Plugin-relative agent paths. The manifest takes files only (a folder is rejected at install), and the
+    README.md files in the agents tree are not agents."""
+    return ["./" + p.relative_to(ROOT).as_posix()
+            for p in sorted((ROOT / ".claude" / "agents").rglob("*.agent.md"))]
+
+
 def counts() -> dict[str, int]:
-    agents = len(list((ROOT / ".claude" / "agents").rglob("*.agent.md")))
-    skills = len(list((ROOT / ".claude" / "skills").rglob("SKILL.md")))
-    commands = len([p for p in (ROOT / ".claude" / "commands").glob("*.md") if p.name != "README.md"])
-    return {"agents": agents, "skills": skills, "commands": commands}
+    agents = agent_files()
+    return {
+        "agents": len(agents),
+        "workflow": sum("/agents/workflow/" in a for a in agents),
+        "coders": sum("/agents/coders/" in a for a in agents),
+        "specialists": sum("/agents/specialists/" in a for a in agents),
+        "skills": len(list((ROOT / ".claude" / "skills").glob("*/SKILL.md"))),
+        "commands": len(list((ROOT / ".claude" / "commands").glob("*.md"))),
+    }
 
 
 def translate_hooks() -> dict:
-    """Build plugin hooks.json from .claude/settings.json, rebasing script paths to the plugin root."""
+    """Build plugin hooks.json from .claude/settings.json, rebasing script paths to the plugin root.
+
+    A plugin hooks file wraps the events in a "hooks" object; with the events at the top level Claude Code
+    refuses to load the whole plugin."""
     settings = json.loads(SETTINGS.read_text(encoding="utf-8"))
     hooks = settings.get("hooks", {})
     text = json.dumps(hooks)
     # In a plugin, the hook scripts ship inside the plugin (= repo root). Rebase from the
     # project-dir variable used in settings.json to the plugin-root variable.
     text = text.replace("$CLAUDE_PROJECT_DIR", "${CLAUDE_PLUGIN_ROOT}")
-    return json.loads(text)
+    return {"hooks": json.loads(text)}
 
 
 def build_manifest(version: str, c: dict[str, int]) -> dict:
@@ -69,7 +84,8 @@ def build_manifest(version: str, c: dict[str, int]) -> dict:
         "version": version,
         "description": (
             "Coordinator-driven multi-agent workflow for software engineering: "
-            f"{c['agents']} agents (12 workflow + 3 built-in coders + 19 specialist advisors), "
+            f"{c['agents']} agents ({c['workflow']} workflow + {c['coders']} built-in coders + "
+            f"{c['specialists']} specialist advisors), "
             f"{c['skills']} skills, {c['commands']} commands, and deterministic scope/secret/"
             "destructive hooks. Claude tool layer of the maestro framework."
         ),
@@ -81,7 +97,7 @@ def build_manifest(version: str, c: dict[str, int]) -> dict:
         "license": "MIT",
         # Path overrides: reuse the existing .claude/ tree so there is no duplicated content.
         "commands": "./.claude/commands",
-        "agents": "./.claude/agents",
+        "agents": agent_files(),
         "skills": "./.claude/skills",
         "hooks": "./.claude-plugin/hooks.json",
     }

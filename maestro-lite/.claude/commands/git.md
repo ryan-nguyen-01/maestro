@@ -1,3 +1,8 @@
+---
+description: "Git-flow: branch, commit, sync, and PR with the right policy; outward git is user-gated (R-020)"
+argument-hint: "[status|branch <task-id>|commit|sync|pr|release <version>]"
+---
+
 # /git
 
 ## Purpose

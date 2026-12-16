@@ -26,25 +26,26 @@ R-011-13: Changing workflow policy, state-machine semantics, or persistent workf
 R-011-14: workflow-state.yaml.access_mode (guarded | fullaccess, default guarded) is a HARNESS
 TOOL-EXECUTION posture only. It controls whether ordinary tool calls (terminal commands, file
 reads/edits) prompt the user for permission — it does NOT touch the workflow approval gates
-(R-011-01..13) or any hook. Switch with the /access command; record the change.
+(R-011-01..13) or any hook. It is each user's own choice: switch it with the /access-mode command only when the
+user asks for it or agrees to it, and switch it back when what they agreed to is over.
 ```
 
 ## Access mode
 
 `workflow-state.yaml.access_mode` is purely about **harness permission prompts**, not the workflow.
 The pipeline still runs the same, and every gate above still asks. Default `guarded`.
-Switch with `/access full | guarded | status`.
+Switch with `/access-mode full | guarded | status`.
 
 ```text
-guarded   (default): the fullaccess allowlist is removed; tool calls prompt as normal.
-fullaccess          : .claude/settings.json permissions.allow grants Bash + file tools so they run
-                      without a per-call prompt.
+guarded   (default): tool calls prompt as normal.
+fullaccess          : an allowlist in .claude/settings.local.json lets the terminal and file tools run
+                      without a per-call prompt, also for files outside this folder.
 ```
 
 fullaccess uses a permission **allowlist**, NOT `bypassPermissions` / `--dangerously-skip-permissions`.
-The bypass mode is refused by Claude Code under root/sudo, so it must not be used. The allowlist works
-for every user (including root), each tool is explicitly allowed, and the PreToolUse hooks still run
-(destructive/secret/scope guards keep blocking).
+The allowlist names each tool, and the PreToolUse hooks still run on an allowed tool
+(destructive/secret/scope guards keep blocking). `settings.local.json` belongs to one user and stays out
+of Git, so nobody else gets the allowlist with the repository.
 
 `access_mode` ONLY removes the per-tool permission prompt. It does NOT change any of the following —
 they apply identically in both modes:
@@ -58,7 +59,7 @@ they apply identically in both modes:
 
 So `fullaccess` = "you have terminal + file access without being asked each time", while the workflow
 keeps asking for everything it must ask. Implemented by `scripts/access-mode.py` (writes
-settings.json + workflow-state.yaml); takes effect for new sessions or via the harness permission UI.
+settings.local.json + workflow-state.yaml) for Claude Code; in Codex the user picks this with `/permissions`.
 
 ## Approval record
 
@@ -68,8 +69,7 @@ Every approval must be recorded in one of:
 .maestro/work/tasks/<task-id>/memory-updates.yaml
 .maestro/registry/agents.yaml
 .maestro/runtime/workflow-state.yaml
-.claude/changelog.md
-CHANGELOG.md
+.maestro/history/timeline.md      (a change of Maestro's own files or policy)
 ```
 
 ## Violation handling

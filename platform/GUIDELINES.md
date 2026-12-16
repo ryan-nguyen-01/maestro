@@ -1,153 +1,91 @@
 # Guidelines
 
-## Core Model
+How to get good results from Maestro every day. First steps: [QUICKSTART.md](QUICKSTART.md).
 
-```text
-.maestro/        Product-development control plane
-.claude/    Native Claude tool layer
-docs/       Official product and engineering documentation
-apps/       User-facing applications
-services/   Deployable services, workers, and gateways
-packages/   Shared libraries, contracts, and design system
-infra/      Infrastructure and delivery platform
-tests/      Cross-component and system test suites
-inputs/     External references awaiting curation
-```
+## Ask for a result
 
-The root remains `maestro`. Configure product identity and namespace in `.maestro/project.yaml`.
+| Tell Maestro | Because |
+| --- | --- |
+| what people can do afterwards: "customers can pay by card" | it finds the cases that you did not mention, and a simpler way when there is one |
+| for a bug: what you did, what happened, what you expected | it repeats the problem before it changes anything |
+| what must stay as it is | the result is checked against that limit |
+| what you are not sure about | it becomes a question, not a requirement |
 
-## `.maestro` Domains
+Put specifications, API contracts, and examples in `inputs/` and name the file in your request. Start a new conversation
+for a new subject: a long conversation costs more and gives weaker answers.
 
-| Domain | Purpose | Git policy |
-| --- | --- | --- |
-| `engine/` | Workflow, rules, templates, internal framework docs | Shared |
-| `config/` | Model routing and response behavior | Shared |
-| `registry/` | Component, agent, skill, input, and artifact addresses | Shared |
-| `knowledge/` | Durable product and component facts | Shared |
-| `work/` | Initiative, epic, task, subtask, bug, verification evidence | Shared |
-| `design/` | Design artifact index and relationships | Shared |
-| `decision/` | ADR index and lifecycle | Shared |
-| `memory/project/` | Reusable patterns and feedback | Shared |
-| `memory/tasks/` | Task summaries and continuation handoffs | Shared |
-| `memory/sessions/` | Short-term conversation memory | Local |
-| `history/` | Timeline and auditable events | Shared |
-| `runtime/` | Active state, telemetry, cache, locks, reports | Local |
+Expect disagreement. When Maestro sees a real problem in a request, it says so once, with evidence and another option. You
+decide, and then it does what you decided.
 
-Agents read `.maestro/INSTRUCTIONS.md`, then the relevant registry/index. They do not scan every skill,
-component, document, or memory file.
+## Choose how much process
 
-## Execution Modes
+Maestro chooses the mode by the risk. Small work that is easy to undo is `direct`. Work that may take several conversations is
+`assisted`. Security, data, production, public contracts, and work across components are `governed`.
 
-### Direct
+| You want | Say |
+| --- | --- |
+| speed, and you check the result yourself | "do it directly" |
+| to see the plan before any code | "plan it first" |
+| every step with evidence | "treat this as governed" |
+| a finished product without questions on the way | "build it to the end" or `/autopilot`: you approve one proposal at the start |
 
-Use for low-risk, fast development. Persistent task artifacts are optional. The response must state
-what was not verified and list exact user checks when the agent cannot access the environment or data.
+Maestro may choose a stricter mode than you asked for when the work is risky. It tells you why. It never chooses a lighter one
+without asking. The default of a project is `defaults.execution_mode` in `.maestro/methodology.yaml`.
 
-### Assisted
+## Know who decides
 
-Use when work may span conversations or needs lightweight traceability. Required baseline:
+You decide what the product is: scope, priorities, acceptance, the look, and the choices that are hard to undo. Maestro
+decides the details inside those limits and writes down why
+([decision rights](.maestro/engine/docs/operating-model.md#decision-rights)).
 
-```text
-task.yaml
-progress.yaml
-verification.yaml
-.maestro/memory/tasks/<task-id>/handoff.md when the conversation is split
-```
+It always asks before it creates a coder or lets one write in more places, skips QC, lowers the severity of a blocking bug,
+destroys data, deploys, or sends anything to a remote repository
+([all gates](.maestro/engine/rules/11-approval-gates.md)).
 
-### Governed
-
-Use for security, privacy, data migration, public contracts, infrastructure/production changes,
-cross-component work, or parallel workstreams. It uses the full analysis, planning, implementation,
-verification, QC, and memory pipeline.
-
-## Work Decomposition
+## Split large work
 
 ```text
 Initiative -> Epic -> Task -> Subtask
 ```
 
-Decompose before implementation when work spans sessions, has independent acceptance criteria,
-combines design and implementation, affects multiple components, requires rollout/migration, or can
-run in parallel. Do not nest subtasks; promote a complex subtask to a task.
+Maestro splits a large request before anybody writes code. Each task has its own acceptance criteria, so you can review and
+accept it alone. Read the list first and change it: that is cheaper than changing code. A subtask that needs its own
+subtasks becomes a task.
 
-## Documentation And Design
+## Stop today, continue later
 
-Official content belongs in `docs/`; `.maestro/registry/artifacts.yaml` indexes it.
+Before you leave a long conversation, say "save the state, I will continue later". Maestro writes a hand-over note with what
+is done, what you decided, and the next step. In the next conversation say "continue". It reads the note instead of the old
+conversation and does not ask again what you have decided.
 
-- PRD: `docs/product/prds/`
-- Features and user stories: `docs/requirements/`
-- User journeys, flows, wireframes, UI specs: `docs/experience/`
-- HLD, LLD, ADR: `docs/architecture/`
-- Quality, delivery, operations, governance: matching `docs/` domains
-- Methodology playbooks: `docs/governance/methodologies/`
-- Shared design tokens/components: `packages/<project>-design-system/`
+A colleague can continue in the same way: tasks, knowledge, and hand-over notes are in Git. Only `.maestro/runtime/` and the session notes
+stay on your machine.
 
-Do not duplicate authoritative document bodies under `.maestro/`.
+## Check the result
 
-## Naming
+"Done" comes with proof: a command with its output, a screenshot, or a test report. When Maestro cannot reach something, such
+as a production system, a device, or private data, it does not claim success. It gives you a short list of checks. Say what
+you found: a failed check becomes a bug with a cause, not just another attempt.
 
-Use kebab-case and business capabilities:
+## Keep its knowledge correct
 
-```text
-<project>-<channel>-app
-<project>-<capability>-service
-<project>-<capability>-worker
-<project>-<scope>-gateway
-<project>-<capability>
-<project>-design-system
-```
+- Correct a wrong statement as soon as you see it. The correction is kept for the next conversations.
+- Say a convention once, for example "amounts are whole numbers, in cents". It is recorded as a project convention and wins over
+  Maestro's own standards, except those that protect safety and correctness.
+- After a large change that was made without Maestro, say "update your knowledge of <component>".
 
-Avoid generic names such as `backend`, `common`, `utils`, `core-service`, or `service-1`.
+## Put things in the right place
 
-## Skills
+- [folder-guide.md](.maestro/engine/docs/folder-guide.md) lists every folder, who writes it, and where a new thing goes.
+- Official documents are in `docs/` only. `.maestro/` holds facts and indexes, not a second copy.
+- Name a component after what it does for the business: `shop-checkout-service`, `shop-web-app`, `shop-design-system`. Names
+  such as `backend`, `common`, `utils`, or `service-1` say nothing.
+- Passwords and keys go in your local `.env`, never in the chat and never in a document.
 
-`.maestro/registry/skills.yaml` is the canonical address book for all installed skills. Each catalog entry
-contains its `path`, `category`, and `capability`; hand-maintained policy overrides add risk and
-approval metadata. Agents select candidates there before opening any `SKILL.md`.
+## Keep it fast
 
-Regenerate and verify:
-
-```bash
-python3 scripts/build-skill-catalog.py --no-inject
-python3 scripts/build-skill-catalog.py --check
-```
-
-## Memory Continuity
-
-Before splitting a long conversation, write:
-
-```text
-.maestro/work/tasks/<task-id>/checkpoints/<checkpoint-id>.yaml
-.maestro/memory/tasks/<task-id>/handoff.md
-```
-
-The next session resumes from task manifest, handoff, checkpoint, and bounded references. Accepted
-decisions and resolved questions are not asked again unless new contradictory evidence appears.
-
-## Verification
-
-Verification ownership is `agent`, `user`, or `shared`. Missing agent access must be recorded, never
-invented. Keep environment-specific pending checks in `verification.yaml`.
-
-## Maintenance
-
-After changing commands, skills, plugin wrappers, paths, or counts:
-
-```bash
-python3 scripts/build-plugin.py
-python3 scripts/build-codex-prompts.py
-python3 scripts/build-codex-plugin.py
-python3 scripts/build-skill-catalog.py --check
-python3 scripts/architecture-health-check.py --strict
-python3 scripts/selftest.py          # links, dangling control-plane paths, hook behavior, script smoke
-```
-
-After changing CLAUDE.md, AGENTS.md, rules, or the model, also check behavior (costs model tokens; runs
-headless Claude on a throwaway copy with writes disabled):
-
-```bash
-python3 scripts/behavior-eval.py [--lang vi] [--model sonnet]   # over-engineering, false premise, pushback
-```
-
-Current distribution: 12 workflow agents, 20 specialist advisors, 3 built-in coders, 237 skills,
-30 rules, 64 templates, and 22 commands.
+- Claude Code loads the description of every installed skill into every conversation. After onboarding, run
+  `python3 scripts/skills-focus.py --suggest` to see which ones your stack needs, and `--apply` to set the others aside.
+  `--restore all` brings them back.
+- `/access-mode full` stops the question before every command and edit. The guards and the approval gates stay.
+- `/progress` shows the current task and what waits for you. `/overview` gives the whole picture.

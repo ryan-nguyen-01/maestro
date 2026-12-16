@@ -36,7 +36,7 @@ Task state is QC_READY, QC_TESTING, or QC_RETESTING
 1. Read qc-handoff.md.
 2. Create or record QC test cases.
 3. Execute or document tests by environment.
-4. On blocker, stop immediately and route to /bug.
+4. On blocker, stop immediately and route to /route-bug.
 5. On non-blocker, create bug and continue unaffected cases.
 6. Write qc-test-results.yaml.
 7. Generate Postman collection only when qc-handoff.md records API endpoint changes.

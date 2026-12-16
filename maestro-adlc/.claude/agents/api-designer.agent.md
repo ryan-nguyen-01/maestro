@@ -99,7 +99,6 @@ Typical triggers:
 ```text
 - skill: api-design-principles
 - skill: graphql
-- skill: rest-api-django
 - skill: nestjs-clean-typescript
 ```
 

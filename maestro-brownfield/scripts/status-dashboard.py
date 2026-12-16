@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render the maestro status dashboard from runtime YAML files.
 
-This script is a tool-agnostic mirror of the /status command. It does not
+This script is a tool-agnostic mirror of the /progress command. It does not
 require third-party packages. It mutates files only when --write is passed.
 """
 
@@ -710,7 +710,7 @@ def render_section(section: str, snapshot: dict[str, Any], show_models: bool) ->
             f"- run={fmt(snapshot.get('active_run_id'), 'none')}",
         ]
     if section == "verification":
-        return ["Verification", "- status dashboard data loaded from .claude knowledge, registry, and runtime domains"]
+        return ["Verification", "- status dashboard data loaded from .maestro knowledge, registry, and runtime domains"]
     return []
 
 
@@ -757,6 +757,7 @@ def render_overview(snapshot: dict[str, Any]) -> str:
     methodology = load_yaml(ROOT / ".maestro" / "methodology.yaml")
     ws = project.get("workspace", {}) if isinstance(project.get("workspace"), dict) else {}
     prod = project.get("product", {}) if isinstance(project.get("product"), dict) else {}
+    croots = project.get("component_roots", {}) if isinstance(project.get("component_roots"), dict) else {}
 
     # framework structure counts (flat .claude/agents/, class from name/frontmatter, not folders)
     ad = ROOT / ".claude" / "agents"
@@ -764,7 +765,7 @@ def render_overview(snapshot: dict[str, Any]) -> str:
     sp = sum(1 for t in agent_texts.values() if re.search(r"^category:\s*", t, re.M))
     cd = sum(1 for name in agent_texts if name.startswith("coder-") and name != "coder-leader")
     wf = len(agent_texts) - sp - cd
-    skills = len(list((ROOT / ".claude" / "skills").rglob("SKILL.md")))
+    skills = len(list((ROOT / ".claude" / "skills").glob("*/SKILL.md")))
     rules = len([p for p in (ROOT / ".claude" / "engine" / "rules").glob("*.md") if p.name != "README.md"])
     templates = len([p for p in (ROOT / ".claude" / "engine" / "templates").iterdir() if p.is_file()])
     commands = len([p for p in (ROOT / ".claude" / "commands").glob("*.md") if p.name != "README.md"])
@@ -777,7 +778,7 @@ def render_overview(snapshot: dict[str, Any]) -> str:
         "Project",
         f"- workspace: {fmt(ws.get('name'), fmt(ws.get('id')))}",
         f"- product: {fmt(prod.get('display_name'), 'not-configured')} (lifecycle={fmt(prod.get('lifecycle'))}, status={fmt(prod.get('status'))})",
-        f"- component roots: source/<component> (see .maestro/registry/components.yaml)",
+        f"- component roots: {', '.join(f'{v}/' for v in croots.values() if v) or 'not declared (.maestro/project.yaml)'}",
         "",
         "Methodology & mode",
         f"- methodology: {fmt(methodology.get('methodology'))}",

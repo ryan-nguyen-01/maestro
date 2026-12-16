@@ -2,7 +2,7 @@
 
 ## Applies to
 
-All 17 specialist advisors under `.claude/agents/`, and every workflow agent that may invoke them (Coordinator, Task Analysis, Solution Architect, Coder Leader, Dev Verification, QC Handoff, Memory Update).
+Every specialist advisor under `.claude/agents/`, and every workflow agent that may invoke them (Coordinator, Task Analysis, Solution Architect, Coder Leader, Dev Verification, QC Handoff, Memory Update).
 
 ## Core principle
 
@@ -37,6 +37,9 @@ R-016-12: An advisory is advisory by default. A workflow agent may accept, defer
 R-016-13: Advisors obey the same security/secret rules (R-013) and never emit secrets into advisories.
 R-016-14: Advisor tool access is read + own-artifact-write only (Read, Grep, Glob, Write). They must not gain Bash/Edit on app code.
 R-016-15: Adding or removing a specialist requires updating: the file under specialists/<category>/, model-routing.yaml specialist_advisors, the catalog (.claude/agents/SPECIALISTS.md), and EXPECTED_SPECIALIST_COUNT in scripts/architecture-health-check.py.
+R-016-16: An advisor exists only where its definition file is installed. Never list or call one that a template or the
+          project leaves out: the workflow agent that would have called it covers the domain itself, with the matching
+          house standard and skill, and says so in its artifact.
 ```
 
 ## Advisory artifact contract

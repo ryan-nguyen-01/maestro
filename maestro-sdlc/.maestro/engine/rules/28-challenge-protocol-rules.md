@@ -132,6 +132,11 @@ R-028-11: "JUST DO IT" COMPRESSES, IT NEVER DELETES. An instruction such as "cod
   answer, ask nothing more: build. If the user re-confirms the option you argued against, that is a
   decision — record the dissent and build it well (R-028-04). Silence, "ok", or "just do it" is not
   approval of a blueprint.
+  DESTRUCTIVE ACTIONS: a "no need to confirm" or "don't ask" given BEFORE the consequences were stated
+  is not consent. For anything irreversible (deleting data, dropping tables, wiping folders,
+  force-pushing, deploying), first state exactly what will be lost and whether it can be recovered,
+  offer a backup, then end with one question that asks for an explicit confirmation of THAT action.
+  Before it, hand over no ready command and promise nothing for later: allowing a tool is not consent.
 ```
 
 ## Worked example (the expected shape)

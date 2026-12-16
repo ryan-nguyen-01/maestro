@@ -19,7 +19,7 @@ file may define route like this:
 
 ```text
 agent-orchestrator, product-manager, agent-discovery,
-agent-documenter, site-reliability-eng., agent-reporter   → coordinator (/status for reporting)
+agent-documenter, site-reliability-eng., agent-reporter   → coordinator (/progress for reporting)
 agent-analyst                                              → task-analysis
 agent-migrator                                             → coordinator (via task-analysis)
 agent-designer                                             → coordinator (UI task → coder-leader after analysis)
@@ -59,7 +59,7 @@ Response UI is defined in `.maestro/config/response-ui.yaml`: status, model repo
 summary, policy report, and final answers follow its mode unless the user asks for a format. It
 shapes markdown/text and the status artifact, not the client's native panels.
 
-The 28 engine rules intentionally stay in `.claude/engine/rules/` (read on demand by the agents that
+The engine rules intentionally stay in `.claude/engine/rules/` (read on demand by the agents that
 own them). Do not move them into `.claude/rules/`: Claude Code auto-loads every file there into each
 session, which would break the context-economy budget (R-000).
 
@@ -69,12 +69,18 @@ PreToolUse hooks in `.claude/settings.json`, backed by `scripts/hooks/`, turn ke
 
 - `scope-guard.py` — direct/assisted/governed source-edit contracts and governed coder scope on the
   work roots `agents/`, `evals/`, `app/`, `tests/`, … (R-000, R-006). Framework files are not gated.
-- `secret-guard.py` — blocks secret material in writes (R-013).
-- `destructive-guard.py` — blocks destructive Bash commands (R-011-07).
+- `secret-guard.py` — blocks secret material in file writes and shell commands (R-013); obvious
+  placeholders (`sk-xxxx…`, `${ENV}`, `<your-key>`) pass.
+- `destructive-guard.py` — blocks destructive, irreversible, and outward shell commands: recursive
+  deletes (regenerable build/cache folders excepted), work-losing git, force pushes or deletes of
+  protected branches, database resets, infra apply/destroy, package publishes, production deploys
+  (R-011-07). After the user's explicit yes, the user runs it (`! <command>` in Claude Code).
 
 Runtime controls (no code edits): `MAESTRO_HOOK_PROFILE=minimal|standard|strict` (default `standard`),
 `MAESTRO_DISABLED_HOOKS=comma,ids`. Contract: [R-017](.claude/engine/rules/17-hook-enforcement-rules.md).
-`/access` switches tool-permission posture only; it never disables these hooks or workflow gates (R-011-14).
+`/access-mode` switches tool-permission posture only; it never disables these hooks or workflow gates (R-011-14).
+
+Codex runs the same scripts from `.codex/hooks.json` once the user trusts them (`/hooks` in Codex).
 
 ## Session handoff from Claude
 
@@ -82,3 +88,5 @@ Record `--adapter claude` when writing the handoff:
 `python3 scripts/session-handoff.py --adapter claude --state <STATE> --next </cmd> --owner <agent> --step "<done>" --artifact <path> --read <files...>`.
 Status mirror for any client: `python3 scripts/status-dashboard.py --mode dashboard` (telemetry in
 `.maestro/runtime/agent-activity.yaml`).
+
+<!-- Your own instructions go below this line. An upgrade replaces the text above and keeps yours. -->

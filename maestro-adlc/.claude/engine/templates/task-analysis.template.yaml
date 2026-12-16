@@ -41,10 +41,10 @@ classification:
   class: "slice|integration"
   # cut: which layer(s) the change touches. A horizontal-* task must not mix BE + FE.
   #   vertical      — one feature end-to-end across layers/services (BE + FE + data).
-  #   horizontal-be — backend boundaries only (api/app/db), consumed by later FE.
+  #   horizontal-be — backend boundaries only (api/services/db), consumed by later FE.
   #   horizontal-fe — frontend experiences only, consuming contracts already ACTIVE.
   cut: "vertical|horizontal-be|horizontal-fe"
-  # Keep scope tight: at most ~3 target app/experiences per task (context-budget guard, R-014-20).
+  # Keep scope tight: at most ~3 target services/experiences per task (context-budget guard, R-014-20).
   target_count: 0
   reason: ""
 

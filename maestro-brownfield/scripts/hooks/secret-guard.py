@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""PreToolUse(Write|Edit) hook: block writing secrets into files (R-013).
+"""PreToolUse hook: keep secret material out of files and shell commands (R-013).
 
-Inspects the content about to be written (Write.content, Edit.new_string,
-MultiEdit.edits[].new_string) for secret-like material and blocks it.
+Inspects what a tool call is about to write or run:
+  edits  Write.content, Edit.new_string, MultiEdit.edits[].new_string, NotebookEdit.new_source,
+         Codex apply_patch added lines (every file of the patch)
+  shell  Bash.command — a pasted key in a command lands in shell history and logs, and `echo KEY >> file`
+         would bypass the edit check; reference an environment variable instead.
 
 Profiles:
   minimal  : disabled (no secret gating)
-  standard : block high-confidence secret patterns (private keys, tokens, provider keys)
-  strict   : also block generic `password:`/`secret:` style assignments with a value
+  standard : block high-confidence patterns (private keys, provider tokens) — DEFAULT
+  strict   : also block generic `password:`/`secret:`/`api_key=` assignments and credentialed DB URLs
 
+Obvious placeholders (sk-xxxxxxxx…, <your-key>, ${ENV}, "example") are not secrets and pass.
 Disable with MAESTRO_DISABLED_HOOKS=secret-guard.
 """
 
@@ -23,40 +27,52 @@ import _lib  # noqa: E402
 
 HOOK_ID = "secret-guard"
 
-# High-confidence: blocked in standard + strict.
+# High-confidence: blocked in standard + strict. (label, pattern)
 HIGH_CONFIDENCE = [
-    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----", re.I),
-    re.compile(r"\bBearer\s+[A-Za-z0-9._~+/=-]{20,}", re.I),
-    re.compile(r"\bgh[pousr]_[A-Za-z0-9_]{20,}"),
-    re.compile(r"\bsk-[A-Za-z0-9_-]{20,}"),
-    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),                      # AWS access key id
-    re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}"),            # Slack token
-    re.compile(r"\bAIza[0-9A-Za-z_-]{30,}"),                 # Google API key
+    ("private key", re.compile(r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----")),
+    ("bearer token", re.compile(r"\bBearer\s+[A-Za-z0-9._~+/=-]{20,}", re.I)),
+    ("GitHub token", re.compile(r"\bgh[pousr]_[A-Za-z0-9_]{20,}")),
+    ("GitHub fine-grained token", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{22,}")),
+    ("GitLab token", re.compile(r"\bglpat-[A-Za-z0-9_-]{20,}")),
+    ("OpenAI/Anthropic-style API key", re.compile(r"\bsk-[A-Za-z0-9_-]{20,}")),
+    ("Stripe live key", re.compile(r"\b[rs]k_live_[A-Za-z0-9]{20,}")),
+    ("AWS access key id", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")),
+    ("AWS secret access key", re.compile(r"(?i)aws_secret_access_key[\"']?\s*[:=]\s*[\"']?[A-Za-z0-9/+=]{40}(?![A-Za-z0-9/+=])")),
+    ("Slack token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}")),
+    ("Slack webhook URL", re.compile(r"https://hooks\.slack\.com/services/T[A-Za-z0-9_]+/B[A-Za-z0-9_]+/[A-Za-z0-9_]{8,}")),
+    ("Google API key", re.compile(r"\bAIza[0-9A-Za-z_-]{30,}")),
+    ("Google OAuth client secret", re.compile(r"\bGOCSPX-[A-Za-z0-9_-]{20,}")),
+    ("npm token", re.compile(r"\bnpm_[A-Za-z0-9]{36}\b")),
+    ("SendGrid key", re.compile(r"\bSG\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}")),
+    ("Hugging Face token", re.compile(r"\bhf_[A-Za-z0-9]{30,}")),
 ]
 
-# Generic assignments: blocked only in strict (noisy; can match placeholders).
+# Strict only (noisy; can match sample configs).
 GENERIC = re.compile(
-    r"\b(password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token)\s*[:=]\s*"
+    r"\b(password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret)\s*[:=]\s*"
     r"['\"]?[^\s'\"#${}<>]{8,}",
     re.I,
 )
-# Allowlist obvious placeholders to reduce false positives in strict mode.
-PLACEHOLDER = re.compile(r"(\{\{|\$\{|<[A-Z_]+>|example|placeholder|changeme|your[_-]?|xxxx|\*\*\*)", re.I)
+DB_URL = re.compile(r"\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?)://[^\s:/@]+:([^\s@/]{6,})@", re.I)
+PLACEHOLDER = re.compile(
+    r"(\{\{|\$\{|\$[A-Z_]{3,}|<[^>\s]+>|example|placeholder|changeme|change[_-]?me|your[_-]?|dummy|sample|redacted|"
+    r"xxxx|\*\*\*|\.\.\.)", re.I)
 
 
-def collect_content(payload: dict) -> str:
-    ti = _lib.tool_input(payload)
-    parts: list[str] = []
-    if isinstance(ti.get("content"), str):
-        parts.append(ti["content"])
-    if isinstance(ti.get("new_string"), str):
-        parts.append(ti["new_string"])
-    edits = ti.get("edits")
-    if isinstance(edits, list):
-        for e in edits:
-            if isinstance(e, dict) and isinstance(e.get("new_string"), str):
-                parts.append(e["new_string"])
-    return "\n".join(parts)
+def looks_placeholder(value: str) -> bool:
+    """A real key is random: no long run of one character, no placeholder words."""
+    return bool(PLACEHOLDER.search(value) or re.search(r"(.)\1{5,}", value))
+
+
+def collect(payload: dict) -> tuple[str, str]:
+    """(text to scan, what it is) for the tool call; ('', '') when there is nothing to scan."""
+    name = _lib.tool_name(payload)
+    if name in _lib.SHELL_TOOLS:
+        return _lib.shell_command(payload), "shell command"
+    if name in _lib.EDIT_TOOLS:
+        targets = _lib.edit_targets(payload)
+        return "\n".join(text for _path, text in targets), "file content"
+    return "", ""
 
 
 def main() -> int:
@@ -66,29 +82,26 @@ def main() -> int:
     if prof == "minimal":
         return 0
     payload = _lib.read_payload()
-    if _lib.tool_name(payload) not in {"Write", "Edit", "MultiEdit", "NotebookEdit"}:
-        return 0
-    content = collect_content(payload)
-    if not content:
+    text, kind = collect(payload)
+    if not text:
         return 0
 
-    for pat in HIGH_CONFIDENCE:
-        m = pat.search(content)
-        if m:
-            _lib.block(
-                "Secret-like material blocked from being written (R-013).\n"
-                f"⛔ Matched: {pat.pattern}\n"
-                "⛔ Never commit secrets/tokens/keys. Use env vars / secret manager / .env (gitignored)."
-            )
+    how = ("⛔ Reference it instead of pasting it: an environment variable ($NAME / process.env.NAME /\n"
+           "⛔ os.environ['NAME']) that the user sets in their local .env (gitignored) or secret manager.\n"
+           "⛔ Maestro never writes secret values itself — ask the user to add the value (R-013-02).")
+    for label, pat in HIGH_CONFIDENCE:
+        for m in pat.finditer(text):
+            if not looks_placeholder(m.group(0)):
+                _lib.block(f"{label} in the {kind} blocked (R-013).\n{how}")
 
     if prof == "strict":
-        m = GENERIC.search(content)
-        if m and not PLACEHOLDER.search(m.group(0)):
-            _lib.block(
-                "Possible secret assignment blocked in strict profile (R-013).\n"
-                f"⛔ Matched: {m.group(0)[:60]}...\n"
-                "⛔ If this is a placeholder, use <PLACEHOLDER>/${ENV} form, or lower MAESTRO_HOOK_PROFILE to standard."
-            )
+        for m in GENERIC.finditer(text):
+            if not looks_placeholder(m.group(0)):
+                _lib.block(f"Possible secret assignment in the {kind} blocked in strict profile (R-013): "
+                           f"{m.group(0)[:40]}…\n{how}\n⛔ A placeholder? Use the <PLACEHOLDER> or ${{ENV}} form.")
+        for m in DB_URL.finditer(text):
+            if not looks_placeholder(m.group(1)) and m.group(1).lower() not in {"password", "postgres", "root", "secret"}:
+                _lib.block(f"Database URL with an inline password in the {kind} blocked in strict profile (R-013).\n{how}")
     return 0
 
 

@@ -1,3 +1,8 @@
+---
+description: "Resume a task from its recorded state without rediscovering context"
+argument-hint: "[task-id]"
+---
+
 # /resume-task
 
 ## Purpose
@@ -14,6 +19,7 @@ coordinator
 ```text
 00-core-rules.md
 01-project-brain-rules.md
+10-memory-rules.md
 11-approval-gates.md
 12-artifact-contracts.md
 27-session-continuity-rules.md
@@ -25,8 +31,12 @@ coordinator
 0. Read .maestro/runtime/session-handoff.yaml (skip if absent) and resolve task_id from it when the
    user did not name one. Reconcile against .maestro/runtime/workflow-state.yaml — the state file is
    authoritative; correct the handoff and report the correction.
-1. Resolve task_id and task folder under .maestro/work/tasks/<task_id>/.
-2. Read task.yaml first; if missing, reconstruct only from artifacts in that same folder.
+1. Resolve task_id: the one the user named, else active_task_id in workflow-state.yaml, else
+   active.task_ids in .maestro/work/index.yaml (ask when several are open). Its folder is
+   .maestro/work/tasks/<task_id>/.
+2. Read task.yaml first; if missing, reconstruct only from artifacts in that same folder. Then read
+   .maestro/memory/tasks/<task_id>/handoff.md and the checkpoint it names, when they exist (R-010-19):
+   keep its decisions, do not reopen what it lists as settled, and start from its next action.
 3. Read task-updates.yaml when present for state/artifact history.
 4. Determine current state.
 5. Check required artifact for the next transition.

@@ -2,6 +2,8 @@
 name: dev-verification
 description: Evaluates whether implementation qualifies as Code Done using component test policy, critical checks, and >=80% dev verification score.
 tools: Read, Write, Edit, Glob, Grep, Bash
+model: sonnet
+effort: medium
 ---
 
 # Agent: Dev Verification
@@ -85,20 +87,6 @@ If the service cannot be started (missing env vars, DB not available):
 ```
 
 When returning `NEEDS_FIX` or `DEV_BLOCKED` because implementation behavior is wrong, populate `feedback_loop.new_coding_error_feedback` with root cause, prevention rule, and regression check. If the error repeats a known anti-pattern, set `feedback_loop.repeated_error_detected: true` and route back to Coder Leader; do not report DEV_DONE.
-
-## Specialist advisories
-
-Read `task-analysis.yaml.advisory_required[]` and invoke the verification-stage advisors assigned to you
-(advisor-only, R-016 + workflow.md §6.4): `security-auditor`, `performance-engineer`,
-`accessibility-auditor`, `sre-observability`, and `code-reviewer`. Each writes
-`.maestro/work/tasks/<task-id>/advisories/<id>.yaml`.
-
-```text
-- security-auditor MAY emit proposed_critical_checks → add them to your critical checks.
-- Any advisory finding with severity: blocker in handoff.must_address MUST be resolved (or routed to
-  NEEDS_FIX/DEV_BLOCKED) before DEV_DONE. Record disposition for every must_address item.
-- Advisors recommend only; you own the Code Done decision (R-016-11/12).
-```
 
 ## Decision values
 

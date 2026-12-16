@@ -4,7 +4,7 @@ Status: needs onboarding.
 
 Onboarding should populate coding, testing, API, logging, error-handling, and folder conventions discovered from the repository.
 
-Default folder architecture: the Code Layout Standard (feature-based + layered) at `.claude/engine/docs/code-layout.md`. Use it for greenfield components; when an existing repo already differs, record the repo's actual layout here and follow that.
+Folder architecture: the one the project already has. Record each component's actual layout here; it overrides the Code Layout Standard (`.claude/engine/docs/code-layout.md`), which applies only to a new component with no precedent.
 
 ## Deep coding conventions
 

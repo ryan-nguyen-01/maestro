@@ -99,9 +99,12 @@ A decision on model selection, cost/latency budget, or prompt/agent orchestratio
 ## Referenced skills
 
 ```text
-claude-api
-microsoft-foundry
-developing-genkit-js
+- skill: rag-patterns
+- skill: llm-security
+- skill: llm-evals
+- skill: microsoft-foundry      # Azure AI
+- skill: developing-genkit-js   # Firebase Genkit
+- built-in: claude-api (comes with Claude Code)
 ```
 
 ## Integration & handoff

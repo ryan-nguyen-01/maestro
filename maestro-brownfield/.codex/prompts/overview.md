@@ -25,7 +25,7 @@ execution mode, workflow state, active task/run, knowledge, intake triage status
 (agents/skills/rules/templates/commands), and git state — plus the suggested next action. Use it to
 get oriented at the start of a session or to check where the project stands.
 
-`/status` is the quick runtime status; `/overview` is the full project briefing.
+`/progress` is the quick runtime status; `/overview` is the full project briefing.
 
 ## Responsible agent
 

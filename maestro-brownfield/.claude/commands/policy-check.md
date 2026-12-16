@@ -1,3 +1,8 @@
+---
+description: "Validate workflow transitions, approval gates, exceptions, and artifact snapshots"
+argument-hint: "[snapshot --root <path>]"
+---
+
 # /policy-check
 
 ## Purpose

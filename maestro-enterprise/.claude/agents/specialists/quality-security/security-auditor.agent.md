@@ -3,6 +3,7 @@ name: "security-auditor"
 description: "Use when a task touches authentication/authorization, secret handling, user input parsing, external requests, serialization, dependencies, or PII/data handling and needs a security risk review before Code Done/QC. Triggers: security, OWASP, authn, authz, injection, SSRF, deserialization, secret leak, CVE, PII, threat model. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "opus"
+effort: "high"
 category: "quality-security"
 ---
 

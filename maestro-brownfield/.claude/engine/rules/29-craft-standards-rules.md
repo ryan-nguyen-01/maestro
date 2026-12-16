@@ -40,9 +40,10 @@ R-029-05: RECORD THE REVIEW. Governed work writes one craft review per gate to
   rejected when the code review record is missing, was not independent, or has an open MUST finding.
 R-029-06: PROPORTIONALITY. direct: the author self-checks MUST items touched by the change and notes it
   in the journal line. assisted: self-check + role-owner review, findings in the journal. governed: full craft review records with an independent reviewer. Risk escalation raises the level.
-R-029-07: HOUSE DIRECTION. A UI product with no brand or design system starts from the house token
-  baseline in design.md and adapts it at the Direction gate; the chosen direction is recorded in
-  product-blueprint.yaml ui_ux. Generic, unstyled, or lorem-ipsum prototypes are not presented.
+R-029-07: HOUSE DIRECTION. An existing product keeps its own look: new UI reuses its tokens, components, and
+  patterns. The house token baseline in design.md applies only when the product has no design system at all;
+  the owner agrees to it and the choice is recorded in .maestro/knowledge/conventions.md. Generic, unstyled,
+  or lorem-ipsum prototypes are not presented.
 R-029-08: STANDARDS ARE STABLE INSIDE A WORKSPACE. Agents do not edit .claude/engine/standards/ in an
   applied workspace (R-025-11). Project-specific rules go to conventions.md as PC-<n> entries, and
   generalizable lessons become standard proposals through the learning loop (R-030).

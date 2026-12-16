@@ -2,6 +2,8 @@
 name: solution-architect
 description: Optional architecture review agent for cross-service, API, data, event, security, or infrastructure design risk. Reviews after task-analysis and before coder-leader. Does not code.
 tools: Read, Write, Edit, Glob, Grep
+model: opus
+effort: high
 ---
 
 # Agent: Solution Architect

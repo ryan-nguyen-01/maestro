@@ -1,56 +1,47 @@
-# maestro — Claude Code Plugin
+# Maestro as a Claude Code Plugin
 
-maestro ships a Claude Code **plugin wrapper** so its agents, skills, commands, and
-enforcement hooks can be installed into other projects via the `/plugin` system — without copying
-`.claude/` by hand.
+The plugin adds Maestro's agents, skills, commands, and guards to Claude Code, in every project or in one. It adds no files to
+a project. Use it when you want the specialists and the skills without the process. For the whole process, use a
+[template](../README.md#pick-a-template).
 
-> **Codex users:** there is a separate Codex plugin (skills) + custom prompts (commands). See the
-> "Codex Slash Menu" section of [`.codex/AGENTS.md`](.codex/AGENTS.md) and `scripts/build-codex-plugin.py`.
->
-> project-local `.maestro/` control plane and managed instruction entrypoint.
-
-## What the plugin provides
-
-| Component | Source (single source of truth) |
-|-----------|----------------------------------|
-| 12 workflow agents + 3 built-in coders + 20 specialist advisors | `.claude/agents/**` |
-| 231 skills | `.claude/skills/**` |
-| 22 slash commands (incl. `/ship`, `/intake`, `/access`) | `.claude/commands/*.md` |
-| scope / secret / destructive PreToolUse hooks | `scripts/hooks/*.py` via `.claude-plugin/hooks.json` |
-
-The wrapper does **not** duplicate content: `.claude-plugin/plugin.json` points its component paths
-directly at the existing `.claude/` directories. Hooks run from `${CLAUDE_PLUGIN_ROOT}/scripts/hooks/`.
+For Codex there is a separate plugin, with the skills only: [SETUP.md](SETUP.md#codex).
 
 ## Install
 
-```text
-# 1. Register this repo as a plugin marketplace (git URL or local path)
-/plugin marketplace add <git-url-or-local-path-to-maestro>
+In Claude Code:
 
-# 2. Install the plugin
+```text
+/plugin marketplace add <owner>/maestro      (or the path of your local copy of the repository)
 /plugin install maestro@maestro
 ```
 
-`${CLAUDE_PLUGIN_ROOT}` resolves to the installed plugin directory; the hook scripts read the *target
-project's* `.maestro/runtime/` state via the tool payload `cwd`, so enforcement applies to the project you are
-working in.
+Update it later with `/plugin marketplace update maestro`.
 
-## Regenerate the wrapper (maintainers)
+## What you get
 
-The wrapper is generated from the repo — never hand-edit `.claude-plugin/*.json`:
+| Part | How to use it |
+| --- | --- |
+| 35 agents: 12 workflow agents, 3 built-in coders, 20 specialist advisors | name one: "ask `maestro:security-auditor` to look at the login" |
+| 233 skills | Claude loads one when the work needs it |
+| 22 commands | `/maestro:investigate`, `/maestro:git`, … |
+| the guards | they block secrets and destructive commands everywhere. The guard for write scopes works only in a Maestro workspace |
+
+Commands such as `/maestro:autopilot` or `/maestro:qc` expect the rules, templates, and records of a Maestro workspace. They do not
+work well without one.
+
+Claude Code loads the description of every skill and command into every conversation. For this plugin that is about 16,000
+tokens (`claude plugin details maestro` shows the number), so turn it on only in the projects that need it.
+
+Do not turn the plugin on inside a workspace made from a template: the workspace has the same parts already.
+
+## Change the plugin
+
+`.claude-plugin/` is generated from `.claude/` and never edited by hand. It only points at the existing files, so nothing is
+stored twice.
 
 ```bash
-python3 scripts/build-plugin.py          # regenerate plugin.json + hooks.json + marketplace.json
-python3 scripts/build-plugin.py --check   # CI/drift: fail if wrapper is out of sync
+python3 scripts/build-plugin.py            # after a change of agents, skills, commands, or hooks
+python3 scripts/build-plugin.py --check    # does it still match?
 ```
 
-`scripts/architecture-health-check.py` also fails if the wrapper drifts from source.
-
-## Scope & limits
-
-The plugin ships the Claude tool layer only. For the full workflow, copy one of the root `maestro-*` template folders (see `variants/README.md`):
-
-- ✅ Use maestro's agents, skills, commands, and hooks inside any Claude Code project.
-- ✅ Applying a template preserves existing `CLAUDE.md`, `AGENTS.md`, `.claude/`, and source roots
-  (copy `.maestro/` + add one `@.maestro/INSTRUCTIONS.md` line when you keep your own files).
-- ⚠️ Codex is served by its own adapter entrypoints in the repo, not by this Claude plugin.
+The marketplace entry at the root of the repository leads to this folder; `scripts/repo-check.py` checks both.

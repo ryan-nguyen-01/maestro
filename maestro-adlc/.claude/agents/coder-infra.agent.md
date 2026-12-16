@@ -83,7 +83,6 @@ forbidden_paths:
   - "app/*/src/**"
   - "app/*/app/**"
   - "packages/*/src/**"
-  - "app/*/src/**"
   # Database (owned by coder-database)
   - "db/**"
   - "**/migrations/**"
@@ -99,6 +98,7 @@ forbidden_paths:
   - "**/*.key"
   # Framework engine
   - ".claude/**"
+  - ".maestro/**"
   - ".codex/**"
   - "docs/**"
 
@@ -124,32 +124,20 @@ contextual_skills:
   iac:
     - terraform-knowledge-patch    # current TF behavior, provider versions
   container:
-    - docker                       # Dockerfile + compose best practices
     - docker-knowledge-patch       # current Docker behavior
   orchestration:
     - kubernetes-knowledge-patch   # K8s manifests, recent API versions
-  ci_cd:
-    - github-actions-docs          # GH Actions workflow syntax
-  cloud_provider:
-    # Load only one based on project-brain.cloud_provider
-    - aws-cloud-services           # AWS-specific (S3, IAM, VPC, EKS)
-    - oracle-cloud                 # OCI-specific (OKE, VCN, IAM)
-    - azure-enterprise-infra-planner   # Azure-specific (AKS, VNet, RBAC)
   networking:
-    - traefik-knowledge-patch      # only if project uses Traefik
-  security:
-    - iam                          # IAM patterns, least-privilege
-  cost:
-    - cost-optimization            # cost-aware infra design
-    - azure-cost                   # Azure cost analysis if Azure-only
+    - nginx-knowledge-patch        # only if the project uses Nginx
+    - traefik-knowledge-patch      # only if the project uses Traefik
 skill_selection_policy:
   load_required_for_primary_command: true
   load_contextual_when_task_touches_stack: true
   load_optional_when_risk_or_artifact_requires: true
   budget: 5                        # per R-014-11, max 5 contextual
   conflict_resolution: |
-    Pick cloud_provider skill based on project-brain.architecture.external_integrations.
-    Do not load multiple cloud-provider skills simultaneously (R-014-14).
+    Load skills of one cloud provider only, the one proven by .maestro/knowledge/project.yaml and the
+    IaC files in scope (R-014-14).
   never_override_rules_or_permissions: true
 ```
 

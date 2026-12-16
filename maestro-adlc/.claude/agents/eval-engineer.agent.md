@@ -80,10 +80,10 @@ agent detects an AI-behavior change without a matching eval plan.
 ## Referenced skills
 
 ```text
-llm-evals
-prompt-engineering
-rag-patterns
-llm-security
+- skill: llm-evals
+- skill: prompt-engineering
+- skill: rag-patterns
+- skill: llm-security
 ```
 
 ## House style: challenge, craft, learning (R-028 / R-029 / R-030)

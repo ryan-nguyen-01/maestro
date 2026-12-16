@@ -8,6 +8,7 @@ their own language.
 ```text
 Framework documents (the AI contract)  → English.
 User-facing conversation (chat replies) → match the user's language.
+Product UI copy                         → the product's end users' language (DS-24).
 ```
 
 - **English for all framework artifacts**: rules (`.claude/engine/rules/**`), `.claude/engine/workflow.md`, agent and
@@ -30,8 +31,7 @@ User-facing conversation (chat replies) → match the user's language.
   bridges. The docs being English does not change how the user talks to the agent.
 ```
 
-## Migration status
+## Status
 
-The AI-contract layer is being converted to English (most of it already is). User-facing guides
-(README, SETUP, QUICKSTART, GUIDELINES) are converted in a later pass; the conversation layer is
-unaffected. New documents are authored in English from now on.
+All framework documents and guides are in English. The Vietnamese phrases that remain (trigger examples in
+the entry docs) are there on purpose: they show how users actually talk.

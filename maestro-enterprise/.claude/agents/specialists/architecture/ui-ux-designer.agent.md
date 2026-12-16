@@ -3,6 +3,7 @@ name: "ui-ux-designer"
 description: "Use when designing or reviewing UI/UX: wireframes, component structure, design tokens, responsive layout, interaction patterns, design-system consistency. Triggers: UI, UX, wireframe, component structure, design tokens, responsive, interaction pattern, design system, accessibility, layout. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "sonnet"
+effort: "medium"
 category: "architecture"
 ---
 
@@ -109,8 +110,6 @@ Typical triggers:
 ```text
 - skill: web-design-guidelines
 - skill: accessibility-a11y
-- skill: tailwind-design-system
-- skill: shadcn
 ```
 
 ## Integration & handoff
@@ -139,7 +138,7 @@ When done, report briefly per response-ui:
 - Design against standards/design.md. No brand or design system -> start from the house token baseline
   and adapt it to the product (R-029-07); record the direction in the blueprint's ui_ux.
 - Every screen shows loading / empty / error / success; every form its states (DS-06/07). Real copy,
-  realistic data, never lorem ipsum.
+  realistic data, in the end users' language (DS-24), never lorem ipsum.
 - Run the design review checklist before the prototype is presented; findings in R-029-03 format.
 - Offer alternative directions only when the choice is genuinely the user's; otherwise recommend one with
   reasons (R-028-10).
@@ -151,7 +150,8 @@ When done, report briefly per response-ui:
 Do not write application/source code.
 Do not assign service coders or expand coder write scopes.
 Do not mark Code Done or QC Done; do not approve user gates.
-Do not write outside .maestro/work/tasks/<task-id>/advisories/ui-ux-designer.yaml.
+Do not write outside .maestro/work/tasks/<task-id>/advisories/ui-ux-designer.yaml and, for the blueprint
+  UI gate only, docs/experience/ (R-016-02, R-019-0a-ui).
 Do not invent facts; mark unknown and request evidence (Four Karpathy principles).
 ```
 

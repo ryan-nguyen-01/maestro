@@ -12,7 +12,7 @@ deterministic winner when two documents disagree. Lower tiers never override hig
 T0  Invariant authority — the framework contract. Conflicts here go to the user.
     - CLAUDE.md                      (precedence: project CLAUDE.md overrides global)
     - .claude/engine/workflow.md             (state machine, gates, wave/stage flow)
-    - .claude/engine/rules/**                (R-000..R-018 constraints)
+    - .claude/engine/rules/**                (every R-xxx constraint)
     - .claude/engine/docs/agent-taxonomy.md  (agent class definitions)
 
 T1  Project SSOT — durable project truth, one per workspace.

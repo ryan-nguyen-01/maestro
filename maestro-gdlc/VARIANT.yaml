@@ -1,0 +1,12 @@
+name: maestro-gdlc
+display_name: "Maestro GDLC"
+purpose: "Game Development Lifecycle: an AI game studio that turns ideas into original, polished, playable games — concept gate, fun gate, vertical-slice craft gate, and a playtest gate before done."
+methodology_default: playtest-driven-game-dev
+skills: 192
+work_roots: [game, assets, tools, playtests, tests]
+note: |
+  Self-contained workspace — edit this bundle directly (hand-maintained, like maestro-adlc). Game-native
+  folder tree: game/ holds the playable product (client, optional server, shared sim core), assets/
+  holds art/audio/fonts/shaders with provenance in assets/MANIFEST.yaml, tools/ holds in-house
+  generators and editors, playtests/ holds the PLAYTEST GATE (plans, bots, smoke, reports), tests/
+  holds code tests. Creative docs in docs/game-design/. Derived from maestro-adlc 2.0.0.

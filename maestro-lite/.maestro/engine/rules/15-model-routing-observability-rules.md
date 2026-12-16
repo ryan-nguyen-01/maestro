@@ -13,7 +13,7 @@ R-015-03: Provider model IDs are defaults/aliases only. If a tool account does n
 R-015-04: Deep reasoning work uses the `deep_reasoning` profile. This includes task-analysis, solution-architect, workflow-policy, blocker bug routing, architecture/security/data/contract ambiguity, and high-risk scope decisions.
 R-015-05: Coding work uses the `coding` or `coding_planner` profile. This includes coder-leader planning, generated service coders, `coder-infra`, `coder-database`, `coder-data`, implementation, refactors, tests, and code review.
 R-015-06: Default provider mapping: Claude deep reasoning -> Opus, Claude coding -> Sonnet; Codex deep reasoning -> GPT-5.5, Codex coding -> Codex coding model (`gpt-5.3-codex` by default). These are configurable in `model-routing.yaml`.
-R-015-07: `/status` must surface agent activity from `.maestro/runtime/agent-activity.yaml`: agent id, phase, status, current action, model profile/model id when known, elapsed time, and ETA when known.
+R-015-07: `/progress` must surface agent activity from `.maestro/runtime/agent-activity.yaml`: agent id, phase, status, current action, model profile/model id when known, elapsed time, and ETA when known.
 R-015-08: Do not fabricate exact elapsed time or ETA. If the tool does not expose reliable metrics, write `unknown` or clearly mark estimates as `source: estimated`.
 R-015-09: Activity records must not include secrets, raw prompts, raw cookies, private keys, credentials, or long logs.
 R-015-10: Long-running phases should update `agent-activity.yaml` when the current action changes, when the phase blocks, and when the phase completes.

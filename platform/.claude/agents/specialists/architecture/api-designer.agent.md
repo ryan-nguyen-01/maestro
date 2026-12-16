@@ -3,6 +3,7 @@ name: "api-designer"
 description: "Use when designing or reviewing an API contract (REST/GraphQL), versioning, error taxonomy, OpenAPI schema, auth patterns, pagination, idempotency. Triggers: API design, REST, GraphQL, OpenAPI, endpoint contract, versioning, error model, pagination, idempotency, auth pattern. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "sonnet"
+effort: "medium"
 category: "architecture"
 ---
 

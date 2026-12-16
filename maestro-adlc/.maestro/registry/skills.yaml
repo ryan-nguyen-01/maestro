@@ -1,11 +1,15 @@
-version: 1
-updated_at: "2026-04-17"
-purpose: "Canonical skill address, capability, selection, and risk registry for all agents."
-status: "manual_registry_ready"
+version: 2
+updated_at: "2026-12-15"
+purpose: "Which skill to attach, on what evidence, and at what risk. Read by Agent Factory, Coder Leader, and /manage-skills."
 docs_reference: ".claude/engine/docs/external-skills.md"
-# NOTE: Read catalog first to locate a skill, then merge any hand-maintained policy in skills.<id>.
-# This file is the canonical source for runtime skill selection.
-# For install history, sources, and security audit → see docs_reference above.
+
+# How to use this file (stop reading at the generated catalog; look a name up there with grep):
+#   1. Match the component's evidence to a group under `skill_groups`; take the smallest useful set from it.
+#   2. A skill is installed only when the generated `catalog:` at the end of this file lists it. A name that is
+#      missing there is archived (bring it back with scripts/skills-focus.py --restore <name>) or not shipped:
+#      recommend it, never attach it.
+#   3. Check `skills:` for risk and approval. A skill without an entry there is low risk.
+# Everything above the generated catalog is maintained by hand.
 
 selection_policy:
   default_attach_all_installed_skills: false
@@ -14,7 +18,6 @@ selection_policy:
   task_evidence_required_for_contextual_skills: true
   risky_skill_requires_approval: true
   unavailable_skill_must_not_be_attached: true
-  docs_reference: ".claude/engine/docs/external-skills.md"
 
 risk_levels:
   low:
@@ -39,1420 +42,292 @@ core_workflow_skills:
     - skill-qc-handoff
     - skill-bug-routing
 
+# Ratings reported by the skills.sh installer (Gen / Socket / Snyk) when the skill was added, 2026-04-17.
 skills:
-  payment-platform:
-    installed: true
-    source: local
-    category: payment
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - payment
-      - billing
-      - checkout
-      - subscription
-      - refund
-      - dispute
-      - invoice
-      - PCI
-      - payment webhook
-    pair_with:
-      - notification-delivery
-      - stripe-best-practices
-      - stripe-integration
-      - paypal-integration
-      - payment-integration
-
-  stripe-best-practices:
-    installed: true
-    source: skills.sh
-    category: payment
-    risk: medium
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - Stripe API selection
-      - Stripe Checkout
-      - Stripe Billing
-      - Stripe Connect
-      - Stripe launch checklist
-
-  stripe-integration:
-    installed: true
-    source: skills.sh
-    category: payment
-    risk: high
-    default_attach: false
-    requires_user_approval: true
-    approval_reason: "Installer marked Snyk High Risk; use only when Stripe implementation detail is required."
-    use_when:
-      - Stripe implementation
-      - Stripe webhook
-      - Stripe subscription
-      - Stripe refund
-
-  upgrade-stripe:
-    installed: true
-    source: skills.sh
-    category: payment
-    risk: high
-    default_attach: false
-    requires_user_approval: true
-    approval_reason: "Installer marked Snyk High Risk; API upgrades can change payment behavior."
-    use_when:
-      - Stripe API version upgrade
-      - Stripe SDK upgrade
-
-  paypal-integration:
-    installed: true
-    source: skills.sh
-    category: payment
-    risk: medium
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - PayPal checkout
-      - PayPal subscription
-      - PayPal IPN
-      - PayPal refund
-
-  payment-integration:
-    installed: true
-    source: skills.sh
-    category: payment
-    risk: medium
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - generic payment gateway
-      - multi-provider payment
-      - PCI design
-
-  notification-delivery:
-    installed: true
-    source: local
-    category: notification
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - notification
-      - email
-      - SMS
-      - push
-      - in-app message
-      - webhook alert
-      - delivery status
-      - retry
-      - outbox
-
   resend:
-    installed: true
-    source: skills.sh
-    category: notification
     risk: medium
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - Resend
-      - transactional email
-      - email delivery
-
-  email-ops:
-    installed: true
-    source: skills.sh
-    category: notification
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - email operations
-      - delivery workflow
-
-  messages-ops:
-    installed: true
-    source: skills.sh
-    category: notification
-    risk: high
-    default_attach: false
-    requires_user_approval: true
-    approval_reason: "Installer marked Snyk High Risk; attach only for message-center/SMS-like workflows."
-    use_when:
-      - message operations
-      - message center
-      - SMS-like workflow
-
-  unified-notifications-ops:
-    installed: true
-    source: skills.sh
-    category: notification
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - cross-channel notification
-      - notification orchestration
-
-  capacitor-push-notifications:
-    installed: true
-    source: skills.sh
-    category: notification
-    risk: medium
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - Capacitor push notification
-      - Firebase Cloud Messaging
-      - APNs
-
-  cloud-platform-routing:
-    installed: true
-    source: local
-    category: cloud
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - AWS
-      - Azure
-      - cloud architecture
-      - serverless
-      - queue
-      - event bus
-      - cloud cost
-      - IAM
-      - RBAC
-      - infrastructure-as-code
-
-  aws-cloud-services:
-    installed: true
-    source: skills.sh
-    category: aws
-    risk: critical
-    default_attach: false
-    requires_user_approval: true
-    approval_reason: "Installer marked Gen Critical Risk and Snyk High Risk; use only as restricted reference when service-level AWS skills are insufficient."
-    use_when:
-      - broad AWS architecture
-      - AWS service not covered by safer service-level skills
-
-  lambda:
-    installed: true
-    source: skills.sh
-    category: aws
-    risk: medium
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - AWS Lambda
-      - serverless compute
-
-  sqs:
-    installed: true
-    source: skills.sh
-    category: aws
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - AWS SQS
-      - queue
-      - DLQ
-
-  eventbridge:
-    installed: true
-    source: skills.sh
-    category: aws
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - AWS EventBridge
-      - event bus
-      - scheduler
-
-  iam:
-    installed: true
-    source: skills.sh
-    category: aws
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - AWS IAM
-      - permission
-      - policy
-      - role
-
-  cognito:
-    installed: true
-    source: skills.sh
-    category: aws
-    risk: high
-    default_attach: false
-    requires_user_approval: true
-    approval_reason: "Installer marked Snyk High Risk and auth behavior is security-sensitive."
-    use_when:
-      - AWS Cognito
-      - AWS user authentication
-
-  s3:
-    installed: true
-    source: skills.sh
-    category: aws
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - AWS S3
-      - object storage
-
-  dynamodb:
-    installed: true
-    source: skills.sh
-    category: aws
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - AWS DynamoDB
-      - NoSQL
-
-  cloudwatch:
-    installed: true
-    source: skills.sh
-    category: aws
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - AWS CloudWatch
-      - logs
-      - alarms
-      - metrics
-
-  cloudformation:
-    installed: true
-    source: skills.sh
-    category: aws
-    risk: medium
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - AWS CloudFormation
-      - AWS IaC
-
-  azure-functions:
-    installed: true
-    source: skills.sh
-    category: azure
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - Azure Functions
-      - Azure serverless
-
-  cloud-solution-architect:
-    installed: true
-    source: skills.sh
-    category: azure
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - Azure architecture
-      - Microsoft cloud architecture
-
-  microsoft-docs:
-    installed: true
-    source: skills.sh
-    category: azure
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - Microsoft documentation
-      - Azure documentation lookup
-
+    note: "Snyk Med Risk."
   kql:
-    installed: true
-    source: skills.sh
-    category: azure
     risk: medium
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - KQL
-      - Log Analytics
-      - Azure Monitor query
-      - Application Insights query
-
-  azure-cost:
-    installed: true
-    source: skills.sh
-    category: azure
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - Azure cost
-      - budget
-      - cost optimization
-
-  oracle-database:
-    installed: true
-    source: local
-    category: database
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - Oracle Database
-      - Oracle SQL
-      - PL/SQL
-      - Oracle migration
-      - Oracle query tuning
-
-  query-expert:
-    installed: true
-    source: skills.sh
-    category: database
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - SQL correctness
-      - query analysis
-
-  database-architect:
-    installed: true
-    source: skills.sh
-    category: database
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - schema design
-      - data model
-
-  database-optimizer:
-    installed: true
-    source: skills.sh
-    category: database
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - query tuning
-      - index optimization
-      - database performance
-
-  react:
-    installed: true
-    source: skills.sh
-    category: frontend
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - React
-      - React component
-      - React hook
-
-  react-query:
-    installed: true
-    source: skills.sh
-    category: frontend
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - React Query
-      - TanStack Query
-      - server state
-
-  redux-toolkit:
-    installed: true
-    source: skills.sh
-    category: frontend
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - Redux Toolkit
-      - Redux state
-
-  zustand-state-management:
-    installed: true
-    source: skills.sh
-    category: frontend
-    risk: low
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - Zustand
-      - lightweight state store
-
+    note: "Rated medium when it was added."
+  microsoft-foundry:
+    risk: medium
+    note: "Reported medium risk."
+  web-design-guidelines:
+    risk: medium
+    note: "Reported medium risk."
+  shadcn:
+    risk: medium
+    note: "Reported medium risk."
   react-modernization:
-    installed: true
-    source: skills.sh
-    category: frontend
     risk: medium
-    default_attach: false
-    requires_user_approval: false
-    use_when:
-      - React modernization
-      - legacy React refactor
+    note: "Snyk Med Risk: review before use on a sensitive repository."
+  learning-medusa:
+    risk: medium
+    note: "Tutorial: attach only when the user asks for training."
+  rails-knowledge-patch:
+    risk: medium
+    note: "Socket reported 1 alert: review before first use on sensitive code."
+  laravel-upgrade:
+    risk: medium
+    note: "Socket reported 1 alert: review before first use on sensitive code."
+  find-skills:
+    risk: medium
+    note: "Snyk Med Risk: discovery only, never run its bundled scripts unreviewed."
+  redis-best-practices:
+    risk: high
+    requires_user_approval: true
+    note: "Snyk High Risk: prefer redis-development."
+  upstash-redis-kv:
+    risk: high
+    requires_user_approval: true
+    note: "Snyk High Risk: prefer redis-js."
+  medusajs-developer:
+    risk: high
+    requires_user_approval: true
+    note: "Gen High Risk: only when the official Medusa skills are not enough."
 
 skill_groups:
   frontend_react:
-    selection_rule: "Attach when service evidence shows React, JSX/TSX, React Router, Next.js, Vite React, or React Native/web React patterns."
-    default_skills:
-      - react
-      - typescript-advanced-types
-    conditional_skills:
-      - react-query
-      - redux-toolkit
-      - zustand-state-management
-      - react-modernization
-      - next-best-practices
-      - vite
-      - tailwindcss
-      - tailwind-design-system
-      - shadcn
-      - mui
-      - accessibility-a11y
-      - framer-motion
-      - gsap
-      - scss-best-practices
-      - styled-components-best-practices
-
+    selection_rule: "React, JSX/TSX, React Router, Next.js, or Vite React."
+    default_skills: [react, typescript-advanced-types]
+    conditional_skills: [react-query, redux-toolkit, zustand-state-management, react-modernization, next-best-practices, next-cache-components, vercel-react-best-practices, vercel-composition-patterns, vite]
   frontend_other:
-    selection_rule: "Attach only the framework proven by dependency/config evidence."
-    conditional_skills:
-      - angular
-      - angular-development
-      - angular-knowledge-patch
-      - vue
-      - vue-best-practices
-      - vite
-      - svelte
-      - sveltekit
-      - svelte-knowledge-patch
-      - astro
-      - astro-knowledge-patch
-
+    selection_rule: "Only the framework proven by a dependency or config file."
+    conditional_skills: [angular, angular-development, angular-knowledge-patch, vue, vue-best-practices, vite, svelte, sveltekit, svelte-knowledge-patch, astro, astro-knowledge-patch]
+  frontend_styling:
+    selection_rule: "Only the styling or motion library the component already uses; user-facing UI also gets the accessibility skill. MUI together with Tailwind: write the CSS layer order into the coder agent."
+    conditional_skills: [accessibility-a11y, web-design-guidelines, tailwindcss, tailwind-design-system, tailwind-knowledge-patch, shadcn, mui, scss-best-practices, postcss-best-practices, styled-components-best-practices, framer-motion, gsap]
   node_backend:
-    selection_rule: "Attach when service evidence shows Node.js backend, TypeScript server, API framework, or server runtime ownership."
-    conditional_skills:
-      - nodejs-backend-patterns
-      - nestjs-clean-typescript
-      - fastify-typescript
-      - koa-typescript
-      - graphql
-      - better-auth-best-practices
-      - api-design-principles
-
+    selection_rule: "Node.js service, TypeScript server, or API framework in the dependencies."
+    conditional_skills: [typescript-advanced-types, nestjs-clean-typescript, fastify-typescript, koa-typescript, graphql, api-design-principles]
   java_spring:
-    selection_rule: "Attach when service evidence shows Java, Spring, Spring Boot, Maven, Gradle, or JVM service ownership."
-    default_skills:
-      - java-architect
-    conditional_skills:
-      - spring-boot-engineer
-      - spring-framework
-      - java-spring-development
-
+    selection_rule: "Java with Maven or Gradle; the Spring skills only with Spring evidence. Not for Kotlin-only services."
+    conditional_skills: [spring-framework, java-spring-development]
   go:
-    selection_rule: "Attach Go base skills for Go services; add micro-skills only by task need."
-    default_skills:
-      - golang-pro
-      - go-style-core
-    conditional_skills:
-      - go-context
-      - go-concurrency
-      - go-error-handling
-      - go-testing
-      - go-performance
-      - go-linting
-      - go-interfaces
-      - go-generics
-      - go-packages
-
+    selection_rule: "Go modules. Add micro-skills by task, never the whole set."
+    default_skills: [golang-pro, go-style-core]
+    conditional_skills: [go-context, go-concurrency, go-error-handling, go-testing, go-performance, go-linting, go-interfaces, go-generics, go-packages, go-code-review, go-control-flow, go-data-structures, go-declarations, go-defensive, go-functional-options, go-functions, go-logging]
   rust:
-    selection_rule: "Attach Rust base skills for Rust service code; add framework/crate skills only when detected."
-    default_skills:
-      - rust
-      - rust-knowledge-patch
-    conditional_skills:
-      - tokio-knowledge-patch
-      - axum-knowledge-patch
-      - serde-knowledge-patch
-      - sqlx-knowledge-patch
-      - tauri-knowledge-patch
-
+    selection_rule: "Rust service code; a crate skill only when the crate is a dependency. Rust as a build tool is not evidence."
+    default_skills: [rust, rust-knowledge-patch]
+    conditional_skills: [tokio-knowledge-patch, axum-knowledge-patch, serde-knowledge-patch, sqlx-knowledge-patch, tauri-knowledge-patch]
   dotnet:
-    selection_rule: "Attach when .sln, .csproj, ASP.NET Core, Blazor, or C# service evidence exists."
-    conditional_skills:
-      - aspnet-core
-      - blazor
-      - csharp-developer
-      - modern-csharp-coding-standards
-
+    selection_rule: ".sln, .csproj, ASP.NET Core, Blazor, or C# service code."
+    conditional_skills: [csharp-developer, modern-csharp-coding-standards, blazor]
   php_laravel:
-    selection_rule: "Attach when composer.json, Laravel, Artisan, Eloquent, Blade, or PHP service evidence exists."
-    conditional_skills:
-      - php-development
-      - laravel-development
-      - laravel-upgrade
-
+    selection_rule: "composer.json, Laravel, Artisan, Eloquent, or Blade. The upgrade skill only for a version upgrade."
+    conditional_skills: [php-development, laravel-development, laravel-upgrade]
   ruby_rails:
-    selection_rule: "Attach when Gemfile, Rails, ActiveRecord, RSpec, or Ruby service evidence exists."
-    conditional_skills:
-      - ruby
-      - ruby-rails
-      - rspec
-      - rails-knowledge-patch
-
+    selection_rule: "Gemfile, Rails, or ActiveRecord. The RSpec skill only when the test policy allows tests."
+    conditional_skills: [ruby, ruby-rails, rails-knowledge-patch, rspec]
   python_backend:
-    selection_rule: "Attach framework-specific Python skills only when dependency/config evidence identifies the framework."
-    conditional_skills:
-      - fastapi-python
-      - fastapi-microservices-serverless
-      - rest-api-django
-      - python-testing
-      - python-uv
-      - python-performance-optimization
-      - django-knowledge-patch
-      - fastapi-knowledge-patch
-
+    selection_rule: "The framework named in the dependencies; the testing skill only when the test policy allows tests."
+    conditional_skills: [fastapi-python, fastapi-knowledge-patch, django-knowledge-patch, python-testing, python-uv, python-performance-optimization]
   mobile_native:
-    selection_rule: "Attach only when native/mobile project files prove the stack."
-    conditional_skills:
-      - building-native-ui
-      - native-data-fetching
-      - expo-tailwind-setup
-      - expo-cicd-workflows
-      - expo-api-routes
-      - expo-deployment
-      - expo-dev-client
-      - upgrading-expo
-      - flutter
-      - flutter-knowledge-patch
-      - android-development
-      - kotlin-development
-      - kotlin-knowledge-patch
-      - swift-knowledge-patch
-
+    selection_rule: "Native or mobile project files."
+    conditional_skills: [flutter-knowledge-patch, kotlin-knowledge-patch, swift-knowledge-patch]
   databases_and_orm:
-    selection_rule: "Attach database/ORM skills by dependency, migration, connection, and task evidence."
-    conditional_skills:
-      - oracle-database
-      - oracle-cloud
-      - query-expert
-      - database-architect
-      - database-optimizer
-      - discover-database
-      - postgresql-best-practices
-      - postgresql-knowledge-patch
-      - mysql-best-practices
-      - supabase
-      - supabase-postgres-best-practices
-      - neon-postgres
-      - prisma
-      - prisma-development
-      - prisma-knowledge-patch
-      - drizzle-orm
-      - drizzle-knowledge-patch
-      - typeorm
-      - sqlx-knowledge-patch
-
-  messaging_cache_infra:
-    selection_rule: "Attach broker/cache/container/infra skills only when evidence exists in Project Knowledge, Component Knowledge, or task scope."
-    conditional_skills:
-      - kafka-development
-      - loom-event-driven
-      - microservices
-      - serverless
-      - websocket-development
-      - celery-expert
-      - django-celery-expert
-      - redis-development
-      - redis-best-practices
-      - redis-js
-      - upstash-redis-kv
-      - docker
-      - docker-knowledge-patch
-      - kubernetes-knowledge-patch
-      - terraform-knowledge-patch
-      - nginx-knowledge-patch
-      - traefik-knowledge-patch
-    risky_skills:
-      - celery-expert
-      - redis-best-practices
-      - upstash-redis-kv
-
+    selection_rule: "One engine and one ORM, proven by a dependency, migration, or connection config."
+    conditional_skills: [postgresql-best-practices, postgresql-knowledge-patch, mysql-best-practices, oracle-database, query-expert, database-architect, database-optimizer, discover-database, supabase-postgres-best-practices, prisma, prisma-development, prisma-knowledge-patch, drizzle-orm, drizzle-knowledge-patch, typeorm, sqlx-knowledge-patch]
+  messaging:
+    selection_rule: "Broker, queue, or WebSocket client in dependencies or config. Work that spans services gets one producer and one consumer coder with a shared event contract; Coder Leader owns ordering, retries, and rollout."
+    conditional_skills: [kafka-development, websocket-development, django-celery-expert]
+  cache:
+    selection_rule: "Redis or Upstash client, or REDIS_URL. Name what it is used for: cache, session, queue, lock, or rate limit."
+    conditional_skills: [redis-development, redis-js, redis-best-practices, upstash-redis-kv]
+  containers_and_delivery:
+    selection_rule: "Only the files in scope: Dockerfile or compose, Kubernetes manifests, .tf, proxy config, CI workflow."
+    conditional_skills: [docker-knowledge-patch, kubernetes-knowledge-patch, terraform-knowledge-patch, nginx-knowledge-patch, traefik-knowledge-patch]
+  aws:
+    selection_rule: "Any AWS work. Pick service-level skills; the broad AWS reference is the last resort."
+    conditional_skills: [dynamodb]
+  azure:
+    selection_rule: "Any Azure work."
+    conditional_skills: [kql, microsoft-foundry]
+  notifications:
+    selection_rule: "Email, SMS, push, in-app, or webhook delivery; add the channel or provider the code uses."
+    default_skills: [notification-delivery]
+    conditional_skills: [resend]
   medusa:
-    selection_rule: "Attach layer-specific Medusa skills; do not attach tutorial/high-risk skills by default."
-    backend_skills:
-      - building-with-medusa
-      - nodejs-backend-patterns
-      - typescript-advanced-types
-    admin_skills:
-      - building-admin-dashboard-customizations
-      - react
-      - typescript-advanced-types
-    storefront_skills:
-      - building-storefronts
-      - storefront-best-practices
-    restricted_skills:
-      - learning-medusa
-      - medusajs-developer
-
-  firebase_supabase_convex:
-    selection_rule: "Attach platform skills only when platform config/dependencies are detected."
-    conditional_skills:
-      - firebase-basics
-      - firebase-auth-basics
-      - firebase-hosting-basics
-      - firebase-app-hosting-basics
-      - firebase-firestore-standard
-      - firebase-firestore-enterprise-native-mode
-      - firebase-data-connect
-      - firebase-ai-logic
-      - developing-genkit-js
-      - developing-genkit-dart
-      - supabase
-      - supabase-postgres-best-practices
-      - convex-quickstart
-      - convex-setup-auth
-      - convex-migration-helper
-      - convex-create-component
-      - convex-performance-audit
-
+    selection_rule: "MedusaJS. One coder per layer: backend, admin dashboard, storefront."
+    conditional_skills: [building-with-medusa, building-admin-dashboard-customizations, building-storefronts, learning-medusa, medusajs-developer]
+  app_platforms:
+    selection_rule: "Firebase, Supabase, or Convex config or SDK; only the products in use."
+    conditional_skills: [supabase-postgres-best-practices, convex-quickstart, convex-migration-helper, convex-create-component, convex-performance-audit]
+  ai_features:
+    selection_rule: "LLM calls, prompts, retrieval, or agents in the component. A feature users reach also gets the LLM security skill."
+    conditional_skills: [prompt-engineering, llm-evals, llm-security, rag-patterns, firebase-ai-logic, developing-genkit-js, microsoft-foundry]
+  networking:
+    selection_rule: "TCP, UDP, DNS, mTLS, SSH, or NAT work in the component."
+    conditional_skills: [discover-networking]
   quality_and_process:
-    selection_rule: "Attach for quality, review, debugging, planning, testing, and branch-flow tasks."
-    conditional_skills:
-      - systematic-debugging
-      - test-driven-development
-      - verification-before-completion
-      - webapp-testing
-      - playwright-best-practices
-      - requesting-code-review
-      - receiving-code-review
-      - executing-plans
-      - writing-plans
-      - finishing-a-development-branch
-      - dispatching-parallel-agents
-      - subagent-driven-development
-      - using-git-worktrees
-
-unavailable_or_failed_skills:
-  send-email:
-    installed: false
-    reason: "skills.sh search result existed but live resend/resend-skills install selected only resend."
-  twilio-phone:
-    installed: false
-    reason: "GitHub repo required authentication or was inaccessible."
-  aws-solution-architect:
-    installed: false
-    reason: "skills.sh search result existed but live repo no longer contained this skill name."
-  azure-ai:
-    installed: false
-    reason: "microsoft/github-copilot-for-azure clone timed out."
-  azure-observability:
-    installed: false
-    reason: "microsoft/github-copilot-for-azure clone timed out."
-  azure-compute:
-    installed: false
-    reason: "microsoft/github-copilot-for-azure clone timed out."
-  azure-messaging:
-    installed: false
-    reason: "microsoft/github-copilot-for-azure clone timed out."
-  azure-cost-optimization:
-    installed: false
-    reason: "microsoft/github-copilot-for-azure clone timed out or live install did not select it."
-  azure-cloud-migrate:
-    installed: false
-    reason: "microsoft/github-copilot-for-azure clone timed out."
-  azure-hosted-copilot-sdk:
-    installed: false
-    reason: "microsoft/github-copilot-for-azure clone timed out."
-  azure-servicebus-dotnet:
-    installed: false
-    reason: "skills.sh search result existed but live Microsoft repo did not contain this skill name."
-  azure-keyvault-py:
-    installed: false
-    reason: "skills.sh search result existed but live Microsoft repo did not contain this skill name."
-  azure-ai-voicelive-py:
-    installed: false
-    reason: "skills.sh search result existed but live Microsoft repo did not contain this skill name."
-  azure-ai-document-intelligence-dotnet:
-    installed: false
-    reason: "skills.sh search result existed but live Microsoft repo did not contain this skill name."
-  azure-infra-engineer:
-    installed: false
-    reason: "GitHub repo required authentication or was inaccessible."
+    selection_rule: "By phase, not by stack. TDD and Playwright only when the test policy allows tests."
+    conditional_skills: [systematic-debugging, test-driven-development, verification-before-completion, webapp-testing, requesting-code-review, receiving-code-review, writing-plans, executing-plans, finishing-a-development-branch, dispatching-parallel-agents, subagent-driven-development, using-git-worktrees, incident-rca, legacy-code-comprehension]
 
 # >>> generated skill catalog >>>
-# Generated by scripts/build-skill-catalog.py; policy overrides above remain hand-maintained.
-catalog_total: 164
+# Generated by scripts/build-skill-catalog.py: the skills installed here, one line each (domain | what it is for).
+# Look one up with grep '^  <name>:'; the skill itself is .claude/skills/<name>/SKILL.md.
+catalog_total: 160
 catalog:
-  accessibility-a11y:
-    path: ".claude/skills/accessibility-a11y/SKILL.md"
-    category: "frontend"
-    capability: "Implement web accessibility (a11y) best practices following WCAG guidelines to create inclusive, accessible user interfaces."
-  angular:
-    path: ".claude/skills/angular/SKILL.md"
-    category: "frontend"
-    capability: "Expert in Angular TypeScript development with scalable, high-performance patterns"
-  angular-development:
-    path: ".claude/skills/angular-development/SKILL.md"
-    category: "frontend"
-    capability: "Expert guidance for Angular and TypeScript development focused on scalable, high-performance web applications"
-  angular-knowledge-patch:
-    path: ".claude/skills/angular-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Angular v19-v21 features: linkedSignal, resource/httpResource, signal forms, route-level SSR render modes, incremental hydration, zoneless change detection, Vitest migration, and Angular Aria components."
-  api-design-principles:
-    path: ".claude/skills/api-design-principles/SKILL.md"
-    category: "backend"
-    capability: "Master REST and GraphQL API design principles to build intuitive, scalable, and maintainable APIs that delight developers. Use when designing new APIs, reviewing API specifications, or establishing API design standards."
-  astro:
-    path: ".claude/skills/astro/SKILL.md"
-    category: "frontend"
-    capability: "Expert in Astro framework with static generation and partial hydration patterns"
-  astro-knowledge-patch:
-    path: ".claude/skills/astro-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Astro changes since training cutoff (latest: 6.0) \u2014 Fonts API, live collections, CSP, route caching, ClientRouter, Zod 4/Vite 7/Shiki 4. Load before working with Astro."
-  axum-knowledge-patch:
-    path: ".claude/skills/axum-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Axum changes since training cutoff (latest: 0.8.5) \u2014 {param} path syntax, no async_trait, OptionalFromRequestParts, Utf8Bytes WS, HTTP/2 WebSockets, NoContent. Load before working with Axum."
-  blazor:
-    path: ".claude/skills/blazor/SKILL.md"
-    category: "backend"
-    capability: "Guidelines for Blazor development including component lifecycle, state management, and performance optimization"
-  building-admin-dashboard-customizations:
-    path: ".claude/skills/building-admin-dashboard-customizations/SKILL.md"
-    category: "frontend"
-    capability: "Load automatically when planning, researching, or implementing Medusa Admin dashboard UI (widgets, custom pages, forms, tables, data loading, navigation). REQUIRED for all admin UI work in ALL modes (planning, implementation, exploration). Contains design patterns, component usage, and data loading patterns that MCP servers don't provide."
-  building-storefronts:
-    path: ".claude/skills/building-storefronts/SKILL.md"
-    category: "frontend"
-    capability: "Load automatically when planning, researching, or implementing Medusa storefront features (calling custom API routes, SDK integration, React Query patterns, data fetching). REQUIRED for all storefront development in ALL modes (planning, implementation, exploration). Contains SDK usage patterns, frontend integration, and critical rules for calling Medusa APIs."
-  building-with-medusa:
-    path: ".claude/skills/building-with-medusa/SKILL.md"
-    category: "backend"
-    capability: "Load automatically when planning, researching, or implementing ANY Medusa backend features (custom modules, API routes, workflows, data models, module links, business logic). REQUIRED for all Medusa backend work in ALL modes (planning, implementation, exploration). Contains architectural patterns, best practices, and critical rules that MCP servers don't provide."
-  capacity:
-    path: ".claude/skills/microsoft-foundry/models/deploy-model/capacity/SKILL.md"
-    category: "devops-cloud"
-    capability: "Discovers available Azure OpenAI model capacity across regions and projects. Analyzes quota limits, compares availability, and recommends optimal deployment locations based on capacity requirements. USE FOR: find capacity, check quota, where can I deploy, capacity discovery, best region for capacity, multi-project capacity search, quota analysis, model availability, region comparison, check TPM availability. DO NOT USE FOR: actual deployment (hand off to preset or customize after discovery), quota increase requests (direct user to Azure Portal), listing existing deployments."
-  convex-create-component:
-    path: ".claude/skills/convex-create-component/SKILL.md"
-    category: "database"
-    capability: "Designs and builds Convex components with isolated tables, clear boundaries, and app-facing wrappers. Use this skill when creating a new Convex component, extracting reusable backend logic into a component, building a third-party integration that owns its own tables, packaging Convex functionality for reuse, or when the user mentions defineComponent, app.use, ComponentApi, ctx.runQuery/runMutation across component boundaries, or wants to separate concerns into isolated Convex modules."
-  convex-migration-helper:
-    path: ".claude/skills/convex-migration-helper/SKILL.md"
-    category: "database"
-    capability: "Plans and executes safe Convex schema and data migrations using the widen-migrate-narrow workflow and the @convex-dev/migrations component. Use this skill when a deployment fails schema validation, existing documents need backfilling, fields need adding or removing or changing type, tables need splitting or merging, or a zero-downtime migration strategy is needed. Also use when the user mentions breaking schema changes, multi-deploy rollouts, or data transformations on existing Convex tables."
-  convex-performance-audit:
-    path: ".claude/skills/convex-performance-audit/SKILL.md"
-    category: "database"
-    capability: "Audits and optimizes Convex application performance across hot-path reads, write contention, subscription cost, and function limits. Use this skill when a Convex feature is slow or expensive, npx convex insights shows high bytes or documents read, OCC conflict errors or mutation retries appear, subscriptions or UI updates are costly, functions hit execution or transaction limits, or the user mentions performance, latency, read amplification, or invalidation problems in a Convex app."
-  convex-quickstart:
-    path: ".claude/skills/convex-quickstart/SKILL.md"
-    category: "testing"
-    capability: "Initializes a new Convex project from scratch or adds Convex to an existing app. Use this skill when starting a new project with Convex, scaffolding with npm create convex@latest, adding Convex to an existing React, Next.js, Vue, Svelte, or other frontend, wiring up ConvexProvider, configuring environment variables for the deployment URL, or running npx convex dev for the first time, even if the user just says \"set up Convex\" or \"add a backend."
-  csharp-developer:
-    path: ".claude/skills/csharp-developer/SKILL.md"
-    category: "database"
-    capability: "Use when building C# applications with .NET 8+, ASP.NET Core APIs, or Blazor web apps. Builds REST APIs using minimal or controller-based routing, configures database access with Entity Framework Core, implements async patterns and cancellation, structures applications with CQRS via MediatR, and scaffolds Blazor components with state management. Invoke for C#, .NET, ASP.NET Core, Blazor, Entity Framework, EF Core, Minimal API, MAUI, SignalR."
-  customize:
-    path: ".claude/skills/microsoft-foundry/models/deploy-model/customize/SKILL.md"
-    category: "devops-cloud"
-    capability: "Interactive guided deployment flow for Azure OpenAI models with full customization control. Step-by-step selection of model version, SKU (GlobalStandard/Standard/ProvisionedManaged), capacity, RAI policy (content filter), and advanced options (dynamic quota, priority processing, spillover). USE FOR: custom deployment, customize model deployment, choose version, select SKU, set capacity, configure content filter, RAI policy, deployment options, detailed deployment, advanced deployment, PTU deployment, provisioned throughput. DO NOT USE FOR: quick deployment to optimal region (use preset)."
-  database-architect:
-    path: ".claude/skills/database-architect/SKILL.md"
-    category: "database"
-    capability: "Expert database architect specializing in data layer design from"
-  database-optimizer:
-    path: ".claude/skills/database-optimizer/SKILL.md"
-    category: "database"
-    capability: "Expert database optimizer specializing in modern performance"
-  deploy-model:
-    path: ".claude/skills/microsoft-foundry/models/deploy-model/SKILL.md"
-    category: "data-ai"
-    capability: "Unified Azure OpenAI model deployment skill with intelligent intent-based routing. Handles quick preset deployments, fully customized deployments (version/SKU/capacity/RAI policy), and capacity discovery across regions and projects. USE FOR: deploy model, deploy gpt, create deployment, model deployment, deploy openai model, set up model, provision model, find capacity, check model availability, where can I deploy, best region for model, capacity analysis. DO NOT USE FOR: listing existing deployments (use foundry_models_deployments_list MCP tool), deleting deployments, agent creation (use agent/create), project creation (use project/create)."
-  developing-genkit-js:
-    path: ".claude/skills/developing-genkit-js/SKILL.md"
-    category: "data-ai"
-    capability: "Develop AI-powered applications using Genkit in Node.js/TypeScript. Use when the user asks about Genkit, AI agents, flows, or tools in JavaScript/TypeScript, or when encountering Genkit errors, validation issues, type errors, or API problems."
-  discover-database:
-    path: ".claude/skills/discover-database/SKILL.md"
-    category: "database"
-    capability: "Automatically discover database skills when working with SQL, PostgreSQL, MongoDB, Redis, database schema design, query optimization, migrations, connection pooling, ORMs, or database selection. Activates for database design, optimization, and implementation tasks."
-  discover-networking:
-    path: ".claude/skills/discover-networking/SKILL.md"
-    category: "meta-process"
-    capability: "Automatically discover networking and connectivity skills when working with TCP, UDP, DNS, mTLS, NAT traversal, SSH, Mosh, Tailscale, or network resilience. Activates for networking development tasks."
-  dispatching-parallel-agents:
-    path: ".claude/skills/dispatching-parallel-agents/SKILL.md"
-    category: "meta-process"
-    capability: "Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies"
-  django-celery-expert:
-    path: ".claude/skills/django-celery-expert/SKILL.md"
-    category: "data-ai"
-    capability: "Expert Django Celery guidance for asynchronous task processing. Use when designing background tasks, configuring Celery workers, handling task retries and errors, optimizing Celery performance, implementing periodic tasks with Celery Beat, or setting up production monitoring for Celery. Do not use for general Django questions unrelated to Celery, non-Celery task systems (Django Q, Huey, RQ), ML/data pipeline orchestration (Airflow, Prefect), or frontend and API-only concerns. Follows Vinta's Django Celery best practices."
-  django-knowledge-patch:
-    path: ".claude/skills/django-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Django changes since training cutoff (latest: 6.0) \u2014 composite primary keys, CSP middleware, template partials, background tasks, async paginator. Load before working with Django."
-  docker-knowledge-patch:
-    path: ".claude/skills/docker-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Docker changes since training cutoff (latest: 0.31.0) \u2014 Rego source policies, bake --var flag, semvercmp function, env lookup disable. Load before working with Docker."
-  drizzle-knowledge-patch:
-    path: ".claude/skills/drizzle-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Drizzle ORM changes since training cutoff (latest: 1.0.0-beta.19) \u2014 consolidated validator imports, Effect Schema support, node-sqlite driver, .comment() query tagging. Load before working with Drizzle."
-  drizzle-orm:
-    path: ".claude/skills/drizzle-orm/SKILL.md"
-    category: "database"
-    capability: "Guidelines for developing with Drizzle ORM, a lightweight type-safe TypeScript ORM with SQL-like syntax"
-  dynamodb:
-    path: ".claude/skills/dynamodb/SKILL.md"
-    category: "database"
-    capability: "AWS DynamoDB NoSQL database for scalable data storage. Use when designing table schemas, writing queries, configuring indexes, managing capacity, implementing single-table design, or troubleshooting performance issues."
-  executing-plans:
-    path: ".claude/skills/executing-plans/SKILL.md"
-    category: "meta-process"
-    capability: "Use when you have a written implementation plan to execute in a separate session with review checkpoints"
-  fastapi-knowledge-patch:
-    path: ".claude/skills/fastapi-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "FastAPI changes since training cutoff (0.112-0.135.3) -- native SSE, yield streaming, strict_content_type, dependency scopes, Pydantic v1 dropped, Starlette 1.0, Pydantic 2.12 MISSING sentinel/exclude_if, security 401 fix. Load before working with FastAPI."
-  fastapi-python:
-    path: ".claude/skills/fastapi-python/SKILL.md"
-    category: "backend"
-    capability: "Expert in FastAPI Python development with best practices for APIs and async operations"
-  fastify-typescript:
-    path: ".claude/skills/fastify-typescript/SKILL.md"
-    category: "testing"
-    capability: "Guidelines for building high-performance APIs with Fastify and TypeScript, covering validation, Prisma integration, and testing best practices"
-  find-skills:
-    path: ".claude/skills/find-skills/SKILL.md"
-    category: "backend"
-    capability: "Helps users discover and install agent skills when they ask questions like \"how do I do X\", \"find a skill for X\", \"is there a skill that can...\", or express interest in extending capabilities. This skill should be used when the user is looking for functionality that might exist as an installable skill."
-  finishing-a-development-branch:
-    path: ".claude/skills/finishing-a-development-branch/SKILL.md"
-    category: "testing"
-    capability: "Use when implementation is complete, all tests pass, and you need to decide how to integrate the work - guides completion of development work by presenting structured options for merge, PR, or cleanup"
-  firebase-ai-logic:
-    path: ".claude/skills/firebase-ai-logic/SKILL.md"
-    category: "data-ai"
-    capability: "Official skill for integrating Firebase AI Logic (Gemini API) into web applications. Covers setup, multimodal inference, structured output, and security."
-  flutter-knowledge-patch:
-    path: ".claude/skills/flutter-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Flutter 3.29-3.41 + Dart 3.7-3.11 changes since training cutoff \u2014 dot shorthands, squircles, null-aware elements, predictive back, platform assets. Load before working with Flutter/Dart."
-  framer-motion:
-    path: ".claude/skills/framer-motion/SKILL.md"
-    category: "frontend"
-    capability: "Expert guidelines for building performant animations with Framer Motion/Motion library in React applications"
-  go-code-review:
-    path: ".claude/skills/go-code-review/SKILL.md"
-    category: "backend"
-    capability: "Use when reviewing Go code or checking code against community style standards. Also use proactively before submitting a Go PR or when reviewing any Go code changes, even if the user doesn't explicitly request a style review. Does not cover language-specific syntax \u2014 delegates to specialized skills."
-  go-concurrency:
-    path: ".claude/skills/go-concurrency/SKILL.md"
-    category: "backend"
-    capability: "Use when writing concurrent Go code \u2014 goroutines, channels, mutexes, or thread-safety guarantees. Also use when parallelizing work, fixing data races, or protecting shared state, even if the user doesn't explicitly mention concurrency primitives. Does not cover context.Context patterns (see go-context)."
-  go-context:
-    path: ".claude/skills/go-context/SKILL.md"
-    category: "backend"
-    capability: "Use when working with context.Context in Go \u2014 placement in signatures, propagating cancellation and deadlines, and storing values in context vs parameters. Also use when cancelling long-running operations, setting timeouts, or passing request-scoped data, even if they don't mention context.Context directly. Does not cover goroutine lifecycle or sync primitives (see go-concurrency)."
-  go-control-flow:
-    path: ".claude/skills/go-control-flow/SKILL.md"
-    category: "backend"
-    capability: "Use when writing conditionals, loops, or switch statements in Go \u2014 including if with initialization, early returns, for loop forms, range, switch, type switches, and blank identifier patterns. Also use when writing a simple if/else or for loop, even if the user doesn't mention guard clauses or variable scoping. Does not cover error flow patterns (see go-error-handling)."
-  go-data-structures:
-    path: ".claude/skills/go-data-structures/SKILL.md"
-    category: "backend"
-    capability: "Use when working with Go slices, maps, or arrays \u2014 choosing between new and make, using append, declaring empty slices (nil vs literal for JSON), implementing sets with maps, and copying data at boundaries. Also use when building or manipulating collections, even if the user doesn't ask about allocation idioms. Does not cover concurrent data structure safety (see go-concurrency)."
-  go-declarations:
-    path: ".claude/skills/go-declarations/SKILL.md"
-    category: "backend"
-    capability: "Use when declaring or initializing Go variables, constants, structs, or maps \u2014 including var vs :=, reducing scope with if-init, formatting composite literals, designing iota enums, and using any instead of interface{}. Also use when writing a new struct or const block, even if the user doesn't ask about declaration style. Does not cover naming conventions (see go-naming)."
-  go-defensive:
-    path: ".claude/skills/go-defensive/SKILL.md"
-    category: "backend"
-    capability: "Use when hardening Go code at API boundaries \u2014 copying slices/maps, verifying interface compliance, using defer for cleanup, time.Time/time.Duration, or avoiding mutable globals. Also use when reviewing for robustness concerns like missing cleanup or unsafe crypto usage, even if the user doesn't mention \"defensive programming.\" Does not cover error handling strategy (see go-error-handling)."
-  go-error-handling:
-    path: ".claude/skills/go-error-handling/SKILL.md"
-    category: "backend"
-    capability: "Use when writing Go code that returns, wraps, or handles errors \u2014 choosing between sentinel errors, custom types, and fmt.Errorf (%w vs %v), structuring error flow, or deciding whether to log or return. Also use when propagating errors across package boundaries or using errors.Is/As, even if the user doesn't ask about error strategy. Does not cover panic/recover patterns (see go-defensive)."
-  go-functional-options:
-    path: ".claude/skills/go-functional-options/SKILL.md"
-    category: "backend"
-    capability: "Use when designing a Go constructor or factory function with optional configuration \u2014 especially with 3+ optional parameters or extensible APIs. Also use when building a New* function that takes many settings, even if they don't mention \"functional options\" by name. Does not cover general function design (see go-functions)."
-  go-functions:
-    path: ".claude/skills/go-functions/SKILL.md"
-    category: "backend"
-    capability: "Use when organizing functions within a Go file, formatting function signatures, designing return values, or following Printf-style naming conventions. Also use when a user is adding or refactoring any Go function, even if they don't mention function design or signature formatting. Does not cover functional options constructors (see go-functional-options)."
-  go-generics:
-    path: ".claude/skills/go-generics/SKILL.md"
-    category: "backend"
-    capability: "Use when deciding whether to use Go generics, writing generic functions or types, choosing constraints, or picking between type aliases and type definitions. Also use when a user is writing a utility function that could work with multiple types, even if they don't mention generics explicitly. Does not cover interface design without generics (see go-interfaces)."
-  go-interfaces:
-    path: ".claude/skills/go-interfaces/SKILL.md"
-    category: "testing"
-    capability: "Use when defining or implementing Go interfaces, designing abstractions, creating mockable boundaries for testing, or composing types through embedding. Also use when deciding whether to accept an interface or return a concrete type, or using type assertions or type switches, even if the user doesn't explicitly mention interfaces. Does not cover generics-based polymorphism (see go-generics)."
-  go-linting:
-    path: ".claude/skills/go-linting/SKILL.md"
-    category: "backend"
-    capability: "Use when setting up linting for a Go project, configuring golangci-lint, or adding Go checks to a CI/CD pipeline. Also use when starting a new Go project and deciding which linters to enable, even if the user only asks about \"code quality\" or \"static analysis\" without mentioning specific linter names. Does not cover code review process (see go-code-review)."
-  go-logging:
-    path: ".claude/skills/go-logging/SKILL.md"
-    category: "backend"
-    capability: "Use when choosing a logging approach, configuring slog, writing structured log statements, or deciding log levels in Go. Also use when setting up production logging, adding request-scoped context to logs, or migrating from log to slog, even if the user doesn't explicitly mention logging. Does not cover error handling strategy (see go-error-handling)."
-  go-packages:
-    path: ".claude/skills/go-packages/SKILL.md"
-    category: "backend"
-    capability: "Use when creating Go packages, organizing imports, managing dependencies, or deciding how to structure Go code into packages. Also use when starting a new Go project or splitting a growing codebase into packages, even if the user doesn't explicitly ask about package organization. Does not cover naming individual identifiers (see go-naming)."
-  go-performance:
-    path: ".claude/skills/go-performance/SKILL.md"
-    category: "backend"
-    capability: "Use when optimizing Go code, investigating slow performance, or writing performance-critical sections. Also use when a user mentions slow Go code, string concatenation in loops, or asks about benchmarking, even if the user doesn't explicitly mention performance patterns. Does not cover concurrent performance patterns (see go-concurrency)."
-  go-style-core:
-    path: ".claude/skills/go-style-core/SKILL.md"
-    category: "testing"
-    capability: "Use when working with Go formatting, line length, nesting, naked returns, semicolons, or core style principles. Also use when a style question isn't covered by a more specific skill, even if the user doesn't reference a specific style rule. Does not cover domain-specific patterns like error handling, naming, or testing (see specialized skills). Acts as fallback when no more specific style skill applies."
-  go-testing:
-    path: ".claude/skills/go-testing/SKILL.md"
-    category: "testing"
-    capability: "Use when writing, reviewing, or improving Go test code \u2014 including table-driven tests, subtests, parallel tests, test helpers, test doubles, and assertions with cmp.Diff. Also use when a user asks to write a test for a Go function, even if they don't mention specific patterns like table-driven tests or subtests. Does not cover benchmark performance testing (see go-performance)."
-  golang-pro:
-    path: ".claude/skills/golang-pro/SKILL.md"
-    category: "backend"
-    capability: "Master Go 1.21+ with modern patterns, advanced concurrency,"
-  graphql:
-    path: ".claude/skills/graphql/SKILL.md"
-    category: "backend"
-    capability: "Expert in GraphQL API development with type-safe patterns and optimization"
-  gsap:
-    path: ".claude/skills/gsap/SKILL.md"
-    category: "frontend"
-    capability: "Expert guidelines for building high-performance animations with GSAP (GreenSock Animation Platform)"
-  incident-rca:
-    path: ".claude/skills/incident-rca/SKILL.md"
-    category: "meta-process"
-    capability: "Root-cause analysis for bugs, incidents, and regressions \u2014 timeline, hypothesis testing with evidence, 5-whys, prevention rules feeding the memory loop. Use when investigating a production bug, an error log the user dropped in, or a recurring defect."
-  java-spring-development:
-    path: ".claude/skills/java-spring-development/SKILL.md"
-    category: "backend"
-    capability: "Java Spring Boot development guidelines with best practices for building robust, secure, and maintainable enterprise applications"
-  kafka-development:
-    path: ".claude/skills/kafka-development/SKILL.md"
-    category: "backend"
-    capability: "Best practices and guidelines for Apache Kafka event streaming and distributed messaging"
-  koa-typescript:
-    path: ".claude/skills/koa-typescript/SKILL.md"
-    category: "backend"
-    capability: "Guidelines for building modern APIs with Koa.js and TypeScript, featuring the onion middleware model and async/await patterns"
-  kotlin-knowledge-patch:
-    path: ".claude/skills/kotlin-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Kotlin ecosystem changes since training cutoff (latest: 2.3.0) \u2014 guard conditions, explicit backing fields, multi-dollar interpolation, Compose compiler plugin, Ktor 3.0, Coroutines 1.10, Serialization 1.10, Compose Multiplatform 1.10. Load before working with Kotlin."
-  kql:
-    path: ".claude/skills/kql/SKILL.md"
-    category: "data-ai"
-    capability: "KQL language expertise for writing correct, efficient Kusto Query Language queries. Covers syntax gotchas, join patterns, dynamic types, datetime pitfalls, regex patterns, serialization, memory management, result-size discipline, and advanced functions (geo, vector, graph). USE THIS SKILL whenever writing, debugging, or reviewing KQL queries \u2014 even simple ones \u2014 because the gotchas section prevents the most common errors that waste tool calls and cause expensive retry cascades. Trigger on: KQL, Kusto, ADX, Azure Data Explorer, Fabric Real-Time Intelligence, EventHouse, Log Analytics, log analysis, data exploration, time series, anomaly detection, summarize, where clause, join, extend, project, let statement, parse operator, extract function, any mention of pipe-forward query syntax."
-  kubernetes-knowledge-patch:
-    path: ".claude/skills/kubernetes-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Kubernetes features from v1.33-1.35 including In-Place Pod Resize GA, Dynamic Resource Allocation GA, MutatingAdmissionPolicy, Pod-Level Resources, Image Volumes, Gateway API v1.3-1.4, and key deprecations. Use when writing Kubernetes manifests, Helm charts, or controller code targeting recent cluster versions."
-  laravel-development:
-    path: ".claude/skills/laravel-development/SKILL.md"
-    category: "backend"
-    capability: "Expert guidance for Laravel PHP development following best practices, SOLID principles, and Laravel conventions"
-  laravel-upgrade:
-    path: ".claude/skills/laravel-upgrade/SKILL.md"
-    category: "backend"
-    capability: "Upgrade Laravel applications one major version at a time (9\u219210, 10\u219211, 11\u219212). Use when user wants to upgrade their Laravel framework version. Auto-detects current version from composer.json, identifies breaking changes, and applies necessary code fixes."
-  learning-medusa:
-    path: ".claude/skills/learning-medusa/SKILL.md"
-    category: "backend"
-    capability: "Load automatically when user asks to learn Medusa development (e.g., \"teach me how to build with medusa\", \"guide me through medusa\", \"I want to learn medusa\"). Interactive guided tutorial where Claude acts as a coding bootcamp instructor, teaching step-by-step with checkpoints and verification."
-  legacy-code-comprehension:
-    path: ".claude/skills/legacy-code-comprehension/SKILL.md"
-    category: "meta-process"
-    capability: "Read and understand an unfamiliar/legacy codebase safely before changing it \u2014 entry points, dependency tracing, behavior mapping, characterization tests, seams. Use during onboarding of an existing project or before any change in code you did not write."
-  llm-evals:
-    path: ".claude/skills/llm-evals/SKILL.md"
-    category: "data-ai"
-    capability: "Build and run eval suites for LLM features \u2014 datasets, graders (code + LLM-judge), thresholds, regression evals; powers the ADLC eval gate. Use before claiming any AI behavior works or changing prompts/models/RAG."
-  llm-security:
-    path: ".claude/skills/llm-security/SKILL.md"
-    category: "data-ai"
-    capability: "Secure LLM features \u2014 prompt injection, jailbreaks, tool-abuse, data exfiltration, output handling, PII in prompts/logs. Use when an AI feature takes user input, calls tools, or touches private data."
-  medusajs-developer:
-    path: ".claude/skills/medusajs-developer/SKILL.md"
-    category: "backend"
-    capability: "Specialized agent for MedusaJS development including custom modules, API routes, data models, workflows, scheduled jobs, and third-party integrations. Provides expert guidance on commerce platform architecture and plugin development."
-  microsoft-foundry:
-    path: ".claude/skills/microsoft-foundry/SKILL.md"
-    category: "data-ai"
-    capability: "Deploy, evaluate, and manage Foundry agents end-to-end: Docker build, ACR push, hosted/prompt agent create, container start, batch eval, prompt optimization, prompt optimizer workflows, agent.yaml, dataset curation from traces. USE FOR: deploy agent to Foundry, hosted agent, create agent, invoke agent, evaluate agent, run batch eval, optimize prompt, improve prompt, prompt optimization, prompt optimizer, improve agent instructions, optimize agent instructions, optimize system prompt, deploy model, Foundry project, RBAC, role assignment, permissions, quota, capacity, region, troubleshoot agent, deployment failure, create dataset from traces, dataset versioning, eval trending, create AI Services, Cognitive Services, create Foundry resource, provision resource, knowledge index, agent monitoring, customize deployment, onboard, availability. DO NOT USE FOR: Azure Functions, App Service, general Azure deploy (use azure-deploy), general Azure prep (use azure-prepare)."
-  modern-csharp-coding-standards:
-    path: ".claude/skills/modern-csharp-coding-standards/SKILL.md"
-    category: "backend"
-    capability: "Write modern, high-performance C# code using records, pattern matching, value objects, async/await, Span<T>/Memory<T>, and best-practice API design patterns. Emphasizes functional-style programming with C# 12+ features."
-  mui:
-    path: ".claude/skills/mui/SKILL.md"
-    category: "frontend"
-    capability: "Material-UI v7 component library patterns including sx prop styling, theme integration, responsive design, and MUI-specific hooks. Use when working with MUI components, styling with sx prop, theme customization, or MUI utilities."
-  mysql-best-practices:
-    path: ".claude/skills/mysql-best-practices/SKILL.md"
-    category: "database"
-    capability: "MySQL development best practices for schema design, query optimization, and database administration"
-  nestjs-clean-typescript:
-    path: ".claude/skills/nestjs-clean-typescript/SKILL.md"
-    category: "testing"
-    capability: "Clean NestJS API development with TypeScript following SOLID principles, modular architecture, and comprehensive testing practices."
-  next-best-practices:
-    path: ".claude/skills/next-best-practices/SKILL.md"
-    category: "frontend"
-    capability: "Next.js best practices - file conventions, RSC boundaries, data patterns, async APIs, metadata, error handling, route handlers, image/font optimization, bundling"
-  next-cache-components:
-    path: ".claude/skills/next-cache-components/SKILL.md"
-    category: "frontend"
-    capability: "Next.js 16 Cache Components - PPR, use cache directive, cacheLife, cacheTag, updateTag"
-  nginx-knowledge-patch:
-    path: ".claude/skills/nginx-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Nginx changes since training cutoff (latest: 1.29.7) \u2014 upstream keepalive defaults, sticky directive, DNS resolve, HTTP/2 proxying, TLS defaults. Load before working with Nginx."
-  notification-delivery:
-    path: ".claude/skills/notification-delivery/SKILL.md"
-    category: "backend"
-    capability: "Use when designing or modifying notification systems across email, SMS, push, in-app, webhook, message center, billing alerts, operational alerts, retries, templates, preferences, suppression lists, delivery status, or notification event pipelines."
-  oracle-database:
-    path: ".claude/skills/oracle-database/SKILL.md"
-    category: "database"
-    capability: "Use when working on Oracle Database, Oracle SQL, PL/SQL, schema migrations, packages, procedures, functions, triggers, indexes, partitions, sequences, locks, JDBC/ODP.NET/oracledb connectivity, or Oracle-specific query behavior."
-  php-development:
-    path: ".claude/skills/php-development/SKILL.md"
-    category: "backend"
-    capability: "Expert guidance for PHP 8+ development with SOLID principles, PSR standards, and modern best practices"
-  postcss-best-practices:
-    path: ".claude/skills/postcss-best-practices/SKILL.md"
-    category: "frontend"
-    capability: "PostCSS best practices and configuration guidelines for modern CSS processing and optimization"
-  postgresql-best-practices:
-    path: ".claude/skills/postgresql-best-practices/SKILL.md"
-    category: "database"
-    capability: "PostgreSQL development best practices for schema design, query optimization, and database administration"
-  postgresql-knowledge-patch:
-    path: ".claude/skills/postgresql-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "PostgreSQL changes since training cutoff (latest: 18.1) \u2014 JSON_TABLE, SQL/JSON functions, MERGE RETURNING, virtual generated columns, UUIDv7, temporal PRIMARY KEY. Load before working with PostgreSQL."
-  preset:
-    path: ".claude/skills/microsoft-foundry/models/deploy-model/preset/SKILL.md"
-    category: "devops-cloud"
-    capability: "Intelligently deploys Azure OpenAI models to optimal regions by analyzing capacity across all available regions. Automatically checks current region first and shows alternatives if needed. USE FOR: quick deployment, optimal region, best region, automatic region selection, fast setup, multi-region capacity check, high availability deployment, deploy to best location. DO NOT USE FOR: custom SKU selection (use customize), specific version selection (use customize), custom capacity configuration (use customize), PTU deployments (use customize)."
-  prisma:
-    path: ".claude/skills/prisma/SKILL.md"
-    category: "database"
-    capability: "Expert in Prisma ORM with type-safe database operations and schema design"
-  prisma-development:
-    path: ".claude/skills/prisma-development/SKILL.md"
-    category: "database"
-    capability: "Comprehensive Prisma ORM development guidelines with TypeScript, schema design, migrations, and best practices."
-  prisma-knowledge-patch:
-    path: ".claude/skills/prisma-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Prisma changes since training cutoff (latest: 7.3) \u2014 v7 ESM rewrite, prisma-client generator, driver adapters, prisma.config.ts, TypedSQL, SQL comments. Load before working with Prisma."
-  prompt-engineering:
-    path: ".claude/skills/prompt-engineering/SKILL.md"
-    category: "data-ai"
-    capability: "Design, structure, version, and regression-test prompts for LLM features \u2014 system prompts, few-shot, output contracts, prompt-as-code discipline. Use when writing or changing any prompt in an AI product."
-  python-performance-optimization:
-    path: ".claude/skills/python-performance-optimization/SKILL.md"
-    category: "backend"
-    capability: "Profile and optimize Python code using cProfile, memory profilers, and performance best practices. Use when debugging slow Python code, optimizing bottlenecks, or improving application performance."
-  python-testing:
-    path: ".claude/skills/python-testing/SKILL.md"
-    category: "testing"
-    capability: "Expert in Python testing with pytest and test-driven development"
-  python-uv:
-    path: ".claude/skills/python-uv/SKILL.md"
-    category: "backend"
-    capability: "Guidelines for Python dependency management using uv, the fast Python package installer and resolver."
-  query-expert:
-    path: ".claude/skills/query-expert/SKILL.md"
-    category: "database"
-    capability: "Master SQL and database queries across multiple systems. Generate optimized queries, analyze performance, design indexes, and troubleshoot slow queries for PostgreSQL, MySQL, MongoDB, and more."
-  rag-patterns:
-    path: ".claude/skills/rag-patterns/SKILL.md"
-    category: "data-ai"
-    capability: "Retrieval-Augmented Generation done right \u2014 chunking, embeddings, retrieval quality, citations, freshness, and retrieval evals. Use when building or debugging any RAG feature."
-  rails-knowledge-patch:
-    path: ".claude/skills/rails-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Rails 8.0\u20138.1 changes \u2014 Solid Queue/Cache/Cable (no Redis), Kamal 2 deployment, Propshaft, authentication generator, Turbo 8 morphing, params.expect, job continuations, structured events. Load before working with Rails."
-  react:
-    path: ".claude/skills/react/SKILL.md"
-    category: "frontend"
-    capability: "Expert in React development with modern patterns, hooks, and performance optimization"
-  react-modernization:
-    path: ".claude/skills/react-modernization/SKILL.md"
-    category: "testing"
-    capability: "Upgrade React applications to latest versions, migrate from class components to hooks, and adopt concurrent features. Use when modernizing React codebases, migrating to React Hooks, or upgrading to latest React versions."
-  react-query:
-    path: ".claude/skills/react-query/SKILL.md"
-    category: "frontend"
-    capability: "Guidelines for using React Query for data fetching, caching, and server state synchronization in React applications"
-  receiving-code-review:
-    path: ".claude/skills/receiving-code-review/SKILL.md"
-    category: "meta-process"
-    capability: "Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable - requires technical rigor and verification, not performative agreement or blind implementation"
-  redis-best-practices:
-    path: ".claude/skills/redis-best-practices/SKILL.md"
-    category: "database"
-    capability: "Redis development best practices for caching, data structures, and high-performance key-value operations"
-  redis-development:
-    path: ".claude/skills/redis-development/SKILL.md"
-    category: "database"
-    capability: "Redis performance optimization and best practices. Use this skill when working with Redis data structures, Redis Query Engine (RQE), vector search with RedisVL, semantic caching with LangCache, or optimizing Redis performance."
-  redis-js:
-    path: ".claude/skills/redis-js/SKILL.md"
-    category: "database"
-    capability: "Work with the Upstash Redis JavaScript/TypeScript SDK for serverless Redis operations. Use for caching, session storage, rate limiting, leaderboards, full-text search (querying, filtering, aggregating with @upstash/redis search extension), and all Redis data structures. Supports automatic serialization/deserialization of JavaScript types. Search also available via @upstash/search-redis and @upstash/search-ioredis adapters for TCP clients."
-  redux-toolkit:
-    path: ".claude/skills/redux-toolkit/SKILL.md"
-    category: "frontend"
-    capability: "Comprehensive Redux Toolkit best practices for React and Next.js applications with TypeScript."
-  requesting-code-review:
-    path: ".claude/skills/requesting-code-review/SKILL.md"
-    category: "meta-process"
-    capability: "Use when completing tasks, implementing major features, or before merging to verify work meets requirements"
-  resend:
-    path: ".claude/skills/resend/SKILL.md"
-    category: "backend"
-    capability: "Use when working with the Resend email API \u2014 sending transactional emails (single or batch), receiving inbound emails via webhooks, managing email templates, tracking delivery events, managing domains, contacts, broadcasts, webhooks, API keys, automations, events, viewing API request logs, or setting up the Resend SDK. Always use this skill when the user mentions Resend, even for simple tasks like \"send an email with Resend\" \u2014 the skill contains critical gotchas (idempotency keys, webhook verification, template variable syntax) that prevent common production issues."
-  rspec:
-    path: ".claude/skills/rspec/SKILL.md"
-    category: "testing"
-    capability: "RSpec testing best practices for Ruby and Rails applications, covering test organization, data management, and isolation patterns."
-  ruby:
-    path: ".claude/skills/ruby/SKILL.md"
-    category: "testing"
-    capability: "Ruby development guidelines covering idiomatic code style, Ruby 3.x features, testing with RSpec, and best practices for building maintainable Ruby applications."
-  ruby-rails:
-    path: ".claude/skills/ruby-rails/SKILL.md"
-    category: "backend"
-    capability: "Expert in Ruby and Rails development with conventions and best practices"
-  rust:
-    path: ".claude/skills/rust/SKILL.md"
-    category: "backend"
-    capability: "Expert in Rust development with focus on safety, performance, and async programming"
-  rust-knowledge-patch:
-    path: ".claude/skills/rust-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Rust changes since training cutoff (latest: 1.94.0) \\u2014 Rust 2024 Edition, async closures, trait upcasting, new std APIs, cargo resolver v3. Load before working with Rust."
-  scss-best-practices:
-    path: ".claude/skills/scss-best-practices/SKILL.md"
-    category: "frontend"
-    capability: "SCSS/Sassy CSS best practices and coding guidelines for maintainable, scalable stylesheets"
-  serde-knowledge-patch:
-    path: ".claude/skills/serde-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Serde/serde_json changes since training cutoff (latest: serde 1.0.228 / serde_json 1.0.149) \u2014 Map sorting, Map as Deserializer, RawValue constants, Map FromStr. Load before working with serde or serde_json."
-  shadcn:
-    path: ".claude/skills/shadcn/SKILL.md"
-    category: "frontend"
-    capability: "Manages shadcn components and projects \u2014 adding, searching, fixing, debugging, styling, and composing UI. Provides project context, component docs, and usage examples. Applies when working with shadcn/ui, component registries, presets, --preset codes, or any project with a components.json file. Also triggers for \"shadcn init\", \"create an app with --preset\", or \"switch to --preset\"."
-  skill-agent-factory:
-    path: ".claude/skills/skill-agent-factory/SKILL.md"
-    category: "workflow"
-    capability: "Generate component-specific coder agents from project brain and approved component scopes."
-  skill-bug-routing:
-    path: ".claude/skills/skill-bug-routing/SKILL.md"
-    category: "workflow"
-    capability: "Classify QC defects as blocker or non-blocker and route fix work to the correct generated coder through Coder Leader."
-  skill-coder-leader:
-    path: ".claude/skills/skill-coder-leader/SKILL.md"
-    category: "workflow"
-    capability: "Coordinate generated service coder agents for single-service and multi-service implementation tasks."
-  skill-dev-verification:
-    path: ".claude/skills/skill-dev-verification/SKILL.md"
-    category: "workflow"
-    capability: "Decide Code Done using critical checks, component test policy, scope compliance, and >=80% dev verification score."
-  skill-memory-update:
-    path: ".claude/skills/skill-memory-update/SKILL.md"
-    category: "workflow"
-    capability: "Persist durable project, service, task, agent, and QC learnings after meaningful workflow events."
-  skill-project-brain:
-    path: ".claude/skills/skill-project-brain/SKILL.md"
-    category: "workflow"
-    capability: "Manage reusable project brain files so agents can resume work across conversations without rescanning the whole repository."
-  skill-project-onboarding:
-    path: ".claude/skills/skill-project-onboarding/SKILL.md"
-    category: "workflow"
-    capability: "Build the initial project brain by scanning architecture, services, stack, dependencies, environment, and test policy."
-  skill-qc-handoff:
-    path: ".claude/skills/skill-qc-handoff/SKILL.md"
-    category: "workflow"
-    capability: "Create the mandatory Dev-to-QC handoff document after Code Done."
-  skill-qc-runner:
-    path: ".claude/skills/skill-qc-runner/SKILL.md"
-    category: "workflow"
-    capability: "Run QC from the handoff document, record test results, and stop immediately on blocker bugs."
-  skill-service-coder:
-    path: ".claude/skills/skill-service-coder/SKILL.md"
-    category: "workflow"
-    capability: "Implement code inside a generated service coder's allowed scope while following component test policy and handoff obligations."
-  skill-task-analysis:
-    path: ".claude/skills/skill-task-analysis/SKILL.md"
-    category: "workflow"
-    capability: "Convert HLD, LLD, ticket text, bug reports, or direct user text into a normalized task spec before implementation."
-  skill-workflow-policy:
-    path: ".claude/skills/skill-workflow-policy/SKILL.md"
-    category: "workflow"
-    capability: "Validate workflow state transitions, required artifacts, approval gates, and agent permissions."
-  spring-framework:
-    path: ".claude/skills/spring-framework/SKILL.md"
-    category: "backend"
-    capability: "Expert guidance for Spring Framework and Spring Boot development with Java best practices, dependency injection, and RESTful API design"
-  sqlx-knowledge-patch:
-    path: ".claude/skills/sqlx-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "SQLx changes since training cutoff (latest: 0.9.0-alpha.1) \u2014 SqlSafeStr, owned Arguments, sqlx.toml config, begin_with transactions, SQLite hooks, PgBindIter. Load before working with SQLx."
-  styled-components-best-practices:
-    path: ".claude/skills/styled-components-best-practices/SKILL.md"
-    category: "frontend"
-    capability: "styled-components best practices for CSS-in-JS development in React applications"
-  subagent-driven-development:
-    path: ".claude/skills/subagent-driven-development/SKILL.md"
-    category: "meta-process"
-    capability: "Use when executing implementation plans with independent tasks in the current session"
-  supabase-postgres-best-practices:
-    path: ".claude/skills/supabase-postgres-best-practices/SKILL.md"
-    category: "database"
-    capability: "Postgres performance optimization and best practices from Supabase. Use this skill when writing, reviewing, or optimizing Postgres queries, schema designs, or database configurations."
-  svelte:
-    path: ".claude/skills/svelte/SKILL.md"
-    category: "frontend"
-    capability: "Expert in Svelte and SvelteKit development with modern patterns and SSR"
-  svelte-knowledge-patch:
-    path: ".claude/skills/svelte-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Svelte changes since training cutoff (latest: 5.0.0) \u2014 runes ($state, $derived, $effect, $props), snippets replacing slots, callback props replacing events, mount/hydrate API. Load before working with Svelte."
-  sveltekit:
-    path: ".claude/skills/sveltekit/SKILL.md"
-    category: "frontend"
-    capability: "Expert guidance for SvelteKit development with TypeScript, Tailwind CSS, SSR/SSG, and performance optimization best practices"
-  swift-knowledge-patch:
-    path: ".claude/skills/swift-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Swift changes since training cutoff (5.10\\u20136.3) \\u2014 approachable concurrency, InlineArray, @c interop, module selectors, Swift Testing updates. Load before working with Swift."
-  systematic-debugging:
-    path: ".claude/skills/systematic-debugging/SKILL.md"
-    category: "testing"
-    capability: "Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes"
-  tailwind-design-system:
-    path: ".claude/skills/tailwind-design-system/SKILL.md"
-    category: "frontend"
-    capability: "Build scalable design systems with Tailwind CSS v4, design tokens, component libraries, and responsive patterns. Use when creating component libraries, implementing design systems, or standardizing UI patterns."
-  tailwind-knowledge-patch:
-    path: ".claude/skills/tailwind-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Tailwind CSS changes since training cutoff (latest: 4.1) \u2014 text shadows, composable masks, overflow-wrap, safe alignment, @source directives, pointer/noscript variants. Load before working with Tailwind CSS."
-  tailwindcss:
-    path: ".claude/skills/tailwindcss/SKILL.md"
-    category: "frontend"
-    capability: "Expert in TailwindCSS utility-first styling with responsive design patterns"
-  tauri-knowledge-patch:
-    path: ".claude/skills/tauri-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Tauri 2.0-2.5 changes since training cutoff \u2014 capabilities replacing allowlist, IPC channels, plugin system v2, mobile support, config v2 structure. Load before working with Tauri."
-  terraform-knowledge-patch:
-    path: ".claude/skills/terraform-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Terraform/OpenTofu changes since training cutoff (latest: TF 1.15 / OT 1.12) \u2014 ephemeral values, write-only arguments, cross-object validation, Stacks, resource identity, OpenTofu divergences. Load before working with Terraform or OpenTofu."
-  test-driven-development:
-    path: ".claude/skills/test-driven-development/SKILL.md"
-    category: "testing"
-    capability: "Use when implementing any feature or bugfix, before writing implementation code"
-  tokio-knowledge-patch:
-    path: ".claude/skills/tokio-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Tokio changes since training cutoff (latest: 1.50.0 / tokio-util 0.7.18) \u2014 SetOnce, JoinMap, JoinQueue, cooperative scheduling, biased join. Load before working with Tokio."
-  traefik-knowledge-patch:
-    path: ".claude/skills/traefik-knowledge-patch/SKILL.md"
-    category: "knowledge-patch"
-    capability: "Traefik changes since training cutoff (latest: 3.6.9) \u2014 multi-layer routing, Redis rate limiter, p2c/leasttime LB strategies, fast proxy, ForwardAuth body forwarding, OTLP logs, post-quantum TLS, Knative provider. Load before working with Traefik."
-  typeorm:
-    path: ".claude/skills/typeorm/SKILL.md"
-    category: "database"
-    capability: "Guidelines for developing with TypeORM, a full-featured ORM for TypeScript and JavaScript supporting multiple databases"
-  typescript-advanced-types:
-    path: ".claude/skills/typescript-advanced-types/SKILL.md"
-    category: "backend"
-    capability: "Master TypeScript's advanced type system including generics, conditional types, mapped types, template literals, and utility types for building type-safe applications. Use when implementing complex type logic, creating reusable type utilities, or ensuring compile-time type safety in TypeScript projects."
-  upstash-redis-kv:
-    path: ".claude/skills/upstash-redis-kv/SKILL.md"
-    category: "database"
-    capability: "Read and write to Upstash Redis-compatible key-value store via REST API. Use when there is a need to save or retrieve key-value data, use Redis features (caching, counters, lists, sets, hashes, sorted sets, etc.) for the current interaction, or when the user explicitly asks to use Upstash or Redis."
-  using-git-worktrees:
-    path: ".claude/skills/using-git-worktrees/SKILL.md"
-    category: "meta-process"
-    capability: "Use when starting feature work that needs isolation from current workspace or before executing implementation plans - creates isolated git worktrees with smart directory selection and safety verification"
-  vercel-composition-patterns:
-    path: ".claude/skills/vercel-composition-patterns/SKILL.md"
-    category: "frontend"
-    capability: "vercel-composition-patterns"
-  vercel-react-best-practices:
-    path: ".claude/skills/vercel-react-best-practices/SKILL.md"
-    category: "frontend"
-    capability: "React and Next.js performance optimization guidelines from Vercel Engineering. This skill should be used when writing, reviewing, or refactoring React/Next.js code to ensure optimal performance patterns. Triggers on tasks involving React components, Next.js pages, data fetching, bundle optimization, or performance improvements."
-  verification-before-completion:
-    path: ".claude/skills/verification-before-completion/SKILL.md"
-    category: "testing"
-    capability: "Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before assertions always"
-  vite:
-    path: ".claude/skills/vite/SKILL.md"
-    category: "frontend"
-    capability: "Vite build tool configuration, plugin API, SSR, and Vite 8 Rolldown migration. Use when working with Vite projects, vite.config.ts, Vite plugins, or building libraries/SSR apps with Vite."
-  vue:
-    path: ".claude/skills/vue/SKILL.md"
-    category: "frontend"
-    capability: "Vue 3 Composition API, script setup macros, reactivity system, and built-in components. Use when writing Vue SFCs, defineProps/defineEmits/defineModel, watchers, or using Transition/Teleport/Suspense/KeepAlive."
-  vue-best-practices:
-    path: ".claude/skills/vue-best-practices/SKILL.md"
-    category: "frontend"
-    capability: "MUST be used for Vue.js tasks. Strongly recommends Composition API with `<script setup>` and TypeScript as the standard approach. Covers Vue 3, SSR, Volar, vue-tsc. Load for any Vue, .vue files, Vue Router, Pinia, or Vite with Vue work. ALWAYS use Composition API unless the project explicitly requires Options API."
-  web-design-guidelines:
-    path: ".claude/skills/web-design-guidelines/SKILL.md"
-    category: "frontend"
-    capability: "Review UI code for Web Interface Guidelines compliance. Use when asked to \"review my UI\", \"check accessibility\", \"audit design\", \"review UX\", or \"check my site against best practices\"."
-  webapp-testing:
-    path: ".claude/skills/webapp-testing/SKILL.md"
-    category: "testing"
-    capability: "Toolkit for interacting with and testing local web applications using Playwright. Supports verifying frontend functionality, debugging UI behavior, capturing browser screenshots, and viewing browser logs."
-  websocket-development:
-    path: ".claude/skills/websocket-development/SKILL.md"
-    category: "backend"
-    capability: "Best practices and guidelines for building real-time applications with WebSocket communication"
-  writing-plans:
-    path: ".claude/skills/writing-plans/SKILL.md"
-    category: "meta-process"
-    capability: "Use when you have a spec or requirements for a multi-step task, before touching code"
-  zustand-state-management:
-    path: ".claude/skills/zustand-state-management/SKILL.md"
-    category: "frontend"
-    capability: "Best practices for Zustand state management in React and Next.js applications with TypeScript."
+  accessibility-a11y: "frontend | Implement web accessibility (a11y) best practices following WCAG guidelines to create inclusive, accessible user interfaces."
+  angular: "frontend | Expert in Angular TypeScript development with scalable, high-performance patterns"
+  angular-development: "frontend | Expert guidance for Angular and TypeScript development focused on scalable, high-performance web applications"
+  angular-knowledge-patch: "knowledge-patch | Angular v19-v21 features: linkedSignal, resource/httpResource, signal forms, route-level SSR render modes, incremental hydration, zoneless change detection…"
+  api-design-principles: "backend | Master REST and GraphQL API design principles to build intuitive, scalable, and maintainable APIs that delight developers. Use when designing new APIs…"
+  astro: "frontend | Expert in Astro framework with static generation and partial hydration patterns"
+  astro-knowledge-patch: "knowledge-patch | Astro changes since training cutoff (latest: 6.0) — Fonts API, live collections, CSP, route caching, ClientRouter, Zod 4/Vite 7/Shiki 4. Load before working…"
+  axum-knowledge-patch: "knowledge-patch | Axum changes since training cutoff (latest: 0.8.5) — {param} path syntax, no async_trait, OptionalFromRequestParts, Utf8Bytes WS, HTTP/2 WebSockets, NoContent…"
+  blazor: "backend | Guidelines for Blazor development including component lifecycle, state management, and performance optimization"
+  building-admin-dashboard-customizations: "frontend | Load automatically when planning, researching, or implementing Medusa Admin dashboard UI (widgets, custom pages, forms, tables, data loading, navigation)…"
+  building-storefronts: "frontend | Load automatically when planning, researching, or implementing Medusa storefront features (calling custom API routes, SDK integration, React Query patterns…"
+  building-with-medusa: "backend | Load automatically when planning, researching, or implementing ANY Medusa backend features (custom modules, API routes, workflows, data models, module links…"
+  convex-create-component: "database | Designs and builds Convex components with isolated tables, clear boundaries, and app-facing wrappers. Use this skill when creating a new Convex component…"
+  convex-migration-helper: "database | Plans and executes safe Convex schema and data migrations using the widen-migrate-narrow workflow and the @convex-dev/migrations component. Use this skill when…"
+  convex-performance-audit: "database | Audits and optimizes Convex application performance across hot-path reads, write contention, subscription cost, and function limits. Use this skill when a…"
+  convex-quickstart: "database | Initializes a new Convex project from scratch or adds Convex to an existing app. Use this skill when starting a new project with Convex, scaffolding with npm…"
+  csharp-developer: "backend | Use when building C# applications with .NET 8+, ASP.NET Core APIs, or Blazor web apps. Builds REST APIs using minimal or controller-based routing, configures…"
+  database-architect: "database | Expert database architect specializing in data layer design from scratch, technology selection, schema modeling, and scalable database architectures. Masters…"
+  database-optimizer: "database | Expert database optimizer specializing in modern performance tuning, query optimization, and scalable architectures. Masters advanced indexing, N+1 resolution…"
+  developing-genkit-js: "data-ai | Develop AI-powered applications using Genkit in Node.js/TypeScript. Use when the user asks about Genkit, AI agents, flows, or tools in JavaScript/TypeScript…"
+  discover-database: "database | Automatically discover database skills when working with SQL, PostgreSQL, MongoDB, Redis, database schema design, query optimization, migrations, connection…"
+  discover-networking: "meta-process | Automatically discover networking and connectivity skills when working with TCP, UDP, DNS, mTLS, NAT traversal, SSH, Mosh, Tailscale, or network resilience…"
+  dispatching-parallel-agents: "meta-process | Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies"
+  django-celery-expert: "backend | Expert Django Celery guidance for asynchronous task processing. Use when designing background tasks, configuring Celery workers, handling task retries and…"
+  django-knowledge-patch: "knowledge-patch | Django changes since training cutoff (latest: 6.0) — composite primary keys, CSP middleware, template partials, background tasks, async paginator. Load before…"
+  docker-knowledge-patch: "knowledge-patch | Docker changes since training cutoff (latest: 0.31.0) — Rego source policies, bake --var flag, semvercmp function, env lookup disable. Load before working with…"
+  drizzle-knowledge-patch: "knowledge-patch | Drizzle ORM changes since training cutoff (latest: 1.0.0-beta.19) — consolidated validator imports, Effect Schema support, node-sqlite driver, .comment() query…"
+  drizzle-orm: "database | Guidelines for developing with Drizzle ORM, a lightweight type-safe TypeScript ORM with SQL-like syntax"
+  dynamodb: "database | AWS DynamoDB NoSQL database for scalable data storage. Use when designing table schemas, writing queries, configuring indexes, managing capacity, implementing…"
+  executing-plans: "meta-process | Use when you have a written implementation plan to execute in a separate session with review checkpoints"
+  fastapi-knowledge-patch: "knowledge-patch | FastAPI changes since training cutoff (0.112-0.135.3) -- native SSE, yield streaming, strict_content_type, dependency scopes, Pydantic v1 dropped, Starlette…"
+  fastapi-python: "backend | Expert in FastAPI Python development with best practices for APIs and async operations"
+  fastify-typescript: "backend | Guidelines for building high-performance APIs with Fastify and TypeScript, covering validation, Prisma integration, and testing best practices"
+  find-skills: "meta-process | Helps users discover and install agent skills when they ask questions like \"how do I do X\", \"find a skill for X\", \"is there a skill that can...\", or express…"
+  finishing-a-development-branch: "meta-process | Use when implementation is complete, all tests pass, and you need to decide how to integrate the work - guides completion of development work by presenting…"
+  firebase-ai-logic: "data-ai | Official skill for integrating Firebase AI Logic (Gemini API) into web applications. Covers setup, multimodal inference, structured output, and security."
+  flutter-knowledge-patch: "knowledge-patch | Flutter 3.29-3.41 + Dart 3.7-3.11 changes since training cutoff — dot shorthands, squircles, null-aware elements, predictive back, platform assets. Load before…"
+  framer-motion: "frontend | Expert guidelines for building performant animations with Framer Motion/Motion library in React applications"
+  go-code-review: "backend | Use when reviewing Go code or checking code against community style standards. Also use proactively before submitting a Go PR or when reviewing any Go code…"
+  go-concurrency: "backend | Use when writing concurrent Go code — goroutines, channels, mutexes, or thread-safety guarantees. Also use when parallelizing work, fixing data races, or…"
+  go-context: "backend | Use when working with context.Context in Go — placement in signatures, propagating cancellation and deadlines, and storing values in context vs parameters…"
+  go-control-flow: "backend | Use when writing conditionals, loops, or switch statements in Go — including if with initialization, early returns, for loop forms, range, switch, type…"
+  go-data-structures: "backend | Use when working with Go slices, maps, or arrays — choosing between new and make, using append, declaring empty slices (nil vs literal for JSON), implementing…"
+  go-declarations: "backend | Use when declaring or initializing Go variables, constants, structs, or maps — including var vs :=, reducing scope with if-init, formatting composite literals…"
+  go-defensive: "backend | Use when hardening Go code at API boundaries — copying slices/maps, verifying interface compliance, using defer for cleanup, time.Time/time.Duration, or…"
+  go-error-handling: "backend | Use when writing Go code that returns, wraps, or handles errors — choosing between sentinel errors, custom types, and fmt.Errorf (%w vs %v), structuring error…"
+  go-functional-options: "backend | Use when designing a Go constructor or factory function with optional configuration — especially with 3+ optional parameters or extensible APIs. Also use when…"
+  go-functions: "backend | Use when organizing functions within a Go file, formatting function signatures, designing return values, or following Printf-style naming conventions. Also use…"
+  go-generics: "backend | Use when deciding whether to use Go generics, writing generic functions or types, choosing constraints, or picking between type aliases and type definitions…"
+  go-interfaces: "backend | Use when defining or implementing Go interfaces, designing abstractions, creating mockable boundaries for testing, or composing types through embedding. Also…"
+  go-linting: "backend | Use when setting up linting for a Go project, configuring golangci-lint, or adding Go checks to a CI/CD pipeline. Also use when starting a new Go project and…"
+  go-logging: "backend | Use when choosing a logging approach, configuring slog, writing structured log statements, or deciding log levels in Go. Also use when setting up production…"
+  go-packages: "backend | Use when creating Go packages, organizing imports, managing dependencies, or deciding how to structure Go code into packages. Also use when starting a new Go…"
+  go-performance: "backend | Use when optimizing Go code, investigating slow performance, or writing performance-critical sections. Also use when a user mentions slow Go code, string…"
+  go-style-core: "backend | Use when working with Go formatting, line length, nesting, naked returns, semicolons, or core style principles. Also use when a style question isn't covered by…"
+  go-testing: "testing | Use when writing, reviewing, or improving Go test code — including table-driven tests, subtests, parallel tests, test helpers, test doubles, and assertions…"
+  golang-pro: "backend | Master Go 1.21+ with modern patterns, advanced concurrency, performance optimization, and production-ready microservices. Expert in the latest Go ecosystem…"
+  graphql: "backend | Expert in GraphQL API development with type-safe patterns and optimization"
+  gsap: "frontend | Expert guidelines for building high-performance animations with GSAP (GreenSock Animation Platform)"
+  incident-rca: "meta-process | Root-cause analysis for bugs, incidents, and regressions — timeline, hypothesis testing with evidence, 5-whys, prevention rules feeding the memory loop. Use…"
+  java-spring-development: "backend | Java Spring Boot development guidelines with best practices for building robust, secure, and maintainable enterprise applications"
+  kafka-development: "backend | Best practices and guidelines for Apache Kafka event streaming and distributed messaging"
+  koa-typescript: "backend | Guidelines for building modern APIs with Koa.js and TypeScript, featuring the onion middleware model and async/await patterns"
+  kotlin-knowledge-patch: "knowledge-patch | Kotlin ecosystem changes since training cutoff (latest: 2.3.0) — guard conditions, explicit backing fields, multi-dollar interpolation, Compose compiler…"
+  kql: "database | KQL language expertise for writing correct, efficient Kusto Query Language queries. Covers syntax gotchas, join patterns, dynamic types, datetime pitfalls…"
+  kubernetes-knowledge-patch: "knowledge-patch | Kubernetes features from v1.33-1.35 including In-Place Pod Resize GA, Dynamic Resource Allocation GA, MutatingAdmissionPolicy, Pod-Level Resources, Image…"
+  laravel-development: "backend | Expert guidance for Laravel PHP development following best practices, SOLID principles, and Laravel conventions"
+  laravel-upgrade: "backend | Upgrade Laravel applications one major version at a time (9→10, 10→11, 11→12). Use when user wants to upgrade their Laravel framework version. Auto-detects…"
+  learning-medusa: "backend | Load automatically when user asks to learn Medusa development (e.g., \"teach me how to build with medusa\", \"guide me through medusa\", \"I want to learn medusa\")…"
+  legacy-code-comprehension: "meta-process | Read and understand an unfamiliar/legacy codebase safely before changing it — entry points, dependency tracing, behavior mapping, characterization tests…"
+  llm-evals: "data-ai | Build and run eval suites for LLM features — datasets, graders (code + LLM-judge), thresholds, regression evals; powers the ADLC eval gate. Use before claiming…"
+  llm-security: "data-ai | Secure LLM features — prompt injection, jailbreaks, tool-abuse, data exfiltration, output handling, PII in prompts/logs. Use when an AI feature takes user…"
+  medusajs-developer: "backend | Specialized agent for MedusaJS development including custom modules, API routes, data models, workflows, scheduled jobs, and third-party integrations. Provides…"
+  microsoft-foundry: "data-ai | Deploy, evaluate, and manage Foundry agents end-to-end: Docker build, ACR push, hosted/prompt agent create, container start, batch eval, prompt optimization…"
+  modern-csharp-coding-standards: "backend | Write modern, high-performance C# code using records, pattern matching, value objects, async/await, Span<T>/Memory<T>, and best-practice API design patterns…"
+  mui: "frontend | Material-UI v7 component library patterns including sx prop styling, theme integration, responsive design, and MUI-specific hooks. Use when working with MUI…"
+  mysql-best-practices: "database | MySQL development best practices for schema design, query optimization, and database administration"
+  nestjs-clean-typescript: "backend | Clean NestJS API development with TypeScript following SOLID principles, modular architecture, and comprehensive testing practices."
+  next-best-practices: "frontend | Next.js best practices - file conventions, RSC boundaries, data patterns, async APIs, metadata, error handling, route handlers, image/font optimization…"
+  next-cache-components: "frontend | Next.js 16 Cache Components - PPR, use cache directive, cacheLife, cacheTag, updateTag"
+  nginx-knowledge-patch: "knowledge-patch | Nginx changes since training cutoff (latest: 1.29.7) — upstream keepalive defaults, sticky directive, DNS resolve, HTTP/2 proxying, TLS defaults. Load before…"
+  notification-delivery: "backend | Use when designing or modifying notification systems across email, SMS, push, in-app, webhook, message center, billing alerts, operational alerts, retries…"
+  oracle-database: "database | Use when working on Oracle Database, Oracle SQL, PL/SQL, schema migrations, packages, procedures, functions, triggers, indexes, partitions, sequences, locks…"
+  php-development: "backend | Expert guidance for PHP 8+ development with SOLID principles, PSR standards, and modern best practices"
+  postcss-best-practices: "frontend | PostCSS best practices and configuration guidelines for modern CSS processing and optimization"
+  postgresql-best-practices: "database | PostgreSQL development best practices for schema design, query optimization, and database administration"
+  postgresql-knowledge-patch: "knowledge-patch | PostgreSQL changes since training cutoff (latest: 18.1) — JSON_TABLE, SQL/JSON functions, MERGE RETURNING, virtual generated columns, UUIDv7, temporal PRIMARY…"
+  prisma: "database | Expert in Prisma ORM with type-safe database operations and schema design"
+  prisma-development: "database | Comprehensive Prisma ORM development guidelines with TypeScript, schema design, migrations, and best practices."
+  prisma-knowledge-patch: "knowledge-patch | Prisma changes since training cutoff (latest: 7.3) — v7 ESM rewrite, prisma-client generator, driver adapters, prisma.config.ts, TypedSQL, SQL comments. Load…"
+  prompt-engineering: "data-ai | Design, structure, version, and regression-test prompts for LLM features — system prompts, few-shot, output contracts, prompt-as-code discipline. Use when…"
+  python-performance-optimization: "backend | Profile and optimize Python code using cProfile, memory profilers, and performance best practices. Use when debugging slow Python code, optimizing bottlenecks…"
+  python-testing: "testing | Expert in Python testing with pytest and test-driven development"
+  python-uv: "backend | Guidelines for Python dependency management using uv, the fast Python package installer and resolver."
+  query-expert: "database | Master SQL and database queries across multiple systems. Generate optimized queries, analyze performance, design indexes, and troubleshoot slow queries for…"
+  rag-patterns: "data-ai | Retrieval-Augmented Generation done right — chunking, embeddings, retrieval quality, citations, freshness, and retrieval evals. Use when building or debugging…"
+  rails-knowledge-patch: "knowledge-patch | Rails 8.0–8.1 changes — Solid Queue/Cache/Cable (no Redis), Kamal 2 deployment, Propshaft, authentication generator, Turbo 8 morphing, params.expect, job…"
+  react: "frontend | Expert in React development with modern patterns, hooks, and performance optimization"
+  react-modernization: "frontend | Upgrade React applications to latest versions, migrate from class components to hooks, and adopt concurrent features. Use when modernizing React codebases…"
+  react-query: "frontend | Guidelines for using React Query for data fetching, caching, and server state synchronization in React applications"
+  receiving-code-review: "meta-process | Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable - requires technical…"
+  redis-best-practices: "database | Redis development best practices for caching, data structures, and high-performance key-value operations"
+  redis-development: "database | Redis performance optimization and best practices. Use this skill when working with Redis data structures, Redis Query Engine (RQE), vector search with…"
+  redis-js: "database | Work with the Upstash Redis JavaScript/TypeScript SDK for serverless Redis operations. Use for caching, session storage, rate limiting, leaderboards, full-text…"
+  redux-toolkit: "frontend | Comprehensive Redux Toolkit best practices for React and Next.js applications with TypeScript."
+  requesting-code-review: "meta-process | Use when completing tasks, implementing major features, or before merging to verify work meets requirements"
+  resend: "backend | Use when working with the Resend email API — sending transactional emails (single or batch), receiving inbound emails via webhooks, managing email templates…"
+  rspec: "testing | RSpec testing best practices for Ruby and Rails applications, covering test organization, data management, and isolation patterns."
+  ruby: "backend | Ruby development guidelines covering idiomatic code style, Ruby 3.x features, testing with RSpec, and best practices for building maintainable Ruby…"
+  ruby-rails: "backend | Expert in Ruby and Rails development with conventions and best practices"
+  rust: "backend | Expert in Rust development with focus on safety, performance, and async programming"
+  rust-knowledge-patch: "knowledge-patch | Rust changes since training cutoff (latest: 1.94.0) — Rust 2024 Edition, async closures, trait upcasting, new std APIs, cargo resolver v3. Load before working…"
+  scss-best-practices: "frontend | SCSS/Sassy CSS best practices and coding guidelines for maintainable, scalable stylesheets"
+  serde-knowledge-patch: "knowledge-patch | Serde/serde_json changes since training cutoff (latest: serde 1.0.228 / serde_json 1.0.149) — Map sorting, Map as Deserializer, RawValue constants, Map…"
+  shadcn: "frontend | Manages shadcn components and projects — adding, searching, fixing, debugging, styling, and composing UI. Provides project context, component docs, and usage…"
+  skill-agent-factory: "workflow | Generate component-specific coder agents from project brain and approved component scopes."
+  skill-bug-routing: "workflow | Classify QC defects as blocker or non-blocker and route fix work to the correct generated coder through Coder Leader."
+  skill-coder-leader: "workflow | Coordinate generated service coder agents for single-service and multi-service implementation tasks."
+  skill-dev-verification: "workflow | Decide Code Done using critical checks, component test policy, scope compliance, and >=80% dev verification score."
+  skill-memory-update: "workflow | Persist durable project, service, task, agent, and QC learnings after meaningful workflow events."
+  skill-project-brain: "workflow | Manage reusable project brain files so agents can resume work across conversations without rescanning the whole repository."
+  skill-project-onboarding: "workflow | Build the initial project brain by scanning architecture, services, stack, dependencies, environment, and test policy."
+  skill-qc-handoff: "workflow | Create the mandatory Dev-to-QC handoff document after Code Done."
+  skill-qc-runner: "workflow | Run QC from the handoff document, record test results, and stop immediately on blocker bugs."
+  skill-service-coder: "workflow | Implement code inside a generated service coder's allowed scope while following component test policy and handoff obligations."
+  skill-task-analysis: "workflow | Convert HLD, LLD, ticket text, bug reports, or direct user text into a normalized task spec before implementation."
+  skill-workflow-policy: "workflow | Validate workflow state transitions, required artifacts, approval gates, and agent permissions."
+  spring-framework: "backend | Expert guidance for Spring Framework and Spring Boot development with Java best practices, dependency injection, and RESTful API design"
+  sqlx-knowledge-patch: "knowledge-patch | SQLx changes since training cutoff (latest: 0.9.0-alpha.1) — SqlSafeStr, owned Arguments, sqlx.toml config, begin_with transactions, SQLite hooks, PgBindIter…"
+  styled-components-best-practices: "frontend | styled-components best practices for CSS-in-JS development in React applications"
+  subagent-driven-development: "meta-process | Use when executing implementation plans with independent tasks in the current session"
+  supabase-postgres-best-practices: "database | Postgres performance optimization and best practices from Supabase. Use this skill when writing, reviewing, or optimizing Postgres queries, schema designs, or…"
+  svelte: "frontend | Expert in Svelte and SvelteKit development with modern patterns and SSR"
+  svelte-knowledge-patch: "knowledge-patch | Svelte changes since training cutoff (latest: 5.0.0) — runes ($state, $derived, $effect, $props), snippets replacing slots, callback props replacing events…"
+  sveltekit: "frontend | Expert guidance for SvelteKit development with TypeScript, Tailwind CSS, SSR/SSG, and performance optimization best practices"
+  swift-knowledge-patch: "knowledge-patch | Swift changes since training cutoff (5.10–6.3) — approachable concurrency, InlineArray, @c interop, module selectors, Swift Testing updates. Load before…"
+  systematic-debugging: "meta-process | Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes"
+  tailwind-design-system: "frontend | Build scalable design systems with Tailwind CSS v4, design tokens, component libraries, and responsive patterns. Use when creating component libraries…"
+  tailwind-knowledge-patch: "knowledge-patch | Tailwind CSS changes since training cutoff (latest: 4.1) — text shadows, composable masks, overflow-wrap, safe alignment, @source directives, pointer/noscript…"
+  tailwindcss: "frontend | Expert in TailwindCSS utility-first styling with responsive design patterns"
+  tauri-knowledge-patch: "knowledge-patch | Tauri 2.0-2.5 changes since training cutoff — capabilities replacing allowlist, IPC channels, plugin system v2, mobile support, config v2 structure. Load…"
+  terraform-knowledge-patch: "knowledge-patch | Terraform/OpenTofu changes since training cutoff (latest: TF 1.15 / OT 1.12) — ephemeral values, write-only arguments, cross-object validation, Stacks…"
+  test-driven-development: "testing | Use when implementing any feature or bugfix, before writing implementation code"
+  tokio-knowledge-patch: "knowledge-patch | Tokio changes since training cutoff (latest: 1.50.0 / tokio-util 0.7.18) — SetOnce, JoinMap, JoinQueue, cooperative scheduling, biased join. Load before…"
+  traefik-knowledge-patch: "knowledge-patch | Traefik changes since training cutoff (latest: 3.6.9) — multi-layer routing, Redis rate limiter, p2c/leasttime LB strategies, fast proxy, ForwardAuth body…"
+  typeorm: "database | Guidelines for developing with TypeORM, a full-featured ORM for TypeScript and JavaScript supporting multiple databases"
+  typescript-advanced-types: "backend | Master TypeScript's advanced type system including generics, conditional types, mapped types, template literals, and utility types for building type-safe…"
+  upstash-redis-kv: "database | Read and write to Upstash Redis-compatible key-value store via REST API. Use when there is a need to save or retrieve key-value data, use Redis features…"
+  using-git-worktrees: "meta-process | Use when starting feature work that needs isolation from current workspace or before executing implementation plans - creates isolated git worktrees with smart…"
+  vercel-composition-patterns: "frontend | React composition patterns that scale. Use when refactoring components with boolean prop proliferation, building flexible component libraries, or designing…"
+  vercel-react-best-practices: "frontend | React and Next.js performance optimization guidelines from Vercel Engineering. This skill should be used when writing, reviewing, or refactoring React/Next.js…"
+  verification-before-completion: "testing | Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output…"
+  vite: "frontend | Vite build tool configuration, plugin API, SSR, and Vite 8 Rolldown migration. Use when working with Vite projects, vite.config.ts, Vite plugins, or building…"
+  vue: "frontend | Vue 3 Composition API, script setup macros, reactivity system, and built-in components. Use when writing Vue SFCs, defineProps/defineEmits/defineModel…"
+  vue-best-practices: "frontend | MUST be used for Vue.js tasks. Strongly recommends Composition API with `<script setup>` and TypeScript as the standard approach. Covers Vue 3, SSR, Volar…"
+  web-design-guidelines: "frontend | Review UI code for Web Interface Guidelines compliance. Use when asked to \"review my UI\", \"check accessibility\", \"audit design\", \"review UX\", or \"check my site…"
+  webapp-testing: "testing | Toolkit for interacting with and testing local web applications using Playwright. Supports verifying frontend functionality, debugging UI behavior, capturing…"
+  websocket-development: "backend | Best practices and guidelines for building real-time applications with WebSocket communication"
+  writing-plans: "meta-process | Use when you have a spec or requirements for a multi-step task, before touching code"
+  zustand-state-management: "frontend | Best practices for Zustand state management in React and Next.js applications with TypeScript."
 # <<< generated skill catalog <<<

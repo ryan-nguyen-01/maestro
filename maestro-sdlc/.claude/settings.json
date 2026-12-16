@@ -34,7 +34,7 @@
     "bug_id_format": "BUG-{number}",
     "commit_format": "conventional"
   },
-  "_comment_hooks": "SCOPE: Claude Code only. Runtime controls via env: MAESTRO_HOOK_PROFILE=minimal|standard|strict (default standard), MAESTRO_DISABLED_HOOKS=comma,ids. scope-guard + secret-guard gate Write/Edit; destructive-guard gates Bash. See .maestro/engine/rules/17-hook-enforcement-rules.md and SETUP.md.",
+  "_comment_hooks": "Runtime controls via env: MAESTRO_HOOK_PROFILE=minimal|standard|strict (default standard), MAESTRO_DISABLED_HOOKS=comma,ids. scope-guard + secret-guard gate Write/Edit/MultiEdit/NotebookEdit; destructive-guard + secret-guard gate Bash. Codex runs the same scripts from .codex/hooks.json. Contract: .maestro/engine/rules/17-hook-enforcement-rules.md; summary: CLAUDE.md > Hooks.",
   "hooks": {
     "PreToolUse": [
       {
@@ -58,6 +58,11 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/destructive-guard.py\"",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/secret-guard.py\"",
             "timeout": 5
           }
         ]

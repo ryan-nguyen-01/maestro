@@ -48,12 +48,20 @@ def version() -> str:
         return "0.0.0"
 
 
+def skill_counts() -> tuple:
+    """(all, workflow) top-level skills; Claude Code discovers only .claude/skills/<name>/SKILL.md."""
+    total = len(list(SKILLS_SRC.glob("*/SKILL.md")))
+    workflow = len(list(SKILLS_SRC.glob("skill-*/SKILL.md")))
+    return total, workflow
+
+
 def manifest(v: str) -> dict:
+    total, workflow = skill_counts()
     return {
         "name": "maestro",
         "version": v,
         "description": (
-            "Coordinator-driven multi-agent workflow skills for software engineering: 231 skills "
+            f"Coordinator-driven multi-agent workflow skills for software engineering: {total} skills "
             "across frameworks, databases, cloud, security, testing, and the maestro workflow."
         ),
         "author": {"name": "maestro"},
@@ -66,8 +74,8 @@ def manifest(v: str) -> dict:
             "displayName": "Maestro",
             "shortDescription": "Multi-agent workflow skills",
             "longDescription": (
-                "The skill layer of the maestro framework: 231 composable skills (frameworks, "
-                "databases, cloud, security, testing) plus the 12 workflow skills. Use inside the "
+                f"The skill layer of the maestro framework: {total - workflow} composable technical skills "
+                f"(frameworks, databases, cloud, security, testing) plus the {workflow} workflow skills. Use inside the "
                 "maestro repo for the full coordinator-driven workflow."
             ),
             "developerName": "maestro",
@@ -130,8 +138,8 @@ def main() -> int:
         if drift:
             print(f"[check] codex plugin manifests out of sync: {drift} — run scripts/build-codex-plugin.py")
             return 1
-        src = len(list(SKILLS_SRC.rglob("SKILL.md")))
-        dst = len(list(SKILLS_DST.rglob("SKILL.md"))) if SKILLS_DST.exists() else 0
+        src = len(list(SKILLS_SRC.glob("*/SKILL.md")))
+        dst = len(list(SKILLS_DST.glob("*/SKILL.md"))) if SKILLS_DST.exists() else 0
         note = "" if src == dst else f"  ⚠️ skills copy stale: src={src} copy={dst} (rerun without --check)"
         print(f"[check] codex plugin manifests in sync (v{v}, skills src={src} copy={dst}){note}")
         return 0
@@ -145,7 +153,7 @@ def main() -> int:
     if SKILLS_DST.exists():
         shutil.rmtree(SKILLS_DST)
     shutil.copytree(SKILLS_SRC, SKILLS_DST)
-    n = len(list(SKILLS_DST.rglob("SKILL.md")))
+    n = len(list(SKILLS_DST.glob("*/SKILL.md")))
     print(f"Codex marketplace (v{v}); copied {n} skills into {SKILLS_DST.relative_to(ROOT)}/ (gitignored)")
     print('  install: codex plugin marketplace add "$(pwd)/.codex/marketplace" && codex plugin add maestro@maestro')
     return gen.report()

@@ -14,6 +14,9 @@ R-013-04: Redact sensitive values before writing bug, QC, memory, or handoff art
 R-013-05: Auth, permission, token, password, PII, payment, or encryption tasks require explicit critical checks.
 R-013-06: Security-sensitive blocker bugs stop QC.
 R-013-07: Generated coders must not change auth/security behavior without Coder Leader and critical check coverage.
+R-013-08: When the user gives you a secret, write it to no file, not even `.env`, and never repeat it. Do the rest: let
+          the code read it from the environment, add its name without a value to `.env.example`, and tell the user which
+          line to put into their local `.env`. A key that was pasted into a chat should be replaced: say so.
 ```
 
 ## Required evidence

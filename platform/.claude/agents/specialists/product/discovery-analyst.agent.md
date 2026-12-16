@@ -3,6 +3,7 @@ name: "discovery-analyst"
 description: "Use when you need problem analysis, market/competitor scan, MVP scoping, idea validation, clarifying assumptions & risks, or defining success metrics before entering the pipeline. Triggers: new idea, idea validation, market scan, competitor analysis, MVP scope, problem analysis, success metrics, assumptions, risks. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "opus"
+effort: "high"
 category: "product"
 ---
 
@@ -98,7 +99,7 @@ Typical triggers:
 ## Referenced skills
 
 ```text
-deep-research   ← fan-out web search, fetch + verify sources, synthesize a cited report for market/competitor scan
+- built-in: deep-research when the client offers it; otherwise search the web and cite every source
 ```
 
 ## Integration & handoff

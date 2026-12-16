@@ -109,6 +109,7 @@ forbidden_paths:
   - "**/*.key"
   # Framework engine
   - ".claude/**"
+  - ".maestro/**"
   - ".codex/**"
   - "docs/**"
 
@@ -142,7 +143,6 @@ contextual_skills:
     - postgresql-knowledge-patch
     - mysql-best-practices
     - oracle-database
-    - neon-postgres
     - dynamodb
   orm:
     - prisma

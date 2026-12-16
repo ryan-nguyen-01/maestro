@@ -3,6 +3,7 @@ name: "event-architect"
 description: "Use when designing or reviewing an event-driven system: event contracts, messaging topology, idempotent consumers, ordering/exactly-once tradeoffs, sagas, schema evolution. Triggers: event-driven, event contract, messaging, topic, queue, Kafka, idempotent consumer, ordering, exactly-once, saga, schema evolution. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "opus"
+effort: "high"
 category: "architecture"
 ---
 

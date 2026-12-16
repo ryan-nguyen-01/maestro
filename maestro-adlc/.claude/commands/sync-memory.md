@@ -73,7 +73,7 @@ Added 1-3 specific files to docs/          | /sync-memory --files docs/api/order
 Added many files / new subdir in docs/     | /sync-memory --scan --inputs
 Replaced PRD or product pivot                | /sync-memory --scan --inputs
 Source code structure also changed           | /onboard --refresh <component> (heavier)
-Stack/app/test-policy all changed       | /onboard                       (full rescan)
+Stack/services/test-policy all changed  | /onboard                       (full rescan)
 ```
 
 If source structure, stack, component boundary, or test policy changed, prefer `/sync-memory --scan --components <component>` or `/onboard --refresh <component>`. For small updates, prefer `/sync-memory --files <paths>` to avoid token-heavy scans.

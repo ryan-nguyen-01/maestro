@@ -1,112 +1,57 @@
 # Agent Taxonomy
 
-`maestro` has four different agent classes. Keep these terms separate in docs, registries, and handoffs.
+Maestro has four agent classes. Keep them apart in docs, registries, and handoffs, because each has its own rights.
 
-```text
-.claude/agents/                 flat directory — one file per agent, readable by any harness
-├── <name>.agent.md             class 1 — 12 control-plane workflow agents
-├── coder-<name>.agent.md       class 2 (built-in) + class 3 (generated)
-└── <name>.agent.md             class 4 — 20 specialist advisors (frontmatter `category:`)
-```
+| Class | Who | Decides or writes | Rule |
+| --- | --- | --- | --- |
+| Workflow agents | the 12 fixed control-plane agents | routing, gates, plans, verification, QC, memory | [workflow.md](../workflow.md) |
+| Built-in coders | `coder-infra`, `coder-database`, `coder-data` | cross-cutting code inside the assigned scope | [R-006](../rules/06-service-coder-rules.md) |
+| Generated coders | `coder-<component>`, one per component | that component's code inside the assigned scope | [R-003](../rules/03-agent-factory-rules.md), [R-006](../rules/06-service-coder-rules.md) |
+| Specialist advisors | domain experts, see the [catalog](../../../.claude/agents/SPECIALISTS.md) | one advisory per task, nothing else | [R-016](../rules/16-specialist-advisory-rules.md) |
 
-## 1. Workflow Agents
+How many of each your template ships is stated in [AGENTS.md](../../../AGENTS.md). Count the classes separately.
 
-Workflow agents are the 12 fixed control-plane agents that run the process.
+## Where the files are
 
-Examples:
+All of them sit side by side in `.claude/agents/<name>.agent.md`. Coders are named `coder-*`, advisors have a `category:`
+in their frontmatter, and the others are the workflow agents.
 
-- `coordinator`
-- `onboarding`
-- `agent-factory`
-- `task-analysis`
-- `solution-architect`
-- `coder-leader`
-- `dev-verification`
-- `qc-handoff`
-- `qc-runner`
-- `bug-router`
-- `memory-update`
-- `workflow-policy`
+## 1. Workflow agents
 
-Rules:
+`coordinator`, `onboarding`, `agent-factory`, `task-analysis`, `solution-architect`, `coder-leader`, `dev-verification`,
+`qc-handoff`, `qc-runner`, `bug-router`, `memory-update`, and `workflow-policy`. Roles and triggers:
+[agent-catalog.md](agent-catalog.md).
 
-- They define routing, gates, state transitions, verification, QC, and memory.
-- They are not component-specific implementation agents.
-- They must not be replaced by generated coders.
-- They are counted as `12 workflow agents`.
+- They own routing, gates, state transitions, verification, QC, and memory.
+- They belong to no component, and a generated coder never replaces one.
 
-## 2. Built-in Cross-cutting Coders
+## 2. Built-in coders
 
-Built-in cross-cutting coders are shipped with the framework because their scope often spans services.
+Their work spans components, so they ship with the template:
 
-Current built-ins:
+- `coder-infra`: Terraform/IaC, Kubernetes, Docker, CI/CD
+- `coder-database`: schema, migrations, queries, indexes
+- `coder-data`: seeds, fixtures, factories, synthetic sample data
 
-- `coder-infra`: Terraform/IaC, Kubernetes, Docker, CI/CD.
-- `coder-database`: schema, migrations, queries, indexes.
+Coder Leader assigns one only when the task matches its permission contract. In `.maestro/registry/agents.yaml` they have
+`origin: "built-in"`; their presence does not mean that the workspace has been onboarded.
 
-Rules:
+## 3. Generated coders
 
-- They have `origin: "built-in"` in `.maestro/registry/agents.yaml`.
-- They are not generated from workspace onboarding.
-- They do not prove that the workspace has been onboarded.
-- Coder Leader may assign them only when task scope matches their permission contract.
-- They still obey `allowed_write_paths`, `forbidden_paths`, approval gates, handoff, and dev verification.
+`agent-factory` creates them after onboarding, with the user's approval: `coder-api`, `coder-web`, `coder-payments`. In
+the registry they have `origin: "generated"` and name their component.
 
-## 3. Generated Service Coders
+Built-in and generated coders follow the same limits: they write only inside `allowed_write_paths`, never inside
+`forbidden_paths`, and a wider scope needs approval.
 
-Generated service coders are created by `agent-factory` after workspace onboarding and user approval.
+## 4. Specialist advisors
 
-Examples:
+Experts who give evidence-based advice inside the pipeline.
 
-- `coder-api`
-- `coder-web`
-- `coder-shared`
-- `coder-payments`
-
-Rules:
-
-- They have `origin: "generated"` or an equivalent generated-coder registry entry.
-- They are component-specific and must reference the target component in the agent registry.
-- They write only inside approved `allowed_write_paths`.
-- They must not touch `forbidden_paths`.
-- Scope expansion requires user approval.
-
-## 4. Specialist Advisors
-
-Specialist advisors are domain experts that produce evidence-based recommendations **inside the
-pipeline**. They are the newest agent class and live flat in `.claude/agents/`, grouped by `category:` frontmatter.
-
-Categories (`category:` value) and members (20 total):
-
-- `architecture` — api-designer, database-architect, cloud-architect, event-architect, ui-ux-designer
-- `quality-security` — security-auditor, performance-engineer, accessibility-auditor, code-reviewer
-- `product` — discovery-analyst, business-analyst, product-strategist
-- `data-ai` — data-engineer, ml-ai-architect, eval-engineer
-- `ops-devex` — sre-observability, technical-writer, migration-strategist
-- `research-qa` — tech-researcher, qa-strategist
-
-Rules (full set in `.claude/engine/rules/16-specialist-advisory-rules.md`):
-
-- They **advise**; they never write application code, assign coders, mark Code Done/QC Done, or approve gates.
-- They are **not** user entrypoints — a workflow agent invokes them in-pipeline.
-- Each writes exactly one artifact: `.maestro/work/tasks/<task-id>/advisories/<id>.yaml`.
-- Their model comes from `model-routing.yaml > agent_model_map.specialist_advisors`.
-- They run as sub-steps inside existing workflow states; they introduce no new state.
-- Where they overlap a workflow agent (code-reviewer, business-analyst, qa-strategist, security-auditor) they **augment**, never replace it.
-- Tool access is read + own-artifact-write only (`Read, Grep, Glob, Write`).
-
-## Counting Rule
-
-Use these counts separately:
-
-```text
-Workflow agents: 12
-Built-in cross-cutting coders: 2
-Specialist advisors: 19
-Generated service coders: unlimited, per onboarded workspace
-Framework-owned agent definition files: 12 + 2 + 19 = 33
-```
-
-Do not collapse the classes. The correct distribution wording is:
-`12 workflow agents + 3 built-in cross-cutting coders + 20 specialist advisors` (35 framework-owned),
-plus any generated service coders in an applied workspace.
+- They never write application code, assign coders, mark Code Done or QC Done, or approve gates.
+- A workflow agent calls them; a user request never goes to one directly.
+- Each writes one artifact, `.maestro/work/tasks/<task-id>/advisories/<id>.yaml`, and adds no workflow state.
+- Where one overlaps a workflow agent (a deep code review, for example), it adds to that agent's work. The workflow agent
+  stays the owner of the decision.
+- Their model comes from `agent_model_map.specialist_advisors` in `.maestro/config/model-routing.yaml`.
+- An advisor that is not installed is never called; the workflow agent covers the domain itself (R-016-16).

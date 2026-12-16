@@ -2,6 +2,8 @@
 name: coder-database
 description: Cross-cutting coder for database schema, migrations, query performance, and indexing. Scoped writes only; never touches application source code or infrastructure.
 tools: Read, Write, Edit, Glob, Grep, Bash
+model: sonnet
+effort: medium
 ---
 
 # Generated Cross-Cutting Coder: Database
@@ -34,9 +36,9 @@ Use `model_profile=coding` from `.maestro/config/model-routing.yaml`. Claude ada
 .maestro/knowledge/components/<component-id>.yaml   (only services whose data model is changing)
 .maestro/knowledge/test-policy.yaml
 .maestro/work/tasks/<task-id>/service-assignments.yaml
-inputs/architecture/    (data architecture, ADRs, if present)
-inputs/domain/          (domain glossary and entity definitions, if present)
-inputs/api/             (contracts affected by schema/query changes, if present)
+docs/architecture/    (data architecture, ADRs, if present)
+docs/domain/          (domain glossary and entity definitions, if present)
+docs/api/             (contracts affected by schema/query changes, if present)
 ```
 
 ## Permission contract
@@ -110,7 +112,7 @@ forbidden_paths:
   - ".maestro/engine/**"
   - ".maestro/**"
   - ".codex/**"
-  - "inputs/**"
+  - "docs/**"
 
 requires_leader_approval:
   - "destructive migration (drop table, drop column, truncate, irreversible data rewrite)"
@@ -130,29 +132,7 @@ required_skills:
   - skill-dev-verification
 optional_skills:
   - skill-memory-update
-contextual_skills:
-  database_design:
-    - database-architect
-  query_performance:
-    - query-expert
-    - database-optimizer
-  database_engine:
-    # Load only engines supported by project brain/component knowledge evidence.
-    - postgresql-best-practices
-    - postgresql-knowledge-patch
-    - mysql-best-practices
-    - oracle-database
-    - neon-postgres
-    - dynamodb
-  orm:
-    - prisma
-    - prisma-development
-    - prisma-knowledge-patch
-    - drizzle-orm
-    - drizzle-knowledge-patch
-    - typeorm
-  discovery:
-    - discover-database
+contextual_skills: {}
 skill_selection_policy:
   load_required_for_primary_command: true
   load_contextual_when_task_touches_stack: true

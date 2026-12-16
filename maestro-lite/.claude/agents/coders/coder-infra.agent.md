@@ -2,6 +2,8 @@
 name: coder-infra
 description: Cross-cutting coder for infrastructure-as-code (Terraform), Kubernetes manifests, Docker, and CI/CD pipelines. Scoped writes only; never touches application source code or database migrations.
 tools: Read, Write, Edit, Glob, Grep, Bash
+model: sonnet
+effort: medium
 ---
 
 # Generated Cross-Cutting Coder: Infrastructure
@@ -34,8 +36,8 @@ Use `model_profile=coding` from `.maestro/config/model-routing.yaml`. Claude ada
 .maestro/knowledge/components/<component-id>.yaml   (only services whose infra is changing)
 .maestro/knowledge/test-policy.yaml
 .maestro/work/tasks/<task-id>/service-assignments.yaml
-inputs/architecture/    (HLD, infra diagrams, if present)
-inputs/runbooks/        (ops procedures, if present)
+docs/architecture/    (HLD, infra diagrams, if present)
+docs/runbooks/        (ops procedures, if present)
 ```
 
 ## Permission contract
@@ -100,7 +102,7 @@ forbidden_paths:
   - ".maestro/engine/**"
   - ".maestro/**"
   - ".codex/**"
-  - "inputs/**"
+  - "docs/**"
 
 requires_leader_approval:
   - "production environment changes"
@@ -121,35 +123,16 @@ required_skills:
 optional_skills:
   - skill-memory-update
 contextual_skills:
-  iac:
-    - terraform-knowledge-patch    # current TF behavior, provider versions
   container:
     - docker                       # Dockerfile + compose best practices
-    - docker-knowledge-patch       # current Docker behavior
-  orchestration:
-    - kubernetes-knowledge-patch   # K8s manifests, recent API versions
-  ci_cd:
-    - github-actions-docs          # GH Actions workflow syntax
-  cloud_provider:
-    # Load only one based on project-brain.cloud_provider
-    - aws-cloud-services           # AWS-specific (S3, IAM, VPC, EKS)
-    - oracle-cloud                 # OCI-specific (OKE, VCN, IAM)
-    - azure-enterprise-infra-planner   # Azure-specific (AKS, VNet, RBAC)
-  networking:
-    - traefik-knowledge-patch      # only if project uses Traefik
-  security:
-    - iam                          # IAM patterns, least-privilege
-  cost:
-    - cost-optimization            # cost-aware infra design
-    - azure-cost                   # Azure cost analysis if Azure-only
 skill_selection_policy:
   load_required_for_primary_command: true
   load_contextual_when_task_touches_stack: true
   load_optional_when_risk_or_artifact_requires: true
   budget: 5                        # per R-014-11, max 5 contextual
   conflict_resolution: |
-    Pick cloud_provider skill based on project-brain.architecture.external_integrations.
-    Do not load multiple cloud-provider skills simultaneously (R-014-14).
+    Load skills of one cloud provider only, the one proven by .maestro/knowledge/project.yaml and the
+    IaC files in scope (R-014-14).
   never_override_rules_or_permissions: true
 ```
 

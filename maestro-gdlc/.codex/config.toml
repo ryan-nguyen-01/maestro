@@ -1,0 +1,38 @@
+# Codex CLI project-level configuration for maestro.
+# Codex loads this file only in a project that you trust: run codex in this folder and accept the trust
+# prompt (the answer is stored in ~/.codex/config.toml). Without trust, only your own settings apply.
+# Every key: https://developers.openai.com/codex/config-reference
+#
+# In TOML a key below a [table] line belongs to that table, and Codex ignores a setting in the wrong
+# table. Keep the settings that belong to no table above the first [table] line.
+
+# ── Instructions ─────────────────────────────────────────────────────────────
+# Read AGENTS.md whole; by default Codex cuts project instructions at 32 KiB.
+project_doc_max_bytes = 65536
+# In a folder that has no AGENTS.md (a component of your product), read its CLAUDE.md.
+project_doc_fallback_filenames = ["CLAUDE.md"]
+
+# ── Approvals and sandbox ────────────────────────────────────────────────────
+# Codex asks you before it runs anything that the sandbox does not allow.
+approval_policy = "on-request"
+# Codex may write in this workspace and in the temp folders; .git/, .codex/ and .agents/ stay read-only.
+# Which product files a coder may change is decided by the scope guard (.codex/hooks.json), from
+# .maestro/registry/agents.yaml.
+sandbox_mode = "workspace-write"
+
+# ── Model ────────────────────────────────────────────────────────────────────
+# Codex uses its own default until you set these.
+# model = "<your-model-id>"
+# model_reasoning_effort = "medium"   # minimal | low | medium | high | xhigh
+
+[sandbox_workspace_write]
+# Commands have no network access; Codex asks you when one needs it.
+network_access = false
+# Does a task have to write OUTSIDE this workspace? List that folder here by its absolute path:
+# writable_roots = ["/absolute/path"]
+
+# ── MCP servers ──────────────────────────────────────────────────────────────
+# None is preconfigured. Add one like this:
+#   [mcp_servers.filesystem]
+#   command = "npx"
+#   args = ["-y", "@modelcontextprotocol/server-filesystem", "."]

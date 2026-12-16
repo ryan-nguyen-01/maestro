@@ -1,8 +1,9 @@
 # Code Layout Standard (Feature-based + Layered)
 
-The folder architecture every Maestro-built component follows. solution-architect designs the concrete
-layout for the task; agent-factory scopes coders to these paths; coders keep code inside them. Adapt
-names to the chosen stack idiom but keep the **feature module + layers** shape.
+**The existing project wins.** A component keeps the folder layout, naming, and layering it already has:
+onboarding records them in `.maestro/knowledge/conventions.md`, and that record overrides this page
+(R-006-19). Never move or re-layer working code to match it. Use this page only for a new component that
+has no precedent in the project, adapting names to its stack idiom.
 
 Principle: **organize by feature (vertical slice), layer inside each feature, share cross-cutting code
 in core/shared.** A feature owns its API, business logic, data access, types, and unit tests together.
@@ -10,19 +11,14 @@ in core/shared.** A feature owns its API, business logic, data access, types, an
 ## Workspace roots
 
 ```text
-apps/        user-facing applications (web, mobile, admin)
-source/    deployable backend services / APIs / workers
-packages/    shared libraries reused across apps/services (ui, config, types, sdk)
-infra/       IaC, docker, CI/CD, deployment manifests
-tests/       cross-component integration / e2e suites
-docs/        PRD, requirements, UX/wireframes, HLD/LLD/ADR, ops
+source/      the project's code: one folder per service, app, or shared package
+intake/      raw material to triage (specs, bug reports, logs) — never code
 ```
 
-Monolith → one service (or app) with many feature modules. Microservices → one folder per service under
-`source/`, each self-contained with the same internal layout; shared contracts/types live in
-`packages/`.
+A new component goes in its own folder under `source/`, self-contained, with the same internal layout as its
+siblings; contracts and types it shares go wherever the project already keeps shared code.
 
-## Backend service — `source/<service>/`
+## New backend service — `source/<service>/`
 
 ```text
 source/<service>/
@@ -43,10 +39,10 @@ source/<service>/
 └── README.md                       what it is + local run commands
 ```
 
-## Frontend app — `apps/<app>/`
+## New frontend app — `source/<app>/`
 
 ```text
-apps/<app>/
+source/<app>/
 ├── src/
 │   ├── features/<feature>/         vertical slice per feature
 │   │   ├── components/             feature-scoped UI components
@@ -64,10 +60,10 @@ apps/<app>/
 └── README.md
 ```
 
-## Shared package — `packages/<package>/`
+## New shared package — `source/<package>/`
 
 ```text
-packages/<package>/
+source/<package>/
 ├── src/
 │   ├── <area>/                     grouped by capability
 │   └── index.*                     public API (export surface)
@@ -78,16 +74,9 @@ packages/<package>/
 
 ## Infra & cross-component tests
 
-```text
-infra/
-├── docker/                         Dockerfiles, compose for local
-├── ci/                             pipeline definitions
-└── deploy/                         IaC / manifests (used only in the deploy phase, a separate user-requested step)
-
-tests/
-├── integration/                    cross-service contracts
-└── e2e/                            full user-flow tests
-```
+Extend the Dockerfiles, pipelines, manifests, and test suites the project already has, where they are. When
+it has none and the task needs one, propose the location in the plan. Deployment stays a separate step the
+user asks for.
 
 ## Naming & conventions
 
@@ -96,7 +85,7 @@ tests/
 - One feature = one module folder; do not scatter a feature across unrelated layers.
 - Dependencies point inward: controller → service → repository; core/shared never import a feature.
 - Co-locate unit tests with the code; integration/e2e live in the component or root tests/.
-- Public contracts (API DTOs, shared types) are explicit; shared code goes to shared/ or packages/.
+- Public contracts (API DTOs, shared types) are explicit; shared code goes to shared/ or the project's shared package.
 ```
 
 ## Right-sizing (MVP vs production)
@@ -112,7 +101,7 @@ Pick the depth from the task's stated scope; do not over-engineer an MVP.
 
 ```text
 NestJS    : modules/<feature> with *.module/controller/service/repository — native fit.
-FastAPI   : modules/<feature> with routers/source/repositories; core/ for settings/db.
+FastAPI   : modules/<feature> with routers/services/repositories; core/ for settings/db.
 Express/Koa: same module shape, explicit layers.
 Go        : internal/<feature> packages with handler/service/repo; cmd/ for main.
 Next.js   : src/features/<feature> + app/ router; shared/ for ui/lib.

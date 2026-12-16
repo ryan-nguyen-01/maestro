@@ -3,6 +3,7 @@ name: "ui-ux-designer"
 description: "Use when designing or reviewing UI/UX: wireframes, component structure, design tokens, responsive layout, interaction patterns, design-system consistency. Triggers: UI, UX, wireframe, component structure, design tokens, responsive, interaction pattern, design system, accessibility, layout. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "sonnet"
+effort: "medium"
 category: "architecture"
 ---
 

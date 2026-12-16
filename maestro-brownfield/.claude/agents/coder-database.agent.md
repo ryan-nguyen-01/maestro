@@ -2,6 +2,8 @@
 name: coder-database
 description: Cross-cutting coder for database schema, migrations, query performance, and indexing. Scoped writes only; never touches application source code or infrastructure.
 tools: Read, Write, Edit, Glob, Grep, Bash
+model: sonnet
+effort: medium
 ---
 
 # Generated Cross-Cutting Coder: Database
@@ -107,8 +109,7 @@ forbidden_paths:
   - "**/*.key"
   # Framework engine
   - ".claude/**"
-  - ".claude/engine/**"
-  - ".claude/**"
+  - ".maestro/**"
   - ".codex/**"
   - "intake/**"
 

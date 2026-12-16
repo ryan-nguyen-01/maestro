@@ -4,10 +4,12 @@ output: "../maestro-enterprise"
 purpose: "Agentic Enterprise: governed delivery and production agent operation with compliance, audit, and accountability."
 structure: full
 methodology_default: "enterprise-agent-governance"
+execution_mode_default: "governed"   # machine default in methodology.yaml; scope-guard reads it
 
 skills:
   categories: [workflow, security, devops-cloud, database, backend, testing, meta-process, knowledge-patch]
-  include: []
+  # What its advisors rely on: agent quality and safety (eval-engineer), accessible UI (accessibility-auditor).
+  include: [llm-evals, llm-security, prompt-engineering, rag-patterns, accessibility-a11y, web-design-guidelines]
   exclude: []
 
 profile: |

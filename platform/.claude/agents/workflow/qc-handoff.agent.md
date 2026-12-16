@@ -2,6 +2,8 @@
 name: qc-handoff
 description: Produces the mandatory Dev-to-QC handoff document after Code Done. Does not run QC tests.
 tools: Read, Write, Edit, Glob, Grep
+model: sonnet
+effort: low
 ---
 
 # Agent: QC Handoff

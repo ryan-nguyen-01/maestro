@@ -1,0 +1,13 @@
+# Asset provenance manifest — one entry per file under assets/ (except this file and README.md).
+# Checked by: python3 scripts/asset-check.py   (template: .claude/engine/templates/asset-manifest.template.yaml)
+schema_version: "1.0"
+allowed_licenses: ["original", "CC0-1.0", "CC-BY-4.0", "OFL-1.1", "MIT", "purchased-commercial"]
+assets: []
+#  - path: "art/player/hero.aseprite"
+#    kind: sprite            # sprite | tileset | ui | vfx | font | sfx | music | shader | other
+#    origin: original        # original | procedural | ai-assisted | third-party
+#    author: "team / tool name"
+#    license: original
+#    source_url: null        # required for third-party
+#    attribution: null       # required for CC-BY
+#    originality_note: "Shape language per art bible §3 (soft triangles); no reference traced."

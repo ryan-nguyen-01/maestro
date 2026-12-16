@@ -1,7 +1,6 @@
 ---
 name: vercel-composition-patterns
 description:
-category: frontend
   React composition patterns that scale. Use when refactoring components with
   boolean prop proliferation, building flexible component libraries, or
   designing reusable APIs. Triggers on tasks involving compound components,
@@ -11,6 +10,7 @@ license: MIT
 metadata:
   author: vercel
   version: '1.0.0'
+category: frontend
 ---
 
 # React Composition Patterns

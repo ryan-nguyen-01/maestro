@@ -98,7 +98,7 @@ Typical triggers:
 - skill: python-performance-optimization
 - skill: go-performance
 - skill: database-optimizer
-- skill: redis-best-practices
+- skill: redis-development
 ```
 
 ## Integration & handoff

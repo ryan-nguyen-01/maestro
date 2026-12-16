@@ -30,10 +30,9 @@ naming:
     - "Keep component ids stable when display names or repository locations change."
 
 component_roots:
-  applications: "apps"
-  services: "services"
-  packages: "packages"
-  infrastructure: "infra"
+  agents: "agents"           # the agents you build: one folder per agent (mission, tools, prompts, memory)
+  evals: "evals"             # eval suites per agent: the eval gate
+  application: "app"         # host application that serves the agents
   tests: "tests"
 
 documentation:

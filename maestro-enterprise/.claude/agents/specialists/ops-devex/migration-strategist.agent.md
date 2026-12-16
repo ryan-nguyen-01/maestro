@@ -3,6 +3,7 @@ name: "migration-strategist"
 description: "Use when a task touches migration/refactor/upgrade planning, version upgrades, deprecation strategy, backward-compat, rollout/rollback sequencing, or tech-debt assessment. Triggers: migration, refactor, upgrade, version bump, deprecation, backward compatibility, breaking change, rollout, rollback, tech debt, modernization. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "opus"
+effort: "high"
 category: "ops-devex"
 ---
 
@@ -101,11 +102,8 @@ Typical triggers:
 ## Referenced skills
 
 ```text
-react-modernization             ← React legacy → modern patterns migration
-laravel-upgrade                 ← Laravel version upgrade path & breaking changes
-upgrade-stripe                  ← Stripe SDK/API version upgrade
-upgrading-expo                  ← Expo SDK upgrade & deprecation handling
-prisma-knowledge-patch          ← Prisma schema/migration & version changes
+- skill: laravel-upgrade          # Laravel upgrade path and breaking changes
+- skill: prisma-knowledge-patch   # Prisma schema, migration, and version changes
 ```
 
 ## Integration & handoff

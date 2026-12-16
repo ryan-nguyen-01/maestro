@@ -95,7 +95,8 @@ Return a concise task note in the final response or task update with:
 ## Specialist advisories
 
 When a domain risk is detected, populate `advisory_required[]` in task-analysis.yaml so the downstream
-workflow agent invokes the right specialist advisor (advisor-only, R-016 + workflow.md §6.4). Map risk → advisor:
+workflow agent invokes the right specialist advisor (advisor-only, R-016 + workflow.md §6.4). List only
+installed advisors; for a domain without one, add a critical check instead (R-016-16). Map risk → advisor:
 
 ```text
 API/contract design ........ api-designer            (invoked by solution-architect)
@@ -103,6 +104,7 @@ schema/migration/datastore . database-architect      (invoked by solution-archit
 cloud topology/IAM/DR ...... cloud-architect         (invoked by solution-architect)
 event/messaging/saga ....... event-architect         (invoked by solution-architect)
 AI/LLM/RAG feature ......... ml-ai-architect          (invoked by solution-architect)
+evals, graders, eval gate .. eval-engineer            (invoked by solution-architect/qc-handoff)
 data pipeline/ETL .......... data-engineer            (invoked by solution-architect)
 UI/UX/design system ........ ui-ux-designer           (invoked by coder-leader)
 migration/upgrade/refactor . migration-strategist     (invoked by coder-leader)

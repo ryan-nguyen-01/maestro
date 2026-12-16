@@ -99,7 +99,7 @@ Typical triggers:
 ## Referenced skills
 
 ```text
-deep-research   ← fan-out web search, fetch + verify sources, synthesize a cited report for market/competitor scan
+- built-in: deep-research when the client offers it; otherwise search the web and cite every source
 ```
 
 ## Integration & handoff

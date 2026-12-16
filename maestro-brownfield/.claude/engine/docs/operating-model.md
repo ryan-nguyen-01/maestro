@@ -28,7 +28,8 @@ discovery-analyst                          coder-data/-database/-infra  bug-rout
 ```
 
 Specialists are the company's senior experts: they advise and challenge in writing (advisories, R-016)
-but never ship code or approve gates. Workflow agents decide; coders implement.
+but never ship code or approve gates. Workflow agents decide; coders implement. When a specialist in this chart is not
+installed in your template, the workflow agent of the same column covers that work (R-016-16).
 
 ## Decision rights
 

@@ -3,6 +3,7 @@ name: "accessibility-auditor"
 description: "Use when a task adds or changes UI and needs a WCAG 2.2 / a11y review before Code Done/QC — ARIA, keyboard navigation, contrast, screen-reader semantics, focus management. Triggers: accessibility, a11y, WCAG, ARIA, keyboard navigation, contrast, screen reader, focus management, accessible UI. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "sonnet"
+effort: "medium"
 category: "quality-security"
 ---
 

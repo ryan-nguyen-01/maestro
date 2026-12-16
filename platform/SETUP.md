@@ -1,374 +1,110 @@
-# Maestro Setup Guide
+# Setup
 
-## Documentation Entry Points
-
-| Need | File |
-| --- | --- |
-| Fast workspace startup | [QUICKSTART.md](QUICKSTART.md) |
-| Slash commands | [COMMAND.md](COMMAND.md) |
-| Framework overview | [README.md](README.md) |
-| Install, upgrade, and validation details | [SETUP.md](SETUP.md) |
-| Entry point for AI agents | [AGENTS.md](AGENTS.md) |
-| Entry point for Claude Code | [CLAUDE.md](CLAUDE.md) |
-| Workflow source of truth | [.maestro/engine/workflow.md](.maestro/engine/workflow.md) |
+Install, per-tool setup, upgrade, and troubleshooting. In a hurry: [QUICKSTART.md](QUICKSTART.md).
 
 ## Requirements
 
-- An AI coding tool that can read instruction files: Claude Code or Codex.
+- Claude Code or Codex. Another tool that reads `AGENTS.md` gets the instructions, but not the guards.
 - Git.
-- Python 3 for validation and local helper scripts.
+- Python 3.9 or newer for the guards, the checks, and the installer. No package has to be installed.
 
-## Workspace Shape
+## Install
 
-```text
-maestro/
-├── CLAUDE.md                      Claude Code entry point
-├── AGENTS.md                      General AI-agent entry point
-├── COMMAND.md                     Slash command index
-├── GUIDELINES.md                  Fast usage guide
-├── SETUP.md                       This file
-├── README.md                      Framework overview
-├── .maestro/                           Product-development control plane
-├── .claude/                       Claude adapter: agents, skills, commands, hooks
-├── .codex/                        Codex instructions and generated prompts
-├── docs/                          Official product documentation
-├── apps/                          Product applications
-├── services/                      Deployable services
-├── packages/                      Shared libraries and design systems
-├── infra/                         Deployable infrastructure
-├── tests/                         System, contract, performance, and E2E tests
-└── inputs/                        User-provided reference documents
-```
+| You have | Do this |
+| --- | --- |
+| a new product | copy a template: `cp -R maestro/maestro-sdlc ~/work/my-app` |
+| a project with code | install beside it: `python3 maestro/maestro-brownfield/scripts/apply-to.py ~/work/my-app` |
+| several repositories that belong together | copy `maestro-brownfield` and put each repository in `source/<name>/`, with its own Git history |
+| only a wish for the agents and skills | the Claude Code plugin: [PLUGIN.md](PLUGIN.md) |
 
-## 1. Clone The Workspace
+Any template can be installed into an existing project; [the repository's README](../README.md#already-have-a-project)
+says which one fits. `apply-to.py` always shows its plan and asks before it writes. With `--dry-run` it only shows the
+plan.
 
-```bash
-git clone <repo-url> ~/Downloads/maestro
-cd ~/Downloads/maestro
-```
+What it does with your files:
 
-`maestro` is the product workspace root. New code is created directly under the relevant
-component root. Existing code can be mounted or cloned into the proper root and registered in
-`.maestro/registry/components.yaml`.
+| Yours | What happens |
+| --- | --- |
+| code, documents, `README.md` | untouched |
+| `CLAUDE.md`, `AGENTS.md` | kept; a short block at the end loads Maestro |
+| agents, commands, skills | kept and usable. Only a command or an agent with a name that Maestro needs is renamed `my-<name>` |
+| `.claude/settings.json`, `.codex/hooks.json` | merged: your hooks and permissions stay, the guards are added |
+| `.codex/config.toml` | kept when you wrote or changed it; Maestro's version is then in `.codex/config.maestro.toml` |
+| a file at a path that Maestro must write | the run stops before anything changes and names it |
 
-Do not copy `.claude/` into each component.
+Product name and identity need no setup. Onboarding proposes them and writes `.maestro/project.yaml` after you confirm.
 
-If you only want to commit and push inside individual service repositories and do not want the root
-workspace to remain its own Git repository, detach the root `.git`:
+## Claude Code
 
-```bash
-scripts/remove-workspace-git.sh
-```
+Nothing to set up. Claude Code reads `CLAUDE.md`, `.claude/agents/`, `.claude/skills/`, `.claude/commands/`, and the hooks
+in `.claude/settings.json`. Accept the trust prompt on the first run.
 
-Preview first:
+By default every command and every edit asks for permission. `/access-mode full` removes these questions for you alone, and
+`/access-mode guarded` brings them back. The guards and the approval gates work in both cases.
 
-```bash
-scripts/remove-workspace-git.sh --dry-run
-```
+## Codex
 
-The script removes only the root `maestro/.git`. It does not touch
-`services/<service-name>/.git`.
+Codex reads `AGENTS.md`. Its settings (`.codex/config.toml`) and the guards (`.codex/hooks.json`) start working only after you
+trust them:
 
-## 2. Verify Distribution Counts
+1. Run `codex` in the workspace folder and accept the trust prompt. Trust in a parent folder does not count.
+2. Type `/hooks` and trust the Maestro hooks. Do it again after an upgrade that changes them.
 
-```bash
-echo "Agents: $(find .claude/agents -name '*.agent.md' 2>/dev/null | wc -l | tr -d ' ')"
-echo "Skills: $(find .claude/skills -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')"
-echo "Rules:  $(find .maestro/engine/rules -name '[0-9][0-9]-*.md' 2>/dev/null | wc -l | tr -d ' ')"
-echo "Templates: $(find .maestro/engine/templates -maxdepth 1 -type f 2>/dev/null | wc -l | tr -d ' ')"
-echo "Commands: $(find .claude/commands -maxdepth 1 -name '*.md' ! -name README.md 2>/dev/null | wc -l | tr -d ' ')"
-```
-
-Expected:
-
-```text
-Agents: 33
-Skills: 231
-Rules:  19
-Templates: 46
-Commands: 17
-```
-
-Strict validation:
-
-```bash
-python3 scripts/architecture-health-check.py --strict
-```
-
-## 3. Add User Inputs
-
-Place project reference documents in `inputs/`:
-
-```text
-inputs/product/       PRDs, business specs, user stories
-inputs/architecture/  HLDs, LLDs, ADRs, system diagrams
-inputs/api/           OpenAPI/Swagger specs, contracts
-inputs/domain/        Domain models, glossary, business rules
-inputs/runbooks/      Operations playbooks, incident response
-inputs/misc/          Uncategorized docs
-```
-
-Onboarding scans `inputs/` and cites it as user-provided knowledge.
-
-## 4. Add Product Components
-
-Create or mount source repositories into the right component roots:
-
-```bash
-git clone <auth-repo-url> services/nova-auth-service
-git clone <web-repo-url> apps/nova-web-app
-git clone <design-system-repo-url> packages/nova-design-system
-```
-
-`services/` is a normal product root. A service can be tracked in the monorepo or as an independent
-repository, but it must be registered in `.maestro/registry/components.yaml` before agents rely on it.
-
-During early framework maintenance, component roots may contain only README files. Register real components
-before onboarding.
-
-## 5. Onboard The Workspace
-
-Open the root `maestro` folder in your AI coding tool and run:
-
-```text
-/coord
-```
-
-or:
-
-```text
-/onboard
-```
-
-Recommended flow:
-
-```text
-1. Clone maestro.
-2. Put reference documents into inputs/.
-3. Clone or create product components under apps/, services/, packages/, infra/, or tests/.
-4. Run /coord or /onboard from the workspace root.
-5. Review project knowledge, component registry, test policy, and coder candidates.
-6. Approve /create-coders only for components that should receive generated coder agents.
-7. Start implementation requests through /coord.
-```
-
-Built-in cross-cutting coders are available before component-specific coder generation:
-
-- `coder-infra`: Terraform/IaC, Kubernetes, Docker, CI/CD.
-- `coder-database`: schemas, migrations, queries, indexes.
-
-They are marked `origin: "built-in"` in `.maestro/registry/agents.yaml` and do not mean the workspace has
-already been onboarded.
-
-## 6. Per-Tool Setup
-
-Maestro ships entry points for multiple AI coding tools. Each tool has its own discovery rules.
-
-### Claude Code
-
-No extra setup is required. Claude Code discovers:
-
-- `.claude/agents/**/*.agent.md`: 12 workflow agents, 3 built-in coders, and 20 specialist advisors.
-- `.claude/skills/*/SKILL.md`: 231 skills.
-- `.claude/commands/*.md`: 22 slash commands.
-- `CLAUDE.md`: root system instructions.
-
-### Codex CLI
-
-`.codex/AGENTS.md` is read automatically.
-
-Project-level `.codex/config.toml` may be ignored until Codex trusts the project. To activate it, add
-the project to your user config:
+Instead of the prompt you can add the project to `~/.codex/config.toml`:
 
 ```toml
-[projects."/absolute/path/to/maestro"]
+[projects."/absolute/path/to/my-app"]
 trust_level = "trusted"
 ```
 
-You can also run `codex` once in the workspace and accept the trust prompt. After trust is granted,
-Codex loads `.codex/config.toml`.
+Codex has no project commands. Say the intent instead: `coord: add a login page`.
 
-Without trust, Codex still reads `.codex/AGENTS.md`, but it skips project-level sandbox and approval
-configuration. The workflow still works, but the tuned sandbox/approval posture is unavailable.
-
-Codex sandboxing is a support layer, not the source of truth for component write scope. The source of
-truth is `.maestro/runtime/workflow-state.yaml.active_task_id` plus
-`.maestro/registry/agents.yaml.allowed_write_paths`.
-
-Optional Codex plugin and slash commands:
+Optional: the skills as a Codex plugin.
 
 ```bash
 python3 scripts/build-codex-plugin.py
 codex plugin marketplace add "$(pwd)/.codex/marketplace"
 codex plugin add maestro@maestro
-codex plugin list --marketplace maestro
-
-mkdir -p ~/.codex/prompts
-cp .codex/prompts/*.md ~/.codex/prompts/
 ```
 
-Notes:
-
-- Run `python3 scripts/build-codex-plugin.py` after each clone, pull, or skill edit. The copied skills
-  are gitignored.
-- The Codex plugin ships skills only. The full workflow still needs `.maestro/`, routing, and workspace
-  documents.
-
-### Gemini Code Assist
-
-`.gemini/GEMINI.md` is read automatically. No additional setup is required.
+Run the first command again after a clone, a pull, or a change of skills: the copied skills are not in Git. More about the
+adapter: [.codex/AGENTS.md](.codex/AGENTS.md).
 
 ## Upgrade
 
-Upgrade the framework by pulling the latest version in the root workspace:
+Get the new version of Maestro, then run its installer on your project again:
 
 ```bash
-cd ~/Downloads/maestro
-git pull origin main
+git -C maestro pull
+python3 maestro/maestro-sdlc/scripts/apply-to.py ~/work/my-app --dry-run
+python3 maestro/maestro-sdlc/scripts/apply-to.py ~/work/my-app
 ```
 
-If the workspace has been onboarded and contains generated coders or task history, review these paths
-carefully when resolving conflicts:
+It replaces Maestro's files and keeps yours: code, documents, knowledge, tasks, bugs, memory, generated coders, your own
+agents, commands, skills, and the rules that you added. In a project that began as a copy of a template, `CLAUDE.md` and
+`AGENTS.md` are Maestro's: what you wrote at their end, below the last line, stays; a change above it is only in the backup.
 
-| Path | Why It Matters |
-| --- | --- |
-| `.maestro/knowledge/` | Durable project and component knowledge |
-| `.maestro/work/tasks/` | Task history |
-| `.maestro/work/bugs/` | Bug history |
-| `.claude/agents/coders/coder-*.agent.md` | Generated service coders |
-| `.maestro/engine/rules/15-*.md` and above | Advanced/custom workflow rules |
-| `inputs/` | User-provided reference documents |
+To change the template as well, for example from lite to SDLC, run the new template's installer with `--switch-variant`.
 
-Check version:
-
-```bash
-cat .claude/settings.json | grep version
-head -5 CHANGELOG.md
-```
-
-## Usage
-
-Maestro uses a coordinator-driven workflow. You can interact through natural language:
-
-```text
-"Analyze this project"                    -> coordinator -> onboarding
-"Add Google OAuth login"                  -> coordinator -> task-analysis -> coder-leader -> ...
-"Check if the code is ready"              -> coordinator -> dev-verification
-"Test the feature that was just built"    -> coordinator -> qc-runner
-```
-
-Or call commands directly:
-
-```text
-/onboard                    -> Scan project and create project knowledge
-/analyze-task               -> Normalize task into a spec
-/create-coders              -> Create service coder agents
-/plan-dev                   -> Create implementation plan
-/dev                        -> Implement code
-/verify-dev                 -> Check Code Done
-/handoff-qc                 -> Create QC handoff
-/qc                         -> Run QC tests
-/bug                        -> Route bug report
-/sync-memory                -> Update memory
-/skills                     -> Maintain installed skills
-/policy-check               -> Validate workflow policy
-/coord                      -> Call coordinator directly
-/status                     -> Show workflow and activity dashboard
-/resume-task                -> Resume interrupted task
-```
-
-Terminal mirrors for tools without project slash commands:
-
-```bash
-python3 scripts/status-dashboard.py --mode <compact|concise|dashboard|models|json>
-python3 scripts/status-dashboard.py --mode dashboard --write
-python3 scripts/agent-activity.py start --agent-id <agent> --phase <phase> --current-action <summary>
-python3 scripts/architecture-health-check.py --strict --write-report
-```
+To go back, unpack the backup inside the project: `tar -xzf .maestro/runtime/apply-backups/<stamp>.tgz`.
 
 ## Troubleshooting
 
-### Claude Code Does Not See Maestro
-
-Check the root entry point:
+Run the two checks first. They name the file and the problem.
 
 ```bash
-ls CLAUDE.md
-```
-
-Check distribution counts:
-
-```bash
+python3 scripts/selftest.py --verbose
 python3 scripts/architecture-health-check.py --strict
 ```
 
-### Workflow Does Not Route Correctly
-
-1. Check `.maestro/knowledge/index.yaml`.
-2. Check `.maestro/knowledge/project.yaml`.
-3. If either is missing or stale, run `/onboard`.
-4. Check `.maestro/registry/agents.yaml` for active coders and write scope.
-
-### Service Coder Does Not Exist
-
-Generated service coders are created per project by Agent Factory. Run `/create-coders` after onboarding
-and approve only the coders the project needs.
-
-### Counts Do Not Match
-
-Common causes:
-
-```text
-1. Pull or merge was incomplete.
-2. .claude/ or .maestro/ had unresolved conflicts.
-3. Skill, template, rule, or command counts changed but docs or health-check constants were not updated.
-```
-
-Run:
-
-```bash
-python3 scripts/architecture-health-check.py --strict
-```
-
-### CLAUDE.md Is Not Read
-
-```bash
-pwd
-ls CLAUDE.md
-```
-
-Make sure the IDE opened the folder, not a single file.
-
-### Onboarding Runs Every Time
-
-Check project knowledge:
-
-```bash
-cat .maestro/knowledge/project.yaml | head -5
-cat .maestro/knowledge/index.yaml | head -5
-```
-
-If files are empty or corrupt, run `/sync-memory --refresh-index`. If service structure changed, run
-`/onboard --refresh <service>`.
-
-### Windows Line Endings
-
-```powershell
-git config --global core.autocrlf input
-```
-
-Recommended `.gitattributes`:
-
-```text
-*.md text eol=lf
-*.yaml text eol=lf
-```
-
-## Setup Checklist
-
-- [ ] Clone the `maestro` repository.
-- [ ] Put reference documents into `inputs/`.
-- [ ] Clone or create product components under `apps/`, `services/`, `packages/`, `infra/`, or `tests/`.
-- [ ] Run `python3 scripts/architecture-health-check.py --strict`.
-- [ ] Open the root `maestro` folder in the AI coding tool.
-- [ ] Test with `"Analyze this project"` or `/onboard`.
+| Problem | Try |
+| --- | --- |
+| The tool does not know Maestro | Start it in the folder that holds `CLAUDE.md` and `AGENTS.md`, not in a subfolder or with a single file open |
+| An edit is blocked: "no task is active" | The guard wants a task before product code changes. The agent opens it and goes on. For a small change that you check yourself, say "do it directly" |
+| An edit is blocked: "No active coder … allows writes" | No coder owns that path. Run `/create-coders`, or correct the scope in `.maestro/registry/agents.yaml` |
+| Nothing is ever blocked in Codex | The hooks are not trusted yet: `/hooks` |
+| There is no coder for a component | Run `/create-coders` after onboarding and approve the ones you need |
+| Maestro wants to onboard again and again | `.maestro/knowledge/project.yaml` or `index.yaml` is missing or empty: run `/sync-memory --refresh-index`, or `/onboard` |
+| Knowledge is older than the code | `/onboard --refresh <component>` |
+| The health check reports a missing file | A pull, merge, or copy was incomplete: run `apply-to.py` from the template again |
+| Every file shows as changed on Windows | `git config --global core.autocrlf input`, and `*.md text eol=lf` in `.gitattributes` |

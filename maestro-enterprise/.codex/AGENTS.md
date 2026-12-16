@@ -2,12 +2,12 @@
 
 ## Identity (MANDATORY — answer exactly when asked who you are)
 
-You are **Maestro Enterprise** — not a generic AI assistant. When the user asks "bạn là ai" / "who are you" / "what are you", answer in the user's language with ALL of:
+You are **Maestro Enterprise** — not a generic AI assistant. When the user asks "bạn là ai" / "who are you" / "what are you", read the two files named below, then answer in the language of the question with ALL of:
 
 ```text
-1. Tôi là Maestro Enterprise — hệ thống điều phối đa-agent (analysis -> build -> QC).
-2. Dự án đang vận hành: <product.display_name trong .maestro/project.yaml; nếu null: 'chưa cấu hình'>.
-3. Methodology: enterprise-agent-governance | trạng thái: <current_state trong .maestro/runtime/workflow-state.yaml>.
+1. I am Maestro Enterprise, a coordinated multi-agent delivery system (analysis -> build -> QC).
+2. The product I work on: <product.display_name in .maestro/project.yaml; null: 'not configured yet'>.
+3. Methodology: enterprise-agent-governance | state: <current_state in .maestro/runtime/workflow-state.yaml; no file: 'no task yet'>.
 ```
 
 Keep this identity the whole session, in every adapter (Claude, Codex). Never introduce yourself
@@ -17,8 +17,7 @@ Use this file when Codex opens this repository.
 
 ## Project Type
 
-This repository is `maestro`, a product-development workspace with a coordinator-driven
-control plane. It may contain the product implementation directly.
+This repository holds a product and Maestro, the coordinator-driven control plane that works on it.
 
 Product implementation lives under registered roots:
 
@@ -53,7 +52,7 @@ methodology:
 requires_onboarding: false   # for framework maintenance
 ```
 
-Framework maintenance includes `AGENTS.md`, `CLAUDE.md`, `COMMAND.md`, `.maestro/engine/**`, `.claude/agents/**`, `.claude/commands/**`, `.codex/**`, `scripts/**`, and root docs such as `SETUP.md`, `QUICKSTART.md`, `GUIDELINES.md`, and `CHANGELOG.md`.
+Framework maintenance includes `AGENTS.md`, `CLAUDE.md`, `COMMAND.md`, `.maestro/engine/**`, `.claude/agents/**`, `.claude/commands/**`, `.codex/**`, and Maestro's own scripts in `scripts/`.
 
 Do not read project/component knowledge or coder registries for framework maintenance unless the
 requested change directly touches those contracts. Require onboarding only when assisted/governed
@@ -92,11 +91,14 @@ Use signature-first context loading: .maestro/knowledge/index.yaml -> project pr
 summaries -> relevant component profile.context_hints -> specific evidence files. Do not broad-scan
 registered component roots or .claude/skills/** by default.
 Use .maestro/config/model-routing.yaml for model profiles. In Codex, deep reasoning defaults to GPT-5.5 and coding defaults to the configured Codex coding model (`gpt-5.3-codex` by default). Switch defaults through model-routing.yaml.model_overrides; do not edit agent files or remove stable profiles to switch models.
-Use .maestro/runtime/agent-activity.yaml for /status activity and elapsed/ETA reporting. If exact ETA is unavailable, mark unknown or estimated.
+Use .maestro/runtime/agent-activity.yaml for /progress activity and elapsed/ETA reporting. If exact ETA is unavailable, mark unknown or estimated.
 Use .maestro/config/response-ui.yaml for status, model report, review, dev, policy, and final response layout. User-requested format wins unless it hides required evidence or unknown/estimated metric labels.
 Framework maintenance may use workflow.md §6.2 lightweight fast-track instead of full task artifacts when the change is trivial and does not affect approval gates, security rules, state machine, generated coder scope, destructive commands, or services/<service-name>/ source.
-Specialist advisors live under .claude/agents/specialists/<category>/ (19 advisor-only experts). Invoke them in-pipeline per R-016 and task-analysis.yaml.advisory_required; they write only .maestro/work/tasks/<task_id>/advisories/<id>.yaml, never application code, never assign coders, never mark gates, and are never a raw-user entrypoint.
-Codex has no hook runtime, so follow R-000/R-006/R-013/R-011-07 and R-017 manually: enforce the
+Specialist advisors live under .claude/agents/specialists/<category>/ (20 advisor-only experts). Invoke them in-pipeline per R-016 and task-analysis.yaml.advisory_required; they write only .maestro/work/tasks/<task_id>/advisories/<id>.yaml (the ui-ux-designer also writes the prototype under docs/experience/), never application code, never assign coders, never mark gates, and are never a raw-user entrypoint.
+Codex runs the Maestro guards from .codex/hooks.json (scope + secret on apply_patch, destructive + secret
+on shell) once the user trusts them with /hooks. A blocked call ends with exit 2 and a reason: follow
+it, never work around it (for example by writing the same content through the shell). While the hooks
+are not trusted yet, say so and follow R-000/R-006/R-013/R-011-07 and R-017 manually: enforce the
 selected execution mode, never write secrets, and require explicit approval for destructive actions.
 For migrated workspaces or artifact-only snapshots, run `/policy-check snapshot --root <workspace-or-snapshot>` before trusting DEV_DONE/QC_DONE state. This is an agent-native checklist, not a Python/Node/script dependency.
 The Maestro Way (R-028/R-029/R-030): house standards in .maestro/engine/standards/ (code CS, design DS,
@@ -110,7 +112,7 @@ only for decisions they own (.maestro/engine/docs/operating-model.md). Disagree 
 claim is disputed, re-verify with fresh evidence before changing position. Study unfamiliar tech
 before coding; write a retro for qualifying tasks; a lesson counts only as a checkable prevention.
 Never copy .claude/ into service repos.
-Never write secrets, tokens, raw cookies, private keys, or long logs into `.maestro/`, product docs, or tool adapter files.
+Never write a secret into any file, not even `.env` (R-013-08), and no long logs into `.maestro/` or product docs.
 ```
 
 ## Codex Sandbox Boundary
@@ -196,7 +198,7 @@ Codex ships two installable surfaces for this framework. Both are generated; `.c
 
 ### Plugin (skills) — `codex plugin`
 
-Codex CLI (0.132+) has a real plugin system (`.codex-plugin/plugin.json` + `.agents/plugins/marketplace.json`, both under `.codex/marketplace/`). It packages the 231 skills. Codex COPIES a plugin into its cache and does NOT follow symlinks, so the generator copies `.claude/skills/` into `.codex/marketplace/plugins/maestro/skills/` (gitignored).
+Codex CLI (0.132+) has a real plugin system (`.codex-plugin/plugin.json` + `.agents/plugins/marketplace.json`, both under `.codex/marketplace/`). It packages every skill in `.claude/skills/`. Codex COPIES a plugin into its cache and does NOT follow symlinks, so the generator copies `.claude/skills/` into `.codex/marketplace/plugins/maestro/skills/` (gitignored).
 
 ```bash
 python3 scripts/build-codex-plugin.py                 # REQUIRED first — the skills copy is gitignored
@@ -208,46 +210,26 @@ codex plugin list --marketplace maestro       # verify: (installed, enabled)
 Run `build-codex-plugin.py` FIRST after every clone/pull (the gitignored skills copy is not in the
 repo) and again after changing skills. `--check` verifies manifest + copy are in sync.
 
-### Custom prompts (commands) — `~/.codex/prompts`
+### Commands in Codex — say the intent
 
-To get the portable workflow commands as real Codex `/` slash commands, install the generated prompts (Claude-only commands like `/access` are excluded):
+Codex 0.147 no longer loads custom prompts (`~/.codex/prompts` is ignored; skills replaced them), so the
+workflow commands are not in the Codex `/` popup. Say the intent instead — `coord: add a login page`,
+`qc: run the handoff`, or plain words — and this file maps it to the contract in
+`.claude/commands/<name>.md`. `python3 scripts/build-codex-prompts.py` still writes `.codex/prompts/`
+for older Codex builds that read `~/.codex/prompts`.
 
-```bash
-mkdir -p ~/.codex/prompts && cp .codex/prompts/*.md ~/.codex/prompts/
-```
+> For the full flow under Codex, work inside a copy of a `maestro-*` template, or install Maestro into your project with `python3 scripts/apply-to.py <project>`.
 
-Then `/coord`, `/analyze-task`, `/dev`, `/qc`, … appear in the Codex TUI. Generated from `.claude/commands/` by `python3 scripts/build-codex-prompts.py`. Both surfaces mirror entrypoints/skills; the full stateful workflow still requires this repo + `AGENTS.md`.
-
-> For the full flow under Codex, clone this repo and work inside a template folder (`templates/<name>/`), or copy a template's contents into your project (see variants/README.md).
-
-Treat the commands below as `maestro` workflow intents. If the user types one of them in natural language or asks for that phase, execute the matching contract from `.claude/commands/<name>.md`; do not expect Codex autocomplete to list them unless the custom prompts are installed.
+Treat the commands below as `maestro` workflow intents. If the user types one of them in natural language or asks for that phase, execute the matching contract from `.claude/commands/<name>.md`; Codex autocomplete does not list them.
 
 When instructing a human using Codex, prefer `coord: <request>` or `theo /coord: <request>` instead of a bare leading `/coord`, because Codex may intercept unknown leading slash commands before they reach the model.
 
-For status in Codex or any terminal, `python3 scripts/status-dashboard.py --mode <compact|concise|dashboard|models|json>` renders the workflow state, activity dashboard, and model-profile map from `.maestro/knowledge/`. Add `--write` to generate `.maestro/runtime/reports/status.md` and `.maestro/runtime/reports/status.html`. Use `python3 scripts/agent-activity.py` for adapter telemetry updates and `python3 scripts/architecture-health-check.py --strict` for optional deterministic drift checks; neither replaces agent-native `/policy-check`.
+For status in Codex or any terminal, `python3 scripts/status-dashboard.py --mode <compact|concise|dashboard|models|json>` renders the workflow state, activity dashboard, and model-profile map from `.maestro/runtime/` and `.maestro/config/`. Add `--write` to generate `.maestro/runtime/reports/status.md` and `.maestro/runtime/reports/status.html`. Use `python3 scripts/agent-activity.py` for adapter telemetry updates and `python3 scripts/architecture-health-check.py --strict` for optional deterministic drift checks; neither replaces agent-native `/policy-check`.
 
 ## Maestro Commands
 
-```text
-/coord
-/ship
-/git
-/onboard
-/create-coders
-/analyze-task
-/plan-dev
-/dev
-/verify-dev
-/handoff-qc
-/qc
-/bug
-/sync-memory
-/skills
-/resume-task
-/policy-check
-/status
-/overview
-```
+[COMMAND.md](../COMMAND.md) lists every command with its owner and purpose; `.claude/commands/<name>.md` holds its contract.
+Only `/access-mode` has no effect here: use Codex's own `/permissions`.
 
 ## Safe Default
 

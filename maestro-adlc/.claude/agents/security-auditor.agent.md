@@ -96,8 +96,6 @@ Typical triggers:
 ## Referenced skills
 
 ```text
-- skill: iam
-- skill: better-auth-best-practices
 - complement: built-in /security-review skill (added advisor, not a replacement)
 ```
 

@@ -3,6 +3,7 @@ name: "performance-engineer"
 description: "Use when a task affects latency, throughput, hot paths, database access patterns, caching, bundle size, or needs a load-test/profiling strategy before Code Done/QC. Triggers: performance, latency, throughput, N+1, hot path, caching, bundle size, load test, profiling, optimize, slow query. Advisor-only — does not write application code, does not assign coders, does not mark Code Done/QC Done."
 tools: "Read, Grep, Glob, Write"
 model: "opus"
+effort: "high"
 category: "quality-security"
 ---
 
@@ -97,7 +98,7 @@ Typical triggers:
 - skill: python-performance-optimization
 - skill: go-performance
 - skill: database-optimizer
-- skill: redis-best-practices
+- skill: redis-development
 ```
 
 ## Integration & handoff
