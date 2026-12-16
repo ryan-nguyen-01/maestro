@@ -1,8 +1,4 @@
 {
-  "framework": {
-    "version": "1.8.0",
-    "name": "maestro"
-  },
   "workflow": {
     "code_done_threshold": 0.8,
     "qc_handoff_required": true,
@@ -15,26 +11,25 @@
     "default_test_policy": "follow_project_conventions"
   },
   "memory": {
-    "memory_index_path": ".maestro/knowledge/index.yaml",
-    "project_brain_path": ".maestro/knowledge/project.yaml",
-    "service_memory_dir": ".maestro/knowledge/components",
-    "git_ignore_memory": true
+    "memory_index_path": ".workspace/knowledge/index.yaml",
+    "project_brain_path": ".workspace/knowledge/project.yaml",
+    "service_memory_dir": ".workspace/knowledge/components"
   },
   "services": {
-    "service_catalog_path": ".maestro/registry/components.yaml",
-    "agent_registry_path": ".maestro/registry/agents.yaml",
-    "test_policy_path": ".maestro/knowledge/test-policy.yaml",
-    "skill_registry_path": ".maestro/registry/skills.yaml"
+    "service_catalog_path": ".workspace/registry/components.yaml",
+    "agent_registry_path": ".workspace/registry/agents.yaml",
+    "test_policy_path": ".workspace/knowledge/test-policy.yaml",
+    "skill_registry_path": ".workspace/registry/skills.yaml"
   },
   "state": {
-    "workflow_state_path": ".maestro/runtime/workflow-state.yaml"
+    "workflow_state_path": ".workspace/local/workflow-state.yaml"
   },
   "conventions": {
-    "task_id_format": "TASK-{number}",
-    "bug_id_format": "BUG-{number}",
+    "task_id_format": "TASK-YYYYMMDD-NNN-slug",
+    "bug_id_format": "BUG-YYYYMMDD-NNN-slug",
     "commit_format": "conventional"
   },
-  "_comment_hooks": "Runtime controls via env: MAESTRO_HOOK_PROFILE=minimal|standard|strict (default standard), MAESTRO_DISABLED_HOOKS=comma,ids. scope-guard + secret-guard gate Write/Edit/MultiEdit/NotebookEdit; destructive-guard + secret-guard gate Bash. Codex runs the same scripts from .codex/hooks.json. Contract: .claude/engine/rules/17-hook-enforcement-rules.md; summary: CLAUDE.md > Hooks.",
+  "_comment_hooks": "Runtime controls via env: MAESTRO_HOOK_PROFILE=minimal|standard|strict (default standard), MAESTRO_DISABLED_HOOKS=comma,ids. scope-guard + secret-guard gate Write/Edit/MultiEdit/NotebookEdit; destructive-guard + secret-guard gate Bash. Codex runs the same scripts from .codex/hooks.json. Contract: .workspace/framework/rules/17-hook-enforcement-rules.md; summary: CLAUDE.md > Hooks.",
   "hooks": {
     "PreToolUse": [
       {
@@ -42,12 +37,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/scope-guard.py\"",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.workspace/framework/scripts/hooks/scope-guard.py\"",
             "timeout": 5
           },
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/secret-guard.py\"",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.workspace/framework/scripts/hooks/secret-guard.py\"",
             "timeout": 5
           }
         ]
@@ -57,12 +52,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/destructive-guard.py\"",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.workspace/framework/scripts/hooks/destructive-guard.py\"",
             "timeout": 5
           },
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/secret-guard.py\"",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.workspace/framework/scripts/hooks/secret-guard.py\"",
             "timeout": 5
           }
         ]

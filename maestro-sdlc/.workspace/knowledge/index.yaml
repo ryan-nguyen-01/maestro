@@ -1,0 +1,263 @@
+version: 1
+generated_at: null
+generated_by: "template seed"
+memory_epoch: 1
+memory_root: ".workspace/knowledge"
+
+purpose: "Small routing index so agents can decide which knowledge files to open without rereading the whole project knowledge base."
+
+read_policy:
+  startup:
+    - ".workspace/framework/workflow.md"
+    - ".workspace/local/workflow-state.yaml"
+    - ".workspace/knowledge/index.yaml"
+  then_read_only_if_relevant:
+    - ".workspace/knowledge/project.yaml"
+    - ".workspace/knowledge/summary.md"
+    - ".workspace/knowledge/architecture.md"
+    - ".workspace/knowledge/conventions.md"
+    - ".workspace/memory/project/common/generics.md"
+    - ".workspace/knowledge/components/<component-id>.yaml"
+    - ".workspace/memory/project/feedback/*.md"
+    - ".workspace/registry/inputs.yaml"
+  component_control_files:
+    - ".workspace/registry/components.yaml"
+    - ".workspace/registry/agents.yaml"
+    - ".workspace/knowledge/test-policy.yaml"
+    - ".workspace/registry/skills.yaml"
+    - ".workspace/config/model-routing.yaml"
+    - ".workspace/local/agent-activity.yaml"
+    - ".workspace/config/response-ui.yaml"
+  skills_policy:
+    registry: ".workspace/registry/skills.yaml"
+    rule: "Do not scan or read all of .claude/skills/**. Select candidates from the registry first, then open only selected SKILL.md files and direct references."
+  user_inputs_root: "inputs"
+  user_inputs_index: ".workspace/registry/inputs.yaml"
+  rule: "Do not open every knowledge or memory file by default. Use task intent, impacted components, and this index first. For user-provided reference docs, open .workspace/registry/inputs.yaml first, then read only relevant files under inputs/."
+
+context_economy:
+  project_profile_source: ".workspace/knowledge/project.yaml.project_profile"
+  default_budget_files:
+    coordinator: 4
+    task_analysis: 12
+    coder_leader: 16
+    service_coder: 20
+    verification: 12
+  universal_project_archetypes:
+    - backend-api
+    - frontend-web
+    - mobile-app
+    - desktop-app
+    - cli-tool
+    - library-sdk
+    - data-pipeline
+    - ml-model
+    - infra-iac
+    - embedded-firmware
+    - docs-site
+    - docs-and-templates
+    - plugin-extension
+    - monorepo-platform
+    - workflow-framework
+  signature_scan_first:
+    rule: "Before broad source reads, inspect file tree, manifests, lockfiles, build/test config, route/API/schema files, and registered component paths."
+    skip_by_default:
+      - "node_modules"
+      - "vendor"
+      - "dist"
+      - "build"
+      - ".next"
+      - "coverage"
+      - ".git"
+      - "large generated files"
+  task_context_plan:
+    artifact: ".workspace/work/tasks/<task-id>/task-analysis.yaml.context_plan"
+    rule: "Coder Leader and service coders read the context_plan first, then expand only when listed triggers fire."
+
+commands:
+  initial_fetch: "/onboard <component-path-or-repo-root>"
+  refresh_by_rescan: "/sync-memory --scan --components <component-ids>"
+  refresh_by_files: "/sync-memory --files <paths> --components <component-ids>"
+  refresh_index_only: "/sync-memory --refresh-index"
+  partial_component_refresh: "/onboard --refresh <component-id-or-path>"
+  skill_maintenance: "/manage-skills status|audit|update|refresh-registry"
+  policy_snapshot_check: "/policy-check snapshot --root <workspace-or-snapshot>"
+  run_create_cli: "python3 .workspace/framework/scripts/agent-run.py create --summary <summary>"
+  run_checkpoint_cli: "python3 .workspace/framework/scripts/agent-run.py checkpoint --run-id <run-id> --summary <summary> --next-action <next>"
+  run_complete_cli: "python3 .workspace/framework/scripts/agent-run.py complete --run-id <run-id> --summary <summary>"
+  activity_status: "/progress"
+  activity_status_cli: "python3 .workspace/framework/scripts/status-dashboard.py --mode models"
+  activity_start_cli: "python3 .workspace/framework/scripts/agent-activity.py start --agent-id <agent> --phase <phase> --current-action <summary>"
+  activity_heartbeat_cli: "python3 .workspace/framework/scripts/agent-activity.py heartbeat --agent-id <agent> --current-action <summary>"
+  activity_complete_cli: "python3 .workspace/framework/scripts/agent-activity.py complete --agent-id <agent> --summary <summary>"
+  response_ui_cli: "python3 .workspace/framework/scripts/status-dashboard.py --mode <compact|concise|dashboard|models|json>"
+  status_artifacts_cli: "python3 .workspace/framework/scripts/status-dashboard.py --mode dashboard --write"
+  architecture_health_cli: "python3 .workspace/framework/scripts/architecture-health-check.py --strict"
+  architecture_health_report_cli: "python3 .workspace/framework/scripts/architecture-health-check.py --strict --write-report"
+
+policy_context:
+  owner: "workflow-policy"
+  goal: "Fast, deterministic policy checks without external runtimes."
+  optional_deterministic_helper: ".workspace/framework/scripts/architecture-health-check.py is allowed for CI/local drift checks, but workflow-policy must not depend on it."
+  no_runtime_dependencies:
+    - "python"
+    - "node"
+    - "jq"
+    - "shell helper scripts"
+  check_types:
+    transition:
+      read:
+        - ".workspace/local/workflow-state.yaml"
+        - ".workspace/framework/workflow.md"
+        - ".workspace/framework/rules/11-approval-gates.md"
+        - ".workspace/framework/rules/12-artifact-contracts.md"
+    workspace:
+      read:
+        - ".workspace/local/workflow-state.yaml"
+        - ".workspace/knowledge/project.yaml"
+        - ".workspace/registry/components.yaml"
+        - ".workspace/registry/agents.yaml"
+        - ".workspace/config/model-routing.yaml"
+        - ".workspace/local/agent-activity.yaml"
+        - ".workspace/config/response-ui.yaml"
+    snapshot:
+      read:
+        - "<root>/.workspace/local/workflow-state.yaml"
+        - "<root>/.workspace/knowledge/project.yaml"
+        - "<root>/.workspace/registry/components.yaml"
+        - "<root>/.workspace/registry/agents.yaml"
+        - "<root>/.workspace/config/model-routing.yaml"
+        - "<root>/.workspace/local/agent-activity.yaml"
+        - "<root>/.workspace/config/response-ui.yaml"
+        - "<root>/.workspace/work/tasks/<active-or-parallel-task-id>/task.yaml"
+        - "<root>/.workspace/work/tasks/<active-or-parallel-task-id>/task-updates.yaml"
+        - "<root>/.workspace/work/tasks/<active-or-parallel-task-id>/task-analysis.yaml"
+      rule: "If <root>/services is absent or empty, set services_available=false and validate recorded artifacts only."
+    task:
+      read:
+        - ".workspace/work/tasks/<task-id>/task.yaml"
+        - ".workspace/work/tasks/<task-id>/task-updates.yaml"
+        - ".workspace/work/tasks/<task-id>/task-analysis.yaml"
+        - ".workspace/work/tasks/<task-id>/service-assignments.yaml"
+        - ".workspace/work/tasks/<task-id>/coder-results.yaml"
+        - ".workspace/work/tasks/<task-id>/dev-verification.yaml"
+        - ".workspace/work/tasks/<task-id>/qc-test-results.yaml"
+      rule: "Open only artifacts required by task state and task.yaml manifest."
+  output_template: ".workspace/framework/templates/policy-check-report.template.yaml"
+
+documents:
+  - path: ".workspace/knowledge/project.yaml"
+    role: "project_brain"
+    scope: "project"
+    tags: ["architecture", "policies", "memory-rules", "workflow"]
+    service_ids: []
+    read_when: ["routing", "onboarding", "planning", "memory-update"]
+  - path: ".workspace/knowledge/summary.md"
+    role: "human_summary"
+    scope: "project"
+    tags: ["summary"]
+    service_ids: []
+    read_when: ["quick-orientation", "status"]
+  - path: ".workspace/config/model-routing.yaml"
+    role: "model_routing_policy"
+    scope: "project"
+    tags: ["models", "routing", "cost", "observability"]
+    service_ids: []
+    read_when: ["routing", "status", "agent-dispatch", "policy-check"]
+  - path: ".workspace/local/agent-activity.yaml"
+    role: "agent_activity_dashboard"
+    scope: "project"
+    tags: ["status", "telemetry", "activity"]
+    service_ids: []
+    read_when: ["status", "routing", "handoff", "long-running-work"]
+  - path: ".workspace/config/response-ui.yaml"
+    role: "response_ui_contract"
+    scope: "project"
+    tags: ["status", "responses", "ui", "format", "tool-entrypoints"]
+    service_ids: []
+    read_when: ["status", "final-response", "review", "tool-entrypoint-sync"]
+  - path: ".workspace/local/reports/status.md"
+    role: "generated_status_artifact"
+    scope: "project"
+    tags: ["status", "dashboard", "generated"]
+    service_ids: []
+    read_when: ["status", "human-dashboard"]
+  - path: ".workspace/local/reports/status.html"
+    role: "generated_status_dashboard"
+    scope: "project"
+    tags: ["status", "dashboard", "generated", "html"]
+    service_ids: []
+    read_when: ["status", "human-dashboard"]
+  - path: ".workspace/local/reports/architecture-health-report.json"
+    role: "generated_architecture_health_report"
+    scope: "project"
+    tags: ["health", "drift", "generated", "ci"]
+    service_ids: []
+    read_when: ["policy-check", "framework-maintenance", "release-readiness"]
+  - path: ".workspace/local/reports/architecture-health-report.md"
+    role: "generated_architecture_health_summary"
+    scope: "project"
+    tags: ["health", "drift", "generated", "human-summary"]
+    service_ids: []
+    read_when: ["policy-check", "framework-maintenance", "release-readiness"]
+  - path: ".workspace/knowledge/architecture.md"
+    role: "architecture_notes"
+    scope: "project"
+    tags: ["architecture", "flows"]
+    service_ids: []
+    read_when: ["task-analysis", "architecture-review", "planning", "cross-service-impact"]
+  - path: ".workspace/knowledge/conventions.md"
+    role: "coding_conventions"
+    scope: "project"
+    tags: ["conventions", "style", "reuse"]
+    service_ids: []
+    read_when: ["planning", "coding", "review"]
+  - path: ".workspace/memory/project/common/generics.md"
+    role: "reusable_asset_index"
+    scope: "project"
+    tags: ["reuse", "shared-assets"]
+    service_ids: []
+    read_when: ["before-creating-helper", "coding", "review"]
+  - path: ".workspace/knowledge/environments.md"
+    role: "environment_notes"
+    scope: "project"
+    tags: ["environment", "verification", "qc"]
+    service_ids: []
+    read_when: ["dev-verification", "qc"]
+  - path: ".workspace/memory/project/feedback/patterns.md"
+    role: "positive_feedback_patterns"
+    scope: "project"
+    tags: ["feedback", "patterns", "docs", "language", "style-guide"]
+    service_ids: []
+    read_when: ["task-analysis", "planning", "coding", "dev-verification", "bug-routing", "memory-update", "docs-update", "response-writing"]
+  - path: ".workspace/memory/project/feedback/anti-patterns.md"
+    role: "negative_feedback_patterns"
+    scope: "project"
+    tags: ["feedback", "anti-patterns", "docs", "language"]
+    service_ids: []
+    read_when: ["task-analysis", "planning", "coding", "dev-verification", "bug-routing", "memory-update", "docs-update", "response-writing"]
+
+component_knowledge:
+  directory: ".workspace/knowledge/components"
+  pattern: ".workspace/knowledge/components/<component-id>.yaml"
+  read_when:
+    - "A task impacts that component."
+    - "Coder Leader assigns that component."
+    - "Agent Factory creates or updates that component coder."
+
+component_control:
+  registry: ".workspace/registry/components.yaml"
+  agent_registry: ".workspace/registry/agents.yaml"
+  test_policy: ".workspace/knowledge/test-policy.yaml"
+  skill_registry: ".workspace/registry/skills.yaml"
+  rule: "Use these files to find where coding is allowed; do not treat them as durable project brain."
+
+staleness:
+  stale_if:
+    - "project.yaml freshness.stale is true."
+    - "memory_epoch differs between index.yaml and project.yaml."
+    - "A component path changed but .workspace/registry/components.yaml was not updated."
+    - "A durable decision was made but /sync-memory was not run."
+  recovery:
+    - "Run /sync-memory --changed <paths> for known changes."
+    - "Run /onboard --refresh <component-id> when component boundaries, stack, or tests changed."

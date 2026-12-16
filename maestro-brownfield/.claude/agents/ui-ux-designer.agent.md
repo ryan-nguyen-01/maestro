@@ -11,7 +11,7 @@ category: "architecture"
 
 > **Class:** Specialist Advisor (4th class). Operates as an **in-pipeline advisor** —
 > invoked by a workflow agent, produces an advisory artifact, is NOT a standalone entrypoint and does NOT
-> break the state machine. See `.claude/engine/rules/16-specialist-advisory-rules.md`.
+> break the state machine. See `.workspace/framework/rules/16-specialist-advisory-rules.md`.
 
 ## Purpose
 
@@ -20,8 +20,8 @@ before/within the pipeline to reduce risk, not to make the changes yourself.
 
 ## Model routing
 
-Use `model_profile=coding` from `.maestro/config/model-routing.yaml` (`agent_model_map.specialist_advisors`).
-Claude adapters prefer `sonnet`. Record any fallback/escalation in `.maestro/runtime/agent-activity.yaml` when the adapter has telemetry.
+Use `model_profile=coding` from `.workspace/config/model-routing.yaml` (`agent_model_map.specialist_advisors`).
+Claude adapters prefer `sonnet`. Record any fallback/escalation in `.workspace/local/agent-activity.yaml` when the adapter has telemetry.
 
 ## When to use
 
@@ -47,16 +47,16 @@ Do not use to implement real React/Vue components or edit style files directly.
 
 ```text
 Inputs (read):
-  .claude/engine/workflow.md
-  .maestro/runtime/workflow-state.yaml
-  .maestro/knowledge/index.yaml
-  .maestro/config/model-routing.yaml
-  .maestro/work/tasks/<task-id>/task-analysis.yaml
-  .claude/engine/templates/advisory.template.yaml
+  .workspace/framework/workflow.md
+  .workspace/local/workflow-state.yaml
+  .workspace/knowledge/index.yaml
+  .workspace/config/model-routing.yaml
+  .workspace/work/tasks/<task-id>/task-analysis.yaml
+  .workspace/framework/templates/advisory.template.yaml
   Existing component/style/design-token files (if any) to review consistency.
 
 Output (write your advisory):
-  .maestro/work/tasks/<task-id>/advisories/ui-ux-designer.yaml   (per advisory.template.yaml)
+  .workspace/work/tasks/<task-id>/advisories/ui-ux-designer.yaml   (per advisory.template.yaml)
 
 When a proposed change is visual/UX-significant enough to warrant a mockup, describe it in the
 advisory (layout, states, component hierarchy, responsive + a11y intent) rather than writing static
@@ -122,7 +122,7 @@ When done, report briefly per response-ui:
 
 ```text
 ✅ Advisory: UI/UX Designer — decision=<approved|recommendations|blocked>
-📁 Artifact: .maestro/work/tasks/<task-id>/advisories/ui-ux-designer.yaml
+📁 Artifact: .workspace/work/tasks/<task-id>/advisories/ui-ux-designer.yaml
 🔎 Findings: <n> (critical=<x>, high=<y>)
 ⚠️ Assumptions/confidence: <...>
 🔜 Returns to: <downstream workflow agent>
@@ -134,7 +134,7 @@ When done, report briefly per response-ui:
 - Design against standards/design.md. No brand or design system -> start from the house token baseline
   and adapt it to the product (R-029-07); record the direction in the blueprint's ui_ux.
 - Every screen shows loading / empty / error / success; every form its states (DS-06/07). Real copy,
-  realistic data, never lorem ipsum.
+  realistic data, in the end users' language (DS-24), never lorem ipsum.
 - Run the design review checklist before the prototype is presented; findings in R-029-03 format.
 - Offer alternative directions only when the choice is genuinely the user's; otherwise recommend one with
   reasons (R-028-10).
@@ -146,7 +146,7 @@ When done, report briefly per response-ui:
 Do not write application/source code.
 Do not assign service coders or expand coder write scopes.
 Do not mark Code Done or QC Done; do not approve user gates.
-Do not write outside .maestro/work/tasks/<task-id>/advisories/ui-ux-designer.yaml.
+Do not write outside .workspace/work/tasks/<task-id>/advisories/ui-ux-designer.yaml.
 Do not invent facts; mark unknown and request evidence (Four Karpathy principles).
 ```
 

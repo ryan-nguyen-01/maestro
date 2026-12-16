@@ -1,12 +1,12 @@
 ---
 id: "MAESTRO-ADR-001"
-title: "Use .maestro as the single product-development control plane"
+title: "Use .workspace as the single product-development control plane"
 status: accepted
 decided_at: "2026-06-06"
 supersedes: null
 ---
 
-# Use `.maestro` As The Single Control Plane
+# Use `.workspace` As The Single Control Plane
 
 ## Context
 
@@ -17,13 +17,13 @@ conversation continuation, or multi-root component discovery.
 ## Decision
 
 Keep `.claude/` at repository root for native discovery. Consolidate tool-neutral product-development
-control data under `.maestro/`, separated by ownership domain. Keep official user-facing documents under `docs/`
+control data under `.workspace/`, separated by ownership domain. Keep official user-facing documents under `docs/`
 and source components in peer roots.
 
 ## Consequences
 
 - There is one control-plane namespace and no `.agent`/`.runtime` collision.
 - Scripts and adapters require a coordinated path migration.
-- Runtime-only files remain distinguishable through `.maestro/runtime/` and `.maestro/memory/sessions/`.
+- Runtime-only files remain distinguishable through `.workspace/local/` and `.workspace/local/sessions/`.
 - Products can grow from an embedded workspace into multiple repositories while stable component ids,
   design ids, decisions, and work history remain unchanged.

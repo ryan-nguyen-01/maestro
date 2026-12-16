@@ -1,5 +1,5 @@
 # Asset provenance manifest — one entry per file under assets/ (except this file and README.md).
-# Checked by: python3 scripts/asset-check.py   (template: .claude/engine/templates/asset-manifest.template.yaml)
+# Checked by: python3 .workspace/framework/scripts/asset-check.py   (template: .workspace/framework/templates/asset-manifest.template.yaml)
 schema_version: "1.0"
 allowed_licenses: ["original", "CC0-1.0", "CC-BY-4.0", "OFL-1.1", "MIT", "purchased-commercial"]
 assets: []

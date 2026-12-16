@@ -1,0 +1,13 @@
+name: maestro-sdlc
+display_name: "Maestro SDLC"
+purpose: "Classic software delivery: web, mobile, API products built greenfield through the full BA -> design -> UI/UX -> code -> QC pipeline."
+methodology_default: spec-driven-development
+execution_mode_default: assisted
+version: 3.0.0
+skills: 233
+structure: ['component-roots', 'deliverables', 'design-decision', 'docs-delivery', 'docs-experience', 'docs-operations', 'inputs', 'observability', 'work-program']
+pruned_groups: ['docs-enterprise', 'governance']
+content_digest: sha256:b3e8887955009c3e6c92b262efd06bfda4e3516ded1c87ef9959aa3056df5015
+generated_at: "2026-12-16T09:40:08+00:00"
+source: maestro platform (packs/sdlc/)
+note: "In the maestro repository this folder is generated: change platform/ and rebuild. Your own copy is yours."

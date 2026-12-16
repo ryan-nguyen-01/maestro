@@ -1,0 +1,70 @@
+name: maestro-gdlc
+display_name: "Maestro GDLC"
+output: "../maestro-gdlc"
+purpose: "Game Development Lifecycle: an AI game studio that turns ideas into original, polished, playable games — concept gate, fun gate, vertical-slice craft gate, and a playtest gate before done."
+role: "a multi-agent game studio (idea -> concept -> prototype -> vertical slice -> playtest -> release)"
+structure: [deliverables, docs-delivery, docs-experience, design-decision, observability, work-program]
+methodology_default: "playtest-driven-game-dev"
+execution_mode_default: "assisted"   # machine default in methodology.yaml; scope-guard reads it
+entry_docs: shared
+
+skills:
+  categories: [project, workflow, knowledge-patch, data-ai, testing, database, frontend, backend, meta-process]
+  include: []
+  exclude: [developing-genkit-dart, playwright-best-practices, firebase-firestore-enterprise-native-mode,
+            firebase-firestore-standard, neon-postgres, supabase, storefront-best-practices, aspnet-core,
+            celery-expert, email-ops, go-documentation, go-naming, java-architect, loom-event-driven,
+            messages-ops, microservices, nodejs-backend-patterns, rest-api-django, spring-boot-engineer,
+            unified-notifications-ops]
+
+remove:
+  - ".claude/commands/evals.md"   # a game has the playtest gate instead
+
+profile: |
+  ## Variant Profile: GDLC (Game Development Lifecycle)
+
+  This workspace is a **game studio**: it turns an idea into an original, polished, playable game. The
+  studio's promise is *fun first, feel always, original everywhere*. Defaults:
+
+  ```text
+  - FULL COMPLIANCE: all engine rules apply with no exemptions. Fast-track NEVER skips the playtest
+    gate. Identity must be answered exactly per the Identity section.
+  - LAYOUT (game-native): game/ (client, optional server, shared sim core), assets/ (every file in
+    assets/MANIFEST.yaml), tools/ (in-house generators/editors), playtests/ (the PLAYTEST GATE),
+    tests/, docs/game-design/ (pitch, GDD, art bible, motion bible, levels, economy, narrative).
+  - Methodology: playtest-driven-game-dev (.workspace/framework/methodologies/playtest-driven-game-dev.md).
+    Claims that something is "fun", "feels good", or "works" need playtest evidence, not a demo.
+  - MILESTONES (each one runs the normal pipeline; each ends at a gate the user approves):
+      0 IDEATE          /ideate: 5-10 concept cards (verb x twist x theme x feeling) + quick research
+      1 CONCEPT GATE    pitch: hook, 3 pillars, core loop (30s/5min/session), audience, scope,
+                        engine choice, ORIGINALITY CHECK (GS-01), art + motion direction samples
+      2 FUN GATE        greybox prototype of the core loop only; playtest says the loop is fun or the
+                        concept pivots/dies (kill criteria written BEFORE building)
+      3 SLICE GATE      vertical slice: one level at final quality — art bible, motion bible, juice
+                        pass (/feel), audio, UI, a11y basics; craft review against standards/game.md
+      4 CONTENT         alpha → beta: levels, progression, balance, save, options, onboarding (FTUE)
+      5 SHIP GATE       full playtest gate + performance budget + asset provenance + store/build ready
+  - ORIGINAL BY DEFAULT (GS-01, GS-09): never recreate an existing game's name, characters, art, music,
+    levels, or look — even renamed. Genres and mechanics are shared language; expression must be new.
+    Every asset has provenance in assets/MANIFEST.yaml (.workspace/framework/scripts/asset-check.py).
+  - SIGNATURE LOOK & MOTION (GS-02, GS-03): each game gets its own art bible and motion bible — palette
+    (.workspace/framework/scripts/palette.py), shape language, motion tokens, 2-3 signature moves. No default engine UI,
+    default fonts, or stock tween curves left in a shipped screen.
+  - JUICE IS A GATE (GS-04): every player action has immediate feedback (visual + audio, haptic where
+    available); feel is tuned with numbers recorded in the motion bible, not by taste alone.
+  - GAME-SPECIFIC RISKS (each is a gate, not a hope):
+      FUN: build the smallest playable loop first; menus, meta, and content wait for the FUN GATE.
+      SCOPE: one core verb done brilliantly beats ten verbs done badly; scope cuts are recorded.
+      PERFORMANCE: 60 fps (or the stated target) on the declared min device; frame budget per system.
+      DETERMINISM: one seeded RNG + fixed-timestep sim so bugs replay and bots can test.
+      ACCESSIBILITY: remapping, readable text, colour-independent cues, reduced-motion, difficulty
+        assists — designed in, not bolted on (GS-08).
+      ETHICS: no dark patterns, no pay-to-win, no loot boxes aimed at minors; AI-generated content that
+        players see/hear is disclosed (store rules) and human-edited.
+  - Specialists to lean on: game-director (creative authority at every gate), game-designer,
+    game-feel-designer, art-director, motion-designer, audio-designer, game-ui-designer,
+    playtest-analyst, engine-architect; level/economy/narrative/AI/multiplayer/tech-art as needed.
+  - Never fabricate playtest numbers; record build + participants/bots + metric + value with evidence.
+  - House style for games: .workspace/framework/standards/game.md (GS) is the primary standard on top of
+    code/design/architecture/writing; game-director and art-director review against it (R-029).
+  ```

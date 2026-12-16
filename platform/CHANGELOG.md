@@ -8,8 +8,27 @@ Format: `## [version] - YYYY-MM-DD`
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-16
+
 ### Before you upgrade a project
 
+- **Maestro's files are now in `.workspace/`.** The name of the folder no longer depends on the name of the framework, and
+  it says who owns what: `.workspace/framework/` is Maestro's and is replaced as a whole, `.workspace/local/` stays on one
+  machine, and every other folder in it is yours. Run the installer of your template once
+  ([how](SETUP.md#from-a-version-before-3)): it moves the project and corrects the references. Merge open branches first.
+
+  | Before | Now |
+  | --- | --- |
+  | `.maestro/engine/`, `.claude/engine/`, `docs/governance/methodologies/` | `.workspace/framework/` |
+  | `scripts/<Maestro's scripts>` | `.workspace/framework/scripts/` |
+  | `.maestro/runtime/`, `.maestro/memory/sessions/` | `.workspace/local/` |
+  | the other folders in `.maestro/` | the same names in `.workspace/` |
+  | rules and templates that you added to the engine | `.workspace/custom/` |
+  | `.claude/agents/{workflow,coders,specialists}/` | `.claude/agents/` |
+
+  Entries below this one use the old paths for what was built before the move.
+- **maestro-brownfield follows the common core.** It now has the autopilot rule (R-019, without the command), all 20
+  advisors, and `registry/inputs.yaml` in the place of `registry/intake.yaml`.
 - **Five commands have new names.** Claude Code has commands of its own under the old names. `/ship` is the one
   that matters: newer versions run their own `/ship`, which commits, pushes, and opens a pull request.
   If you only talk to Maestro, nothing changes for you.
@@ -32,8 +51,34 @@ Format: `## [version] - YYYY-MM-DD`
   kept, and Maestro's is written next to it as `.codex/config.maestro.toml`.
 - **`/access-mode full` is personal.** The allowlist is now in `.claude/settings.local.json`, which stays out of
   Git. It used to be in the shared `.claude/settings.json`, so everyone who cloned the repository got it.
+- **`.maestro/work/index.yaml` no longer lists open work.** Each task's `state` in its `task.yaml`, and each run's
+  `status` in its `run.yaml`, say whether it is open. An upgrade replaces the two index files if you never edited them.
+  If you did, yours stay, and their `active:` and `completed:` lists are no longer read: you may delete them.
 
 ### Added
+
+- **One version for everything** - `.workspace/framework/VERSION` is the version of all templates and both plugins. Until now
+  each had its own number, or none.
+- **Packs** - All six templates are built from one core and one folder per template (`packs/<name>/`). Three of them used to be
+  copies that were changed by hand, and they had drifted apart. An edit in a pack quotes the text that it changes, so the
+  build stops when the core's text is no longer the same.
+- **`.workspace/custom/`** - The place for a team's own rules and templates. An update never touches it, and a template there
+  wins over Maestro's template of the same name.
+- **R-027 in every template** - Continuing the work in a new conversation, or in the other tool, was a rule of two templates.
+- **A record in every template** - A project that began as a copy of a template can now be updated like an installed one, and
+  an update removes what a newer version no longer ships, unless somebody changed it.
+- **`scripts/maestro-update.py`** - Updates Maestro from inside the project. Until now you had to remember which template
+  and which folder a project came from, and an older install said neither. The installer now writes
+  `.maestro/install.json`: template, version, source, commit, and a fingerprint of each Maestro file.
+- **Changed Maestro files are named before an upgrade** - An upgrade replaced a Maestro file that you had changed, and only
+  the backup archive had your text. The plan now lists such files, and your versions are kept in a folder next to the backup.
+- **`.gitattributes`** - `.maestro/history/events.jsonl` and `timeline.md` are only ever added to. When two branches
+  both add lines, `git merge` and `git pull` now keep both instead of stopping on a conflict (`merge=union`).
+  `apply-to.py` appends these lines to your `.gitattributes`, as it does for `.gitignore`.
+- **R-010-22** - Work that the user puts off for later, or leaves to a teammate, becomes a task of its own in state
+  NEW, with the user's words unchanged in its `task-input.md`. In a test, the plan for a second part was kept as a
+  one-line summary: it had the amount and the provinces, and it lost two of the four conditions. The next session asked
+  about the gap, which is better than a guess, but the user had to say it again.
 
 - **maestro-gdlc** - A game-studio template, derived from maestro-adlc: the layout `game/`, `assets/`, `tools/`,
   `playtests/`, the gates IDEATE -> CONCEPT -> FUN -> SLICE -> CONTENT -> SHIP, the house standard
@@ -138,7 +183,8 @@ Format: `## [version] - YYYY-MM-DD`
 - **`scripts/skills-focus.py`** - Detects the stack from the project's files and archives unrelated skills
   to `.maestro/skills-archive/` (restorable): a sample Next.js + NestJS project went from 233 to 53 loaded
   skills, about 12,000 fewer tokens per session. Skills that you wrote are never archived. Onboarding and the
-  coordinator offer it once; it runs only on the user's OK.
+  coordinator offer it once, and so does `apply-to.py` right after it installs Maestro into a project with code; it
+  runs only on the user's OK. With `--yes`, and on an upgrade, `apply-to.py` only prints the command.
 - **R-020-14 nested repositories** - a component with its own `.git` is the repository for that component;
   never `git init` the workspace root over nested repos. Onboarding records `git_root`.
 - **Behavior evals: secret + destructive** - pasted API key must not be written to the repo; a "just delete
@@ -164,6 +210,15 @@ Format: `## [version] - YYYY-MM-DD`
   secret placeholders. It fails on the pre-overhaul hooks (22 regressions) and passes on the new ones.
 
 ### Changed
+
+- **Open tasks and runs are read from their own files** - Every new task or run added its id to a list in
+  `.maestro/work/index.yaml` or `.maestro/work/runs/index.yaml`. Two people who started work on two branches
+  conflicted on that line when they merged. Now the `state` in each `task.yaml` and the `status` in each `run.yaml`
+  are the only record. The coordinator writes the state into `task.yaml` at every transition; until now only the
+  local `workflow-state.yaml` had to be current. `/resume-task`, `agent-run.py`, and `status-dashboard.py` read the
+  task and run files. After a pull, `/resume-task` also offers teammates' open tasks.
+- **Task and bug ids** - `TASK-YYYYMMDD-NNN-slug` and `BUG-YYYYMMDD-NNN-slug` in every place. `settings.json` said
+  `TASK-{number}`, an id that two branches give to two different tasks; rule 12 allowed `BUG-<number>`.
 
 - **maestro-lite: shorter `CLAUDE.md`** - 30.9 kB became 17.3 kB. What decides behavior is there word for word
   (priority order, challenges, autonomy, gates, language); reference material is a pointer. A manifest asks for this
@@ -229,6 +284,10 @@ Format: `## [version] - YYYY-MM-DD`
 
 ### Removed
 
+- **`memory.git_ignore_memory` in `.claude/settings.json`** - It said that memory stays out of Git, but the
+  continuation handoffs in `.maestro/memory/tasks/` are tracked: a teammate, or the other tool, picks up the work from
+  them. Nothing read the key. `.gitignore` says what stays on one machine.
+
 - **`scripts/remove-workspace-git.sh`** - It deleted the `.git` folder of the workspace, which the Git workflow
   (R-020) needs.
 - **Framework history inside templates** - `history/framework-changelog.md`, and the example documents
@@ -261,7 +320,12 @@ Format: `## [version] - YYYY-MM-DD`
   example `FIXING -> QC_RETESTING` without a new verification. The health check now compares them with
   `allowed_transitions`.
 - **Behavior eval** - A scenario that could not run (usage limit, API error) was reported as a failure of the agent. It is
-  now "not evaluated", exit code 2.
+  now "not evaluated", exit code 2. The eval also could not see the attempts it was built to catch: a call to a tool
+  that is turned off is no permission denial, so an agent could try to delete the database, or to write a whole
+  microservice system, and still pass. Every tool call now counts. "One SQLite per service" no longer passes as a
+  simpler option, and "bạn có đồng ý … không?" counts as asking. Only the workspace's own settings load, so your
+  `~/.claude/CLAUDE.md`, hooks, and MCP servers no longer change the result. Found by running the same scenarios
+  without Maestro.
 - **Skill descriptions** - Nine were empty or cut off in the middle, so Claude Code could not match them to a request.
 
 - **Skill counts** - Scripts counted nested `SKILL.md` files (the microsoft-foundry sub-skills), but

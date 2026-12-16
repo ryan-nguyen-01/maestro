@@ -1,0 +1,30 @@
+{
+  "counts": {
+    "agents": 51,
+    "skills": 192,
+    "rules": 31,
+    "templates": 74,
+    "commands": 26
+  },
+  "specialists": 35,
+  "built_in_coders": [
+    "coder-assets",
+    "coder-data",
+    "coder-database",
+    "coder-infra"
+  ],
+  "plugin": false,
+  "claude_imports_agents": true,
+  "required_paths": [
+    ".workspace/observability/index.yaml",
+    ".workspace/design/index.yaml",
+    ".workspace/decision/index.yaml",
+    "assets/README.md",
+    "deliverables/README.md",
+    "docs/README.md",
+    "game/README.md",
+    "playtests/README.md",
+    "tests/README.md",
+    "tools/README.md"
+  ]
+}

@@ -9,7 +9,7 @@ argument-hint: "[status|branch <task-id>|commit|sync|pr|release <version>]"
 
 Run the Maestro Git-flow workflow: branch, commit, sync, and PR with the right policy. Local commits
 are automatic/free; anything outward-facing (push, PR, merge to shared branches, tags) needs explicit
-user approval. Full contract: `.claude/engine/rules/20-git-workflow-rules.md`.
+user approval. Full contract: `.workspace/framework/rules/20-git-workflow-rules.md`.
 
 ## Responsible agent
 

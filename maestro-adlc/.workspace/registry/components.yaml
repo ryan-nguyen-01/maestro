@@ -1,0 +1,29 @@
+schema_version: "2.0"
+role: "component-registry"
+generated_at: null
+generated_by: null
+status: "needs_onboarding"
+
+discovery:
+  source_of_truth: true
+  scan_roots:
+    - path: "agents"
+      kinds: ["agent"]
+    - path: "evals"
+      kinds: ["eval-suite"]
+    - path: "app"
+      kinds: ["application", "service", "worker", "gateway"]
+    - path: "tests"
+      kinds: ["test-suite"]
+
+  fallback_rule: "Scan roots only during onboarding or registry repair. Runtime agents read this registry first."
+
+naming:
+  source: ".workspace/project.yaml"
+  service_pattern: "{project}-{capability}-service"
+  application_pattern: "{project}-{channel}-app"
+  package_pattern: "{project}-{capability}"
+  design_system_pattern: "{project}-design-system"
+
+components: []
+agent_candidates: []

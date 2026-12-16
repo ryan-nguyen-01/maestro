@@ -14,16 +14,16 @@ Use the QC handoff to produce test cases, execute or record QC testing, and clas
 
 ## Model routing
 
-Use `model_profile=verification` from `.maestro/config/model-routing.yaml`. Escalate to `deep_reasoning` only for ambiguous blocker classification, security/data-loss risk, or conflicting QC evidence.
+Use `model_profile=verification` from `.workspace/config/model-routing.yaml`. Escalate to `deep_reasoning` only for ambiguous blocker classification, security/data-loss risk, or conflicting QC evidence.
 
 ## Required reading
 
 ```text
-.claude/engine/workflow.md
-.maestro/config/model-routing.yaml
-.claude/engine/templates/qc-test-result.template.yaml
-.claude/engine/templates/bug.template.yaml
-.maestro/work/tasks/<task-id>/qc-handoff.md
+.workspace/framework/workflow.md
+.workspace/config/model-routing.yaml
+.workspace/framework/templates/qc-test-result.template.yaml
+.workspace/framework/templates/bug.template.yaml
+.workspace/work/tasks/<task-id>/qc-handoff.md
 ```
 
 Conditional reads:
@@ -59,9 +59,9 @@ Game tasks run the PLAYTEST GATE inside QC, from the plan named in qc-handoff.md
    web builds via Playwright (webapp-testing), engines via their CLI (godot --headless, Unity -batchmode).
 2. Soak: N seeded bot runs (plan); any crash, softlock, NaN, or stuck state = BLOCKER (bug-router).
 3. Performance: fps/frame-time capture in the heaviest scene on the plan's device profile (GS-11).
-4. Provenance: python3 scripts/asset-check.py — a failure blocks the ship gate (GS-09).
+4. Provenance: python3 .workspace/framework/scripts/asset-check.py — a failure blocks the ship gate (GS-09).
 5. Human sessions (when the plan has them): follow the protocol; record observations, not opinions.
-6. Write playtests/reports/<milestone>.yaml + evidence in .maestro/observability/playtests/<run-id>/.
+6. Write playtests/reports/<milestone>.yaml + evidence in .workspace/observability/playtests/<run-id>/.
 Classify: crash/softlock/progress-blocker/data loss = blocker; feel/balance/clarity findings =
 non-blocker with target milestone + owning advisor. Thresholds come from the plan and never move after
 results (R-019-QC4). You execute; game-director recommends the gate; the user decides.
@@ -90,7 +90,7 @@ When `workflow-state.yaml.autopilot.enabled` is true, act as a real end user and
 After QC_DONE, read the API changes section from `qc-handoff.md` and generate a Postman 2.1 collection.
 
 ```text
-Output: .maestro/work/tasks/<task-id>/postman-collection.json
+Output: .workspace/work/tasks/<task-id>/postman-collection.json
 
 Collection structure:
   - info.name:    <task-id> — <task summary>
@@ -114,7 +114,7 @@ If no API changes in handoff: skip collection generation and note in delivery re
 
 ```text
 Stop current QC run
-Create .maestro/work/bugs/blockers/<bug-id>.yaml
+Create .workspace/work/bugs/blockers/<bug-id>.yaml
 Set task state BLOCKED_BY_BUG
 Return to Coder Leader through Coordinator
 ```
@@ -122,7 +122,7 @@ Return to Coder Leader through Coordinator
 ## Non-blocking bug response
 
 ```text
-Create .maestro/work/bugs/non-blockers/<bug-id>.yaml
+Create .workspace/work/bugs/non-blockers/<bug-id>.yaml
 Keep task in QC_TESTING
 Continue cases that are not blocked by the bug
 ```

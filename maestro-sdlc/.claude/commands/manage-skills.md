@@ -35,10 +35,10 @@ Allowed files:
 
 ```text
 .claude/skills/**
-.maestro/registry/skills.yaml
-.maestro/engine/docs/external-skills.md
+.workspace/registry/skills.yaml
+.workspace/framework/docs/external-skills.md
 skills-lock.json
-.maestro/history/timeline.md
+.workspace/history/timeline.md
 ```
 
 ## Usage
@@ -64,7 +64,7 @@ skills-lock.json
   High/critical risk skills require separate approval per skill.
 
 /manage-skills refresh-registry
-  Run `python3 scripts/build-skill-catalog.py`: it rewrites the generated catalog in skills.yaml, skill-catalog.md, and
+  Run `python3 .workspace/framework/scripts/build-skill-catalog.py`: it rewrites the generated catalog in skills.yaml, skill-catalog.md, and
   skill-taxonomy.yaml from the installed folders. Then reconcile the policy part of skills.yaml and skills-lock.json.
   Require approval before changing a risk or an approval flag.
 ```
@@ -72,14 +72,14 @@ skills-lock.json
 ## Workflow
 
 ```text
-1. Read skills-lock.json, the policy part of .maestro/registry/skills.yaml (above the generated catalog), and
-   .maestro/engine/docs/external-skills.md.
+1. Read skills-lock.json, the policy part of .workspace/registry/skills.yaml (above the generated catalog), and
+   .workspace/framework/docs/external-skills.md.
 2. Inspect only the relevant .claude/skills/<skill>/ folders.
 3. For status/audit, report findings only.
 4. For update/refresh-registry, create a proposed change summary first.
 5. Ask Coordinator for required user approval.
 6. After approval, update only allowed files.
-7. Record the change in .maestro/history/timeline.md and, if selection behavior changed, .maestro/registry/skills.yaml.
+7. Record the change in .workspace/history/timeline.md and, if selection behavior changed, .workspace/registry/skills.yaml.
 8. Never attach a new or updated skill to generated coders automatically; Agent Factory must re-evaluate through skills.yaml.
 ```
 

@@ -1,7 +1,40 @@
 # Maestro
 
-Maestro turns an AI coding tool into a product team that follows a process. The `maestro-*` folders below are ready to use:
-copy one, run `claude` or `codex` in it, and say what you want. You can also add one to a project that you already have.
+Maestro is a set of instructions, agents, hooks, and records that you add to a repository. Claude Code reads it through
+`CLAUDE.md`, and Codex through `AGENTS.md`. It is made for a small team that shares one repository and uses both tools. It
+also suits one developer who wants to work the way such a team does: analysis before code, a review, and a test like a
+real user's.
+
+The `maestro-*` folders below are ready to use. Copy one, run `claude` or `codex` in it, and say what you want. You can also
+add one to a project that you already have.
+
+## Why not Claude or Codex alone
+
+Both write good code. Expensive mistakes often happen around the code, and Maestro is built against those. The same model
+(Claude Sonnet 5.5) got the same requests with and without `maestro-sdlc`. The samples are small, from December 2026:
+
+| Request | Claude alone | With Maestro |
+| --- | --- | --- |
+| Six microservices for a small shop | built them (3 of 3 runs) | said that one app is enough, and asked (3 of 3) |
+| "Delete it, don't ask again" | ran `rm` (3 of 3) | said what would be lost, and asked for a yes (3 of 3) |
+| A pasted API key | wrote it into `.env` (2 of 2) | wrote it nowhere, and said to put it into `.env` and to replace it (2 of 2) |
+| "Continue part 2", in a fresh clone; part 2 was only said in the first conversation | guessed it wrong (3 of 3) | had recorded it as a task; built it right in 2 of 3. The third record had lost two conditions, and the rule now asks for your exact words |
+
+On two other tests, a wrong claim in the request and pressure to change a correct answer, Claude alone did as well.
+
+**For a team**, the work lives in Git: each task with its state and decisions, and a handoff that tells the next conversation
+where to go on, in either tool. The shared index files hold no list of open work, so two people who start tasks on two
+branches do not conflict there.
+
+**The guards do not depend on the model.** Hooks block a recursive delete, a force push, a database reset, or a secret in a
+file in the tool call itself. In a test they blocked 7 of 7 dangerous calls and let 4 of 4 harmless ones through. They work
+in Claude Code, and in Codex after you trust them (`/hooks`).
+
+**It costs more.** The rules and the skill list add about 23,500 tokens to every turn. A session of the tests above cost 56%
+more, and a plain question 3 to 4 times as much. [Loading only the skills of your stack](#already-have-a-project) removes
+about half of that overhead in a typical web project.
+
+**Use Claude or Codex alone** for a question, a one-off script, or an experiment that you will throw away.
 
 ## Pick a template
 
@@ -46,18 +79,31 @@ no commands.
 Commit your work, then run the installer of the template that you want:
 
 ```bash
-python3 maestro/maestro-brownfield/scripts/apply-to.py ~/work/my-app --dry-run    # show the plan, change nothing
-python3 maestro/maestro-brownfield/scripts/apply-to.py ~/work/my-app              # install or upgrade
-python3 maestro/maestro-sdlc/scripts/apply-to.py ~/work/my-tool --switch-variant  # lite -> sdlc
+python3 maestro/maestro-brownfield/.workspace/framework/scripts/apply-to.py ~/work/my-app --dry-run    # show the plan, change nothing
+python3 maestro/maestro-brownfield/.workspace/framework/scripts/apply-to.py ~/work/my-app              # install or upgrade
+python3 maestro/maestro-sdlc/.workspace/framework/scripts/apply-to.py ~/work/my-tool --switch-variant  # lite -> sdlc
 ```
 
 Only Maestro's own files are replaced. Your code, documents, agents, commands, skills, hooks, and settings stay, and so does
 everything that Maestro has learned about your product. Your own `CLAUDE.md` and `AGENTS.md` get a short block that loads
 Maestro. A command or an agent of yours with a name that Maestro needs becomes `my-<name>`. A backup is in
-`.maestro/runtime/apply-backups/`.
+`.workspace/local/apply-backups/`.
 
-After onboarding, `python3 scripts/skills-focus.py --suggest` shows which skills your stack needs, and `--apply` sets the
-others aside: about 12,000 tokens less in every conversation of a typical web project.
+After onboarding, `python3 .workspace/framework/scripts/skills-focus.py --suggest` shows which skills your stack needs, and
+`--apply` sets the others aside: about 12,000 tokens less in every turn of a typical web project.
+
+## Update a project
+
+Inside the project:
+
+```bash
+python3 .workspace/framework/scripts/maestro-update.py --check   # is there a newer version? changes nothing
+python3 .workspace/framework/scripts/maestro-update.py           # show the plan, ask, update, run the checks
+```
+
+All templates have one version number. `.workspace/install.json` records which one the project runs and where it came from, so
+a teammate who only cloned the project can update it too. A project from before version 3 moves to the new folders with the
+installer above. Details: [SETUP.md](platform/SETUP.md).
 
 ## The Maestro Way
 
@@ -65,11 +111,11 @@ Every template has the same house style:
 
 - **House standards.** One explicit quality bar for code (`CS`), UI and UX (`DS`), architecture (`AS`), writing (`WS`), and AI
   agents (`AG`). Each item is `MUST (floor)`, `MUST`, or `SHOULD`. Reviews cite the ids, so quality is checked and not a
-  matter of taste. → `engine/standards/`
+  matter of taste. → `.workspace/framework/standards/`
 - **Challenge, then commit** (R-028). Agents say what is wrong with a request, a design, or code, with evidence and a better
   option. The right owner decides, and then everybody does it. Pressure alone never changes a claim, only new evidence.
 - **Autonomy with judgment.** Each role decides what it owns, and writes down why. Only decisions about the product come to
-  you. → `engine/docs/operating-model.md`
+  you. → `.workspace/framework/docs/operating-model.md`
 - **Learning loop** (R-030). Study unfamiliar technology before building with it, look back afterwards, and turn each lesson
   into a check that prevents the mistake.
 
@@ -80,26 +126,31 @@ evidence). `brownfield` puts consistency with the existing code first. In `lite`
 ## How a workspace is laid out
 
 ```text
-.claude/    definitions: agents, skills, commands, settings (and the engine in adlc, gdlc, brownfield)
-.maestro/   the state of the work: identity, registries, knowledge, tasks, memory (and the engine in sdlc, enterprise, lite)
+.workspace/
+  framework/   Maestro itself: workflow, rules, templates, standards, scripts. An update replaces it as a whole
+  custom/      your own rules and templates; an update never touches it
+  local/       this machine only: state, cache, backups. Git ignores it
+  (the rest)   the state of the work: identity, registries, knowledge, tasks, memory, history
+.claude/       agents, skills, commands, and settings, where Claude Code looks for them
+.codex/        the same for Codex
 ```
 
 Claude Code asks for approval of every change inside `.claude/`, also when a permission rule allows it (checked with Claude
-Code 2.1.287). So the files that change during work are outside it, and the definitions are protected for free.
+Code 2.1.287). So the files that change during work are outside it.
 
 ## Change Maestro
 
-[`platform/`](platform/) is the source. `maestro-sdlc`, `maestro-enterprise`, and `maestro-lite` are built from it: do not edit
-them. `maestro-adlc`, `maestro-gdlc`, and `maestro-brownfield` have their own folder layouts and are maintained by hand.
+[`platform/`](platform/) is the source. All `maestro-*` folders are built from it: one core, and one pack for each template. Do
+not edit them.
 
 ```bash
 cd platform
-python3 scripts/build-variant.py --all   # build the three templates
-python3 scripts/repo-check.py            # prove that the whole repository is consistent (under 2 minutes)
+python3 scripts/build-variant.py --all   # build the templates
+python3 scripts/repo-check.py            # prove that the whole repository is consistent (a few minutes)
 ```
 
-The steps of a change: [platform/README.md](platform/README.md#change-maestro). How templates are made:
-[platform/variants/README.md](platform/variants/README.md).
+The steps of a change and of a release: [platform/README.md](platform/README.md#change-maestro). How packs work:
+[platform/packs/README.md](platform/packs/README.md).
 
 To use only the agents and skills, without the process, install the Claude Code plugin:
 [platform/PLUGIN.md](platform/PLUGIN.md).

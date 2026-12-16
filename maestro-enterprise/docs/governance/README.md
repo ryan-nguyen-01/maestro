@@ -5,7 +5,7 @@ policies here.
 
 Core governance playbooks:
 
-- [Methodologies](methodologies/README.md)
-- [Industry Alignment](methodologies/industry-alignment.md)
+- [Methodologies](../../.workspace/framework/methodologies/README.md)
+- [Industry Alignment](../../.workspace/framework/methodologies/industry-alignment.md)
 - [Enterprise Agent Governance Artifacts](enterprise-agent-governance/README.md)
-- [Component Naming Standard](component-naming-standard.md)
+- [Component Naming Standard](../../.workspace/framework/component-naming-standard.md)

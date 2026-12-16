@@ -1,0 +1,5 @@
+<<<<<<< core
+    standard_id: "CS-14"           # or DS-xx / AS-xx / WS-xx / AG-xx / PC-n; missing id => taste, cannot block
+=======
+    standard_id: "CS-14"           # or DS-xx / AS-xx / WS-xx / AG-xx / GS-xx / PC-n; missing id => taste, cannot block
+>>>>>>> pack

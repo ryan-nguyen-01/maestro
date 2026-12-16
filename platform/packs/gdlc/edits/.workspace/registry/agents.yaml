@@ -1,0 +1,124 @@
+<<<<<<< core
+        - "app/**"
+        - "services/*/src/**"
+        - "services/*/app/**"
+        - "packages/*/src/**"
+        - "apps/*/src/**"
+=======
+        - "game/**"
+        - "game/*/src/**"
+        - "game/*/app/**"
+        - "packages/*/src/**"
+>>>>>>> pack
+<<<<<<< core
+        - "src/components/**"
+        - "app/**"
+=======
+        - "src/components/**"
+        - "game/**"
+>>>>>>> pack
+<<<<<<< core
+        - "services/*/src/api/**"
+        - "services/*/src/controllers/**"
+        - "packages/*/src/ui/**"
+        - "apps/*/src/**"
+=======
+        - "game/*/src/api/**"
+        - "game/*/src/controllers/**"
+        - "packages/*/src/ui/**"
+        - "game/*/src/**"
+>>>>>>> pack
+<<<<<<< core
+        - "**/seed-data/**"
+=======
+        - "**/seed-data/**"
+        - "game/*/src/content/**"
+        - "game/*/content/**"
+>>>>>>> pack
+<<<<<<< core
+        - "**/src/pages/**"
+        - "apps/*/src/**"
+=======
+        - "**/src/pages/**"
+        - "game/*/src/core/**"
+        - "game/*/src/features/**"
+        - "game/*/src/scenes/**"
+        - "game/*/src/ui/**"
+        - "game/*/src/fx/**"
+        - "game/*/src/audio/**"
+        - "game/*/src/input/**"
+        - "game/*/src/save/**"
+        - "game/*/src/platform/**"
+        - "game/*/src/main.*"
+>>>>>>> pack
+<<<<<<< core
+        - "datasets large enough to need a migration or perf-infra change"
+        - "expanding allowed_write_paths beyond this contract"
+    test_policy:
+      unit_tests_required: false
+      allow_new_test_files: false
+      manual_verification_required: true
+      dev_done_threshold: 0.80
+    handoff_required: true
+=======
+        - "datasets large enough to need a migration or perf-infra change"
+        - "expanding allowed_write_paths beyond this contract"
+    test_policy:
+      unit_tests_required: false
+      allow_new_test_files: false
+      manual_verification_required: true
+      dev_done_threshold: 0.80
+    handoff_required: true
+  - id: "coder-assets"
+    type: "cross-cutting-coder"
+    origin: "built-in"
+    scope_class: "cross-cutting"
+    model_profile: "coding"
+    model_routing_source: ".workspace/config/model-routing.yaml"
+    requires_project_onboarding: false
+    status: "active"
+    service_id: "_assets"
+    service_name: "Original Asset Generation (cross-cutting)"
+    agent_file: ".claude/agents/coder-assets.agent.md"
+    scope_file: null
+    approval:
+      required: false
+      approved_by: "framework"
+      approved_at: "2026-12-14T00:00:00+07:00"
+    permissions:
+      allowed_read_paths:
+        - "**/*"
+      allowed_write_paths:
+        - "assets/**"
+        - "tools/**"
+        - "game/*/public/assets/**"
+        - "game/*/assets/**"
+      forbidden_paths:
+        - "game/*/src/**"
+        - "game/*/scripts/**"
+        - "infra/**"
+        - "**/.env"
+        - "**/.env.*"
+        - "**/secrets/**"
+        - ".claude/**"
+        - ".workspace/framework/**"
+        - ".workspace/**"
+        - ".codex/**"
+      requires_leader_approval:
+        - "third-party or ai-assisted asset that players see or hear"
+        - "style choice not in the art bible"
+        - "assets over the README budget"
+        - "expanding allowed_write_paths beyond this contract"
+    test_policy:
+      unit_tests_required: false
+      allow_new_test_files: false
+      manual_verification_required: true
+      dev_done_threshold: 0.80
+    handoff_required: true
+>>>>>>> pack
+<<<<<<< core
+  - "coder-data owns seed/fixture/factory/mock data generation (synthetic, schema-conformant); never schema or app logic."
+=======
+  - "coder-data owns seed/fixture/factory/mock data generation and game content data tables (levels, waves, balance, dialogue); never schema or app logic."
+  - "coder-assets owns original code-generated assets in assets/ and generators in tools/ (provenance in assets/MANIFEST.yaml); never gameplay code."
+>>>>>>> pack

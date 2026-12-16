@@ -8,7 +8,7 @@ You are running the maestro `/evals` workflow command inside Codex.
 Follow `.codex/AGENTS.md` (or `AGENTS.md`) routing and the framework rules. Route every
 request through the coordinator model; do not bypass approval gates, security/secret rules,
 or the task-analysis source-edit gate. If the maestro framework files
-(`.claude/engine/`, `.maestro/registry/`, `.maestro/knowledge/`, `.maestro/work/`, `.maestro/runtime/`, `.claude/commands/evals.md`) are present, defer to them as the
+(`.workspace/framework/`, `.workspace/registry/`, `.workspace/knowledge/`, `.workspace/work/`, `.workspace/local/`, `.claude/commands/evals.md`) are present, defer to them as the
 authoritative contract — this prompt is a portable mirror.
 
 User input for this command: $ARGUMENTS
@@ -31,7 +31,7 @@ qc-runner (executes; eval-engineer designs suites; coordinator routes)
 
 ```text
 /evals run [suite|feature]    Execute suite(s) from evals/ (pin model/params; n>=3 when non-deterministic),
-                              grade per grader, record scores + failures to .maestro/observability/evals/<run-id>/.
+                              grade per grader, record scores + failures to .workspace/observability/evals/<run-id>/.
 /evals status                 Latest scores vs thresholds per suite; deltas vs previous run (regression view).
 /evals gaps                   Coverage review: features/prompts WITHOUT a suite, suites below minimum cases,
                               uncalibrated LLM-judges -> propose eval-engineer advisory.

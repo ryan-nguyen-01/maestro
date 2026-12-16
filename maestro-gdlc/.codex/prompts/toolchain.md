@@ -8,7 +8,7 @@ You are running the maestro `/toolchain` workflow command inside Codex.
 Follow `.codex/AGENTS.md` (or `AGENTS.md`) routing and the framework rules. Route every
 request through the coordinator model; do not bypass approval gates, security/secret rules,
 or the task-analysis source-edit gate. If the maestro framework files
-(`.claude/engine/`, `.maestro/registry/`, `.maestro/knowledge/`, `.maestro/work/`, `.maestro/runtime/`, `.claude/commands/toolchain.md`) are present, defer to them as the
+(`.workspace/framework/`, `.workspace/registry/`, `.workspace/knowledge/`, `.workspace/work/`, `.workspace/local/`, `.claude/commands/toolchain.md`) are present, defer to them as the
 authoritative contract — this prompt is a portable mirror.
 
 User input for this command: $ARGUMENTS
@@ -23,7 +23,7 @@ User input for this command: $ARGUMENTS
 Let agents drive real creative tools — Blender for 3D, Godot/Unity for engines, Aseprite for pixel art,
 ffmpeg/ImageMagick for media — directly (headless CLI scripts or MCP bridges), and tell the user exactly
 which tools to install for the chosen game. Catalogue and install commands:
-`.claude/engine/docs/game-toolchain.md`.
+`.workspace/framework/docs/game-toolchain.md`.
 
 ## Responsible agent
 
@@ -32,9 +32,9 @@ coordinator (advisors: engine-architect, tech-artist)
 ## Subcommands
 
 ```text
-/toolchain check         python3 scripts/toolchain-check.py — versions of every catalogued tool, missing
+/toolchain check         python3 .workspace/framework/scripts/toolchain-check.py — versions of every catalogued tool, missing
                          REQUIRED tools for this project's engine/pitch, written to
-                         .maestro/runtime/toolchain.yaml (machine-local).
+                         .workspace/local/toolchain.yaml (machine-local).
 /toolchain plan <engine> The minimal tool set for this game (engine, 2D/3D, platforms), split into
                          required / recommended / optional, with the exact install command per tool.
 /toolchain mcp           MCP bridges for live editor control (Blender, Godot, Unity): the `claude mcp add`

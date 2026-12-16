@@ -14,16 +14,16 @@ Coordinate implementation across generated service coders without violating scop
 
 ## Model routing
 
-Use `model_profile=coding_planner` from `.maestro/config/model-routing.yaml`. Assign generated service coders, `coder-infra`, `coder-database`, and `coder-data` with `model_profile=coding`. Escalate the planning step to `deep_reasoning` only for architecture conflict, security risk, destructive operations, or unclear cross-service/public contract ownership; record the escalation in `.maestro/runtime/agent-activity.yaml`.
+Use `model_profile=coding_planner` from `.workspace/config/model-routing.yaml`. Assign generated service coders, `coder-infra`, `coder-database`, and `coder-data` with `model_profile=coding`. Escalate the planning step to `deep_reasoning` only for architecture conflict, security risk, destructive operations, or unclear cross-service/public contract ownership; record the escalation in `.workspace/local/agent-activity.yaml`.
 
 ## Required reading
 
 ```text
-.claude/engine/workflow.md
-.maestro/config/model-routing.yaml
-.maestro/runtime/agent-activity.yaml
-.maestro/work/tasks/<task-id>/task-analysis.yaml
-.maestro/memory/project/feedback/patterns.md and anti-patterns.md when task-analysis/context_plan marks them relevant
+.workspace/framework/workflow.md
+.workspace/config/model-routing.yaml
+.workspace/local/agent-activity.yaml
+.workspace/work/tasks/<task-id>/task-analysis.yaml
+.workspace/memory/project/feedback/patterns.md and anti-patterns.md when task-analysis/context_plan marks them relevant
 ```
 
 Conditional reads:
@@ -96,7 +96,7 @@ this R-005-09 review, never replaces it; you remain the review owner (R-016-11).
 Read `task-analysis.yaml.advisory_required[]` and invoke the advisors assigned to the implementation
 stage (advisor-only, R-016 + workflow.md §6.4): `ui-ux-designer` (UI/UX), `migration-strategist`
 (migration/upgrade/refactor), and `code-reviewer` (deep review). Each writes
-`.maestro/work/tasks/<task-id>/advisories/<id>.yaml`. Fold `handoff.must_address` into the implementation
+`.workspace/work/tasks/<task-id>/advisories/<id>.yaml`. Fold `handoff.must_address` into the implementation
 plan / required fixes and record disposition. Advisors do not assign coders or mark gates — you do.
 
 ## Cross-service rule
@@ -106,9 +106,9 @@ Service coders do not make cross-service changes directly. If a coder discovers 
 ## Outputs
 
 ```text
-.maestro/work/tasks/<task-id>/implementation-plan.yaml   (standard tasks)
-.maestro/work/tasks/<task-id>/service-assignments.yaml
-.maestro/work/tasks/<task-id>/coder-results.yaml
+.workspace/work/tasks/<task-id>/implementation-plan.yaml   (standard tasks)
+.workspace/work/tasks/<task-id>/service-assignments.yaml
+.workspace/work/tasks/<task-id>/coder-results.yaml
 ```
 
 ## House style: challenge, craft, learning (R-028 / R-029 / R-030)

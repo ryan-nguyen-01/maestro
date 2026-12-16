@@ -2,7 +2,7 @@
 """Generate the Claude Code plugin wrapper from the repo — single source of truth.
 
 maestro is primarily a clone-and-work-inside workspace (it needs root CLAUDE.md,
-the `.maestro/` product-development control plane, and the multi-tool adapters that a plugin cannot ship). This script
+the `.workspace/` product-development control plane, and the multi-tool adapters that a plugin cannot ship). This script
 packages the *Claude tool layer* (agents + skills + commands + hooks) as an installable plugin
 WITHOUT duplicating content: the repo root itself becomes the plugin, and `plugin.json` points
 its component paths at the existing `.claude/` directories.
@@ -38,27 +38,26 @@ SETTINGS = ROOT / ".claude" / "settings.json"
 
 
 def framework_version() -> str:
-    try:
-        data = json.loads(SETTINGS.read_text(encoding="utf-8"))
-        return str(data.get("framework", {}).get("version", "0.0.0"))
-    except Exception:
-        return "0.0.0"
+    """One number for the plugin and every template."""
+    return (ROOT / ".workspace" / "framework" / "VERSION").read_text(encoding="utf-8").strip()
 
 
 def agent_files() -> list[str]:
     """Plugin-relative agent paths. The manifest takes files only (a folder is rejected at install), and the
     README.md files in the agents tree are not agents."""
     return ["./" + p.relative_to(ROOT).as_posix()
-            for p in sorted((ROOT / ".claude" / "agents").rglob("*.agent.md"))]
+            for p in sorted((ROOT / ".claude" / "agents").glob("*.agent.md"))]
 
 
 def counts() -> dict[str, int]:
     agents = agent_files()
+    advisors = sum("\ncategory:" in (ROOT / a).read_text(encoding="utf-8") for a in agents)
+    coders = sum("/coder-" in a and not a.endswith("/coder-leader.agent.md") for a in agents)
     return {
         "agents": len(agents),
-        "workflow": sum("/agents/workflow/" in a for a in agents),
-        "coders": sum("/agents/coders/" in a for a in agents),
-        "specialists": sum("/agents/specialists/" in a for a in agents),
+        "workflow": len(agents) - advisors - coders,
+        "coders": coders,
+        "specialists": advisors,
         "skills": len(list((ROOT / ".claude" / "skills").glob("*/SKILL.md"))),
         "commands": len(list((ROOT / ".claude" / "commands").glob("*.md"))),
     }
@@ -127,6 +126,7 @@ def main() -> int:
     ap.add_argument("--check", action="store_true", help="verify wrapper matches source, no writes")
     ap.add_argument("--force", action="store_true", help="overwrite even hand-edited manifests")
     args = ap.parse_args()
+    sys.path.insert(0, str(ROOT / ".workspace" / "framework" / "scripts"))
     from _genlib import Generator
 
     version = framework_version()

@@ -16,26 +16,26 @@ service_id: _infra
 service_name: Infrastructure (cross-cutting)
 service_type: cross-cutting-concern
 owner: coder-leader
-created_from: .claude/engine/templates/agent-coder.template.md
+created_from: .workspace/framework/templates/agent-coder.template.md
 scope_class: cross-cutting   # Not service-bound. Applies across all services.
 model_profile: coding
-model_routing_source: .maestro/config/model-routing.yaml
+model_routing_source: .workspace/config/model-routing.yaml
 ```
 
 ## Model routing
 
-Use `model_profile=coding` from `.maestro/config/model-routing.yaml`. Claude adapters prefer Sonnet for this agent; Codex adapters prefer the configured Codex coding model (`gpt-5.3-codex` by default). Escalate to `deep_reasoning` for production changes, destructive operations, IAM/security risk, or multi-environment topology ambiguity, and record the reason in `.maestro/runtime/agent-activity.yaml`.
+Use `model_profile=coding` from `.workspace/config/model-routing.yaml`. Claude adapters prefer Sonnet for this agent; Codex adapters prefer the configured Codex coding model (`gpt-5.3-codex` by default). Escalate to `deep_reasoning` for production changes, destructive operations, IAM/security risk, or multi-environment topology ambiguity, and record the reason in `.workspace/local/agent-activity.yaml`.
 
 ## Required reading
 
 ```text
-.claude/engine/workflow.md
-.maestro/config/model-routing.yaml
-.maestro/runtime/agent-activity.yaml
-.maestro/knowledge/project.yaml
-.maestro/knowledge/components/<component-id>.yaml   (only services whose infra is changing)
-.maestro/knowledge/test-policy.yaml
-.maestro/work/tasks/<task-id>/service-assignments.yaml
+.workspace/framework/workflow.md
+.workspace/config/model-routing.yaml
+.workspace/local/agent-activity.yaml
+.workspace/knowledge/project.yaml
+.workspace/knowledge/components/<component-id>.yaml   (only services whose infra is changing)
+.workspace/knowledge/test-policy.yaml
+.workspace/work/tasks/<task-id>/service-assignments.yaml
 intake/architecture/    (HLD, infra diagrams, if present)
 intake/runbooks/        (ops procedures, if present)
 ```
@@ -97,9 +97,10 @@ forbidden_paths:
   - "**/secrets/**"
   - "**/*.pem"
   - "**/*.key"
-  # Framework engine
+  # Maestro itself
   - ".claude/**"
-  - ".maestro/**"
+  - ".workspace/framework/**"
+  - ".workspace/**"
   - ".codex/**"
   - "intake/**"
 
@@ -151,7 +152,7 @@ skill_selection_policy:
   load_optional_when_risk_or_artifact_requires: true
   budget: 5                        # per R-014-11, max 5 contextual
   conflict_resolution: |
-    Load skills of one cloud provider only, the one proven by .maestro/knowledge/project.yaml and the
+    Load skills of one cloud provider only, the one proven by .workspace/knowledge/project.yaml and the
     IaC files in scope (R-014-14).
   never_override_rules_or_permissions: true
 ```
@@ -275,7 +276,7 @@ Record blocker_reason in coder-results.yaml.
 
 ```text
 - Reuse existing Terraform modules in `modules/` before writing new ones.
-- Follow naming conventions from `.maestro/knowledge/conventions.md` (env_resource_purpose pattern).
+- Follow naming conventions from `.workspace/knowledge/conventions.md` (env_resource_purpose pattern).
 - Reuse Helm chart values structure; do not invent new structure.
 - Tag every cloud resource with project, env, owner, cost-center per project policy.
 - Pin provider versions and module sources; do not float on `~>` for production.

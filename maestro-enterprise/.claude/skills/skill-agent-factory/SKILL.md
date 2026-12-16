@@ -45,7 +45,7 @@ Ask before expanding write scope.
 ## Stack skill injection contract
 
 When creating or updating a service coder agent, Agent Factory attaches skills in layers. The names come from
-`.maestro/registry/skills.yaml`, never from memory.
+`.workspace/registry/skills.yaml`, never from memory.
 
 ```text
 Layer 1  every coder: core_workflow_skills.required_for_every_generated_coder
@@ -66,13 +66,13 @@ memory sources, verification policy, handoff contract, and selected skill list.
 
 ## Workspace service write path rule
 
-**Deployment model:** component paths come from `.maestro/registry/components.yaml`; they may live under
+**Deployment model:** component paths come from `.workspace/registry/components.yaml`; they may live under
 apps, services, packages, infra, or tests and may be monorepo folders or independent repositories.
 
 ```text
-1. Read component.path (e.g. services/service-a) from .maestro/knowledge/components/<component-id>.yaml.
+1. Read component.path from .workspace/knowledge/components/<component-id>.yaml.
 2. Prefix all allowed_write_paths with component.path.
-   Good: services/service-a/src, services/service-a/tests
+   Good: <component.path>/src, <component.path>/tests
    Bad:  src  (ambiguous — resolves inside maestro, not the service)
 3. If component.path is empty or missing → stop, raise to Coordinator.
 4. Record the resolved paths in agents.yaml alongside the coder entry.

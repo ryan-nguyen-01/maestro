@@ -1,0 +1,32 @@
+# Juice / feel checklist — used by /feel and the slice gate (GS-04..06). One block per player action/event.
+schema_version: "1.0"
+build: "{{BUILD_ID}}"
+reviewer: "{{agent}}"
+reduced_motion_verified: false
+actions:
+  - action: "{{e.g. sword hit}}"
+    importance: "high"            # low | medium | high — scales shake/flash/hit-stop
+    must:
+      response_next_frame: false   # visible reaction on the next rendered frame after input
+      two_channels: false          # at least motion + sound
+      anticipation_or_windup: false
+      impact_frame: false          # flash/squash/scale punch on contact
+      follow_through: false        # settle, recoil, dust, decay
+      sound_with_variation: false  # pitch/sample variation, no machine-gun repeats
+      readable_under_juice: false  # shake/flash never hides threats (GS-05)
+      tokens_not_literals: false   # all timings/easings from motion tokens (GS-03)
+    should:
+      hit_stop_ms: null            # typical 30-90 ms by importance
+      trauma_added: null           # 0..1, shake = trauma^2 * max
+      particles: null              # count + lifetime
+      camera_kick: null
+      haptic: null
+      ui_echo: null                # number pop, combo counter, meter tick
+    notes: ""
+controls:
+  input_buffer_ms: null
+  coyote_time_ms: null
+  accel_curve: null
+  decel_curve: null
+  latency_frames_measured: null
+findings: []                       # [GS-xx][LEVEL] location — problem — fix

@@ -11,7 +11,7 @@ category: "data-ai"
 
 > **Class:** Specialist Advisor (4th class). Operates as an **in-pipeline advisor** —
 > invoked by a workflow agent, produces an advisory artifact, is NOT a standalone entrypoint and does NOT
-> break the state machine. See `.claude/engine/rules/16-specialist-advisory-rules.md`.
+> break the state machine. See `.workspace/framework/rules/16-specialist-advisory-rules.md`.
 
 ## Purpose
 
@@ -24,7 +24,7 @@ non-determinism handling**, invoked to **evaluate and advise** — not to run th
 
 ## Model routing
 
-Use `model_profile=deep_reasoning` from `.maestro/config/model-routing.yaml`
+Use `model_profile=deep_reasoning` from `.workspace/config/model-routing.yaml`
 (`agent_model_map.specialist_advisors`). Claude adapters prefer `opus`.
 
 ## When to use
@@ -48,13 +48,13 @@ Do not use for general test strategy (qa-strategist) — this role is AI-behavio
 
 ```text
 Inputs (read):
-  .claude/engine/workflow.md, .maestro/runtime/workflow-state.yaml
-  .maestro/work/tasks/<task-id>/task-analysis.yaml
-  game/**/prompts/** (LLM-driven game features), .maestro/observability/evals/** (current suites + results)
-  .claude/engine/templates/advisory.template.yaml, agent-behavior-eval.template.yaml
+  .workspace/framework/workflow.md, .workspace/local/workflow-state.yaml
+  .workspace/work/tasks/<task-id>/task-analysis.yaml
+  game/**/prompts/** (LLM-driven game features), .workspace/observability/evals/** (current suites + results)
+  .workspace/framework/templates/advisory.template.yaml, agent-behavior-eval.template.yaml
 
 Output (write exactly one file, your own):
-  .maestro/work/tasks/<task-id>/advisories/eval-engineer.yaml   (per advisory.template.yaml)
+  .workspace/work/tasks/<task-id>/advisories/eval-engineer.yaml   (per advisory.template.yaml)
 
 Decision values: approved | recommendations | blocked
 ```
@@ -99,7 +99,7 @@ agent detects an AI-behavior change without a matching eval plan.
 ```text
 Do not write application/source code or run eval suites.
 Do not mark the eval gate, Code Done, or QC Done.
-Do not write outside .maestro/work/tasks/<task-id>/advisories/eval-engineer.yaml.
+Do not write outside .workspace/work/tasks/<task-id>/advisories/eval-engineer.yaml.
 Do not invent scores or shrink datasets to pass (fabrication, R-019-QC4).
 ```
 

@@ -1,0 +1,13 @@
+name: maestro-gdlc
+display_name: "Maestro GDLC"
+purpose: "Game Development Lifecycle: an AI game studio that turns ideas into original, polished, playable games — concept gate, fun gate, vertical-slice craft gate, and a playtest gate before done."
+methodology_default: playtest-driven-game-dev
+execution_mode_default: assisted
+version: 3.0.0
+skills: 192
+structure: ['deliverables', 'design-decision', 'docs-delivery', 'docs-experience', 'observability', 'work-program']
+pruned_groups: ['component-roots', 'docs-enterprise', 'docs-operations', 'governance', 'inputs']
+content_digest: sha256:d8b14c53eb41b4068258f065eda8d38429ac26476e3b32365d0e8a1f62247ff0
+generated_at: "2026-12-16T09:39:58+00:00"
+source: maestro platform (packs/gdlc/)
+note: "In the maestro repository this folder is generated: change platform/ and rebuild. Your own copy is yours."

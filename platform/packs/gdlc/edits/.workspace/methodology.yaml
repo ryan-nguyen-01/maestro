@@ -1,0 +1,47 @@
+<<<<<<< core
+catalog:
+=======
+catalog:
+  playtest-driven-game-dev:
+    name: "Playtest-Driven Game Development"
+    abbreviation: "GDLC"
+    document: ".workspace/framework/methodologies/playtest-driven-game-dev.md"
+    milestones:
+      - "IDEATE"
+      - "CONCEPT_GATE"
+      - "FUN_GATE"
+      - "SLICE_GATE"
+      - "CONTENT"
+      - "SHIP_GATE"
+    gates:
+      concept: "pitch + pillars + core loop + originality check (GS-01) + art/motion direction samples; user approves"
+      fun: "greybox core loop playtested against kill criteria written before building"
+      slice: "one level at final quality; /feel craft review (GS) + playtest thresholds"
+      ship: "full /playtest gate + perf budget + .workspace/framework/scripts/asset-check.py + build/store readiness"
+    standards: ".workspace/framework/standards/game.md"
+>>>>>>> pack
+<<<<<<< core
+industry_patterns:
+=======
+industry_patterns:
+  playtest-gate:
+    maps_to:
+      - ".workspace/framework/methodologies/playtest-driven-game-dev.md"
+      - "playtests/"
+      - ".workspace/observability/playtests/"
+    use_when:
+      - "gameplay_change"
+      - "feel_or_balance_change"
+      - "fun_or_quality_claim"
+      - "milestone_gate"
+>>>>>>> pack
+<<<<<<< core
+      blueprint_gate: "Required for idea/greenfield input: propose scope (MVP vs production), architecture style (monolith vs microservices), tech stack, and features; get explicit user approval before building (R-019-0a)."
+=======
+      blueprint_gate: "Required for idea/greenfield input: the CONCEPT GATE — pitch (hook, pillars, core loop, audience), scope (jam / prototype / slice / full), engine + platforms, originality check, art + motion direction; get explicit user approval before building (R-019-0a)."
+>>>>>>> pack
+<<<<<<< core
+      done_definition: "build clean, tests pass, app smoke-runs, acceptance criteria met, zero open blockers"
+=======
+      done_definition: "build clean, tests pass, game boots and is playable start-to-finish (bot run), playtest plan thresholds met, asset-check passes, acceptance criteria met, zero open blockers"
+>>>>>>> pack

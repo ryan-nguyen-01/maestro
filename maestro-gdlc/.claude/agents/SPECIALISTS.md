@@ -1,15 +1,15 @@
 # Specialist Advisors
 
 35 domain experts (20 core + 15 game studio) operating as **in-pipeline advisors**: invoked by a workflow agent,
-producing an evidence-backed advisory artifact at `.maestro/work/tasks/<task-id>/advisories/<id>.yaml`, they do **not**
+producing an evidence-backed advisory artifact at `.workspace/work/tasks/<task-id>/advisories/<id>.yaml`, they do **not**
 write application code, do **not** assign coders, and do **not** mark Code Done/QC Done.
 
-Contract & limits: [`.claude/engine/rules/16-specialist-advisory-rules.md`](../engine/rules/16-specialist-advisory-rules.md).
-Template: [`.claude/engine/templates/agent-specialist.template.md`](../engine/templates/agent-specialist.template.md).
+Contract & limits: [`.workspace/framework/rules/16-specialist-advisory-rules.md`](../../.workspace/framework/rules/16-specialist-advisory-rules.md).
+Template: [`.workspace/framework/templates/agent-specialist.template.md`](../../.workspace/framework/templates/agent-specialist.template.md).
 
 
-Specialists are the company's senior experts ([operating-model.md](../engine/docs/operating-model.md)):
-their findings cite the house standards ([`.claude/engine/standards/`](../engine/standards/README.md),
+Specialists are the company's senior experts ([operating-model.md](../../.workspace/framework/docs/operating-model.md)):
+their findings cite the house standards ([`.workspace/framework/standards/`](../../.workspace/framework/standards/README.md),
 R-029-03) and their recommendations use the challenge shape (R-028-02) — steelman, evidence,
 alternative, recommendation — and are held under pushback unless new evidence appears (R-028-05).
 
@@ -71,4 +71,4 @@ launcher, account portal). LLM-driven NPCs use `ml-ai-architect` + `eval-enginee
 2. Or a workflow agent (coordinator/solution-architect/coder-leader/dev-verification/qc-handoff) detects a domain risk and invokes it.
 3. The specialist writes the advisory → the downstream workflow agent reads it and resolves `handoff.must_address`.
 
-Advisories **create no new state machine** — they run as a sub-step inside existing states (ANALYZED, ARCHITECTURE_REVIEWING, DEV_VERIFYING, QC). See [`.claude/engine/workflow.md`](../engine/workflow.md).
+Advisories **create no new state machine** — they run as a sub-step inside existing states (ANALYZED, ARCHITECTURE_REVIEWING, DEV_VERIFYING, QC). See [`.workspace/framework/workflow.md`](../../.workspace/framework/workflow.md).

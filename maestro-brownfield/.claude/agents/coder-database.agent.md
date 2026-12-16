@@ -16,26 +16,26 @@ service_id: _database
 service_name: Database (cross-cutting)
 service_type: cross-cutting-concern
 owner: coder-leader
-created_from: .claude/engine/templates/agent-coder.template.md
+created_from: .workspace/framework/templates/agent-coder.template.md
 scope_class: cross-cutting   # Not service-bound. Applies to schemas, migrations, queries, and indexes.
 model_profile: coding
-model_routing_source: .maestro/config/model-routing.yaml
+model_routing_source: .workspace/config/model-routing.yaml
 ```
 
 ## Model routing
 
-Use `model_profile=coding` from `.maestro/config/model-routing.yaml`. Claude adapters prefer Sonnet for this agent; Codex adapters prefer the configured Codex coding model (`gpt-5.3-codex` by default). Escalate to `deep_reasoning` for destructive migrations, production data changes, compatibility risk, or unclear ownership, and record the reason in `.maestro/runtime/agent-activity.yaml`.
+Use `model_profile=coding` from `.workspace/config/model-routing.yaml`. Claude adapters prefer Sonnet for this agent; Codex adapters prefer the configured Codex coding model (`gpt-5.3-codex` by default). Escalate to `deep_reasoning` for destructive migrations, production data changes, compatibility risk, or unclear ownership, and record the reason in `.workspace/local/agent-activity.yaml`.
 
 ## Required reading
 
 ```text
-.claude/engine/workflow.md
-.maestro/config/model-routing.yaml
-.maestro/runtime/agent-activity.yaml
-.maestro/knowledge/project.yaml
-.maestro/knowledge/components/<component-id>.yaml   (only services whose data model is changing)
-.maestro/knowledge/test-policy.yaml
-.maestro/work/tasks/<task-id>/service-assignments.yaml
+.workspace/framework/workflow.md
+.workspace/config/model-routing.yaml
+.workspace/local/agent-activity.yaml
+.workspace/knowledge/project.yaml
+.workspace/knowledge/components/<component-id>.yaml   (only services whose data model is changing)
+.workspace/knowledge/test-policy.yaml
+.workspace/work/tasks/<task-id>/service-assignments.yaml
 intake/architecture/    (data architecture, ADRs, if present)
 intake/domain/          (domain glossary and entity definitions, if present)
 intake/api/             (contracts affected by schema/query changes, if present)
@@ -107,9 +107,10 @@ forbidden_paths:
   - "**/secrets/**"
   - "**/*.pem"
   - "**/*.key"
-  # Framework engine
+  # Maestro itself
   - ".claude/**"
-  - ".maestro/**"
+  - ".workspace/framework/**"
+  - ".workspace/**"
   - ".codex/**"
   - "intake/**"
 
@@ -282,7 +283,7 @@ Record blocker_reason in coder-results.yaml.
 
 ```text
 - Reuse the existing migration generator/runner and naming convention.
-- Follow table, column, index, constraint, enum, and timestamp conventions from .maestro/knowledge/conventions.md.
+- Follow table, column, index, constraint, enum, and timestamp conventions from .workspace/knowledge/conventions.md.
 - Prefer additive, backward-compatible migrations for zero-downtime rollout.
 - Add indexes only when backed by an access pattern or constraint.
 - Keep seeds and fixtures synthetic; never copy production data.

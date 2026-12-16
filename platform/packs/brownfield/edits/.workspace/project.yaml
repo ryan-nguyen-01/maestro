@@ -1,0 +1,9 @@
+<<<<<<< core
+  applications: "apps"
+  services: "services"
+  packages: "packages"
+  infrastructure: "infra"
+  tests: "tests"
+=======
+  source: "source"           # the existing project's code: source/<component>/, its own layout kept
+>>>>>>> pack

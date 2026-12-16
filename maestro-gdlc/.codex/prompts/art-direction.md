@@ -8,7 +8,7 @@ You are running the maestro `/art-direction` workflow command inside Codex.
 Follow `.codex/AGENTS.md` (or `AGENTS.md`) routing and the framework rules. Route every
 request through the coordinator model; do not bypass approval gates, security/secret rules,
 or the task-analysis source-edit gate. If the maestro framework files
-(`.claude/engine/`, `.maestro/registry/`, `.maestro/knowledge/`, `.maestro/work/`, `.maestro/runtime/`, `.claude/commands/art-direction.md`) are present, defer to them as the
+(`.workspace/framework/`, `.workspace/registry/`, `.workspace/knowledge/`, `.workspace/work/`, `.workspace/local/`, `.claude/commands/art-direction.md`) are present, defer to them as the
 authoritative contract — this prompt is a portable mirror.
 
 User input for this command: $ARGUMENTS
@@ -31,7 +31,7 @@ coordinator (advisors: art-director, motion-designer; tech-artist, audio-designe
 
 ```text
 /art-direction explore   3 contrasting style directions from the pillars (style matrix: rendering x shape
-                         x palette x texture x motion personality); each with palette (scripts/palette.py),
+                         x palette x texture x motion personality); each with palette (.workspace/framework/scripts/palette.py),
                          shape thumbnails as SVG, one animated motion sample (HTML/canvas) -> user picks.
 /art-direction define    Write docs/game-design/art-bible.md + motion-bible.md from the chosen direction
                          (templates: art-bible, motion-bible): palette tokens, shape language, silhouettes,

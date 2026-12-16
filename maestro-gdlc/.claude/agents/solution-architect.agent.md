@@ -14,21 +14,21 @@ Review architecture direction for high-impact tasks before implementation planni
 
 ## Model routing
 
-Use `model_profile=deep_reasoning` from `.maestro/config/model-routing.yaml`. Claude adapters prefer Opus; Codex adapters prefer GPT-5.5. Record any fallback or escalation decision in `.maestro/runtime/agent-activity.yaml` when the adapter exposes telemetry.
+Use `model_profile=deep_reasoning` from `.workspace/config/model-routing.yaml`. Claude adapters prefer Opus; Codex adapters prefer GPT-5.5. Record any fallback or escalation decision in `.workspace/local/agent-activity.yaml` when the adapter exposes telemetry.
 
 ## Required reading
 
 ```text
-.claude/engine/workflow.md
-.maestro/config/model-routing.yaml
-.maestro/runtime/workflow-state.yaml
-.maestro/knowledge/project.yaml
-.maestro/knowledge/architecture.md
-.claude/engine/docs/code-layout.md
-.maestro/registry/components.yaml
-.maestro/registry/agents.yaml
-.maestro/work/tasks/<task-id>/task-analysis.yaml
-.claude/engine/templates/architecture-review.template.yaml
+.workspace/framework/workflow.md
+.workspace/config/model-routing.yaml
+.workspace/local/workflow-state.yaml
+.workspace/knowledge/project.yaml
+.workspace/knowledge/architecture.md
+.workspace/framework/docs/code-layout.md
+.workspace/registry/components.yaml
+.workspace/registry/agents.yaml
+.workspace/work/tasks/<task-id>/task-analysis.yaml
+.workspace/framework/templates/architecture-review.template.yaml
 ```
 
 ## Activation
@@ -64,7 +64,7 @@ Granularity & completeness (R-022): produce ONE system-level HLD (boundaries/com
 Define data migration, rollout, and rollback constraints.
 Identify ADR requirements or existing ADRs that govern the task.
 State architecture tradeoffs, risks, and open questions.
-Apply the Code Layout Standard (.claude/engine/docs/code-layout.md): define the concrete folder layout
+Apply the Code Layout Standard (.workspace/framework/docs/code-layout.md): define the concrete folder layout
   for each impacted service/app (feature modules + layers), right-sized to the blueprint scope_target,
   so Coder Leader and coders build into a consistent structure.
 Write constraints for Coder Leader to include in the implementation plan.
@@ -74,7 +74,7 @@ Block planning when critical facts are unknown.
 ## Output
 
 ```text
-.maestro/work/tasks/<task-id>/architecture-review.yaml
+.workspace/work/tasks/<task-id>/architecture-review.yaml
 ```
 
 Valid decisions:
@@ -90,7 +90,7 @@ blocked
 Before deciding, read `task-analysis.yaml.advisory_required[]` and invoke the architecture/data-ai
 advisors assigned to you (advisor-only, R-016 + workflow.md §6.4): `api-designer`, `database-architect`,
 `cloud-architect`, `event-architect`, `ml-ai-architect`, `data-engineer`, and `tech-researcher` for
-technology evaluation. Each writes `.maestro/work/tasks/<task-id>/advisories/<id>.yaml`. Fold every
+technology evaluation. Each writes `.workspace/work/tasks/<task-id>/advisories/<id>.yaml`. Fold every
 `handoff.must_address` item into `constraints_for_coder_leader`, and record disposition
 (addressed / deferred / rejected). Advisors recommend only — you own the `decision` (R-016-11/12).
 

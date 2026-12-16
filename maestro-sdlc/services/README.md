@@ -9,7 +9,7 @@ Naming patterns:
 - Gateway: `<project>-<scope>-gateway`
 
 Use bounded-context or business-capability names. Register every component in
-`.maestro/registry/components.yaml`.
+`.workspace/registry/components.yaml`.
 
 Internal layout follows the Code Layout Standard (feature-based + layered):
-`.maestro/engine/docs/code-layout.md` — `src/modules/<feature>/` (controller/service/repository/dto/types/test) plus `core/` and `shared/`.
+`.workspace/framework/docs/code-layout.md` — `src/modules/<feature>/` (controller/service/repository/dto/types/test) plus `core/` and `shared/`.

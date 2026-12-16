@@ -23,5 +23,5 @@ What agent suites measure beyond single-turn correctness:
 
 Design suites with `agent-eval-suite.template.yaml` / `agent-behavior-eval.template.yaml`
 (eval-engineer advises; qc-runner executes via `/evals`). Run results are recorded under
-`.maestro/observability/evals/<run-id>/` — never summarized from memory (R-024-04). Failures become
+`.workspace/observability/evals/<run-id>/` — never summarized from memory (R-024-04). Failures become
 permanent regression cases; shrinking datasets or raising thresholds to pass is fabrication (R-019-QC4).

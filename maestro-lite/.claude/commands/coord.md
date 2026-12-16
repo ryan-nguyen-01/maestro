@@ -28,7 +28,7 @@ coordinator
 ## Workflow
 
 ```text
-1. Read .maestro/engine/workflow.md.
+1. Read .workspace/framework/workflow.md.
 2. Classify target_scope and detect explicit command intents.
 3. Check Project Knowledge and Agent Registry when needed for product-component work.
 4. Validate current state transition and required artifacts.
@@ -37,7 +37,7 @@ coordinator
 8. If input is a task, route to /analyze-task.
 9. If task is analyzed but not planned, route to /plan-dev.
 10. If task is planned, route to /dev.
-11. If task is DEV_DONE, route to /handoff-qc. The canonical handoff stays inside .maestro/work/tasks/<task_id>/qc-handoff.md.
+11. If task is DEV_DONE, route to /handoff-qc. The canonical handoff stays inside .workspace/work/tasks/<task_id>/qc-handoff.md.
 12. If task is QC_READY or QC_TESTING, route to /qc.
 13. If bug exists, route to /route-bug.
 14. If task is done, route to /sync-memory.

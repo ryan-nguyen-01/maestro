@@ -8,7 +8,7 @@ You are running the maestro `/ideate` workflow command inside Codex.
 Follow `.codex/AGENTS.md` (or `AGENTS.md`) routing and the framework rules. Route every
 request through the coordinator model; do not bypass approval gates, security/secret rules,
 or the task-analysis source-edit gate. If the maestro framework files
-(`.claude/engine/`, `.maestro/registry/`, `.maestro/knowledge/`, `.maestro/work/`, `.maestro/runtime/`, `.claude/commands/ideate.md`) are present, defer to them as the
+(`.workspace/framework/`, `.workspace/registry/`, `.workspace/knowledge/`, `.workspace/work/`, `.workspace/local/`, `.claude/commands/ideate.md`) are present, defer to them as the
 authoritative contract — this prompt is a portable mirror.
 
 User input for this command: $ARGUMENTS
@@ -33,7 +33,7 @@ coordinator (advisors: game-director, game-designer, discovery-analyst; tech-res
 ```text
 1. Read the seed (user words, constraints: platform, session length, team size, deadline, audience).
 2. Generate candidates from several engines of ideas (skill: game-ideation):
-   - decks: python3 scripts/ideate.py --count 12 --seed <n> [--theme <t>] [--verb <v>]
+   - decks: python3 .workspace/framework/scripts/ideate.py --count 12 --seed <n> [--theme <t>] [--verb <v>]
    - verb-first, constraint cards, genre x unexpected-domain, mechanic inversion, "real activity as game",
      emotion-first, toy-first (a thing that is fun to poke before it has rules).
 3. Quick research per surviving card (discovery-analyst): nearest existing games (for DISTANCE, never to

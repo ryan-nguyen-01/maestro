@@ -6,7 +6,7 @@ category: workflow
 
 # Skill: Project Onboarding
 
-Use when `.maestro/knowledge/project.yaml` is missing, stale, or incomplete.
+Use when `.workspace/knowledge/project.yaml` is missing, stale, or incomplete.
 
 ## Scan order
 
@@ -26,10 +26,10 @@ Coding conventions from repeated patterns
 
 ```text
 project.yaml
-.maestro/knowledge/index.yaml
-.maestro/registry/components.yaml
-.maestro/knowledge/test-policy.yaml
-.maestro/knowledge/components/<component-id>.yaml
+.workspace/knowledge/index.yaml
+.workspace/registry/components.yaml
+.workspace/knowledge/test-policy.yaml
+.workspace/knowledge/components/<component-id>.yaml
 agent candidates requiring user approval
 ```
 
@@ -63,10 +63,10 @@ Evidence requirement:
 
 Output targets:
 
-- Structured summary in .maestro/knowledge/project.yaml under deep_project_intelligence.
-- Component-specific details in .maestro/knowledge/components/<component-id>.yaml under component_deep_intelligence.
-- Service path and coding boundary contracts in .maestro/registry/components.yaml.
-- Human-readable reusable assets in .maestro/memory/project/common/generics.md.
-- Human-readable conventions in .maestro/knowledge/conventions.md.
-- Business/technical flows in .maestro/knowledge/architecture.md.
-- Selective-read routing metadata in .maestro/knowledge/index.yaml.
+- Structured summary in .workspace/knowledge/project.yaml under deep_project_intelligence.
+- Component-specific details in .workspace/knowledge/components/<component-id>.yaml under component_deep_intelligence.
+- Service path and coding boundary contracts in .workspace/registry/components.yaml.
+- Human-readable reusable assets in .workspace/memory/project/common/generics.md.
+- Human-readable conventions in .workspace/knowledge/conventions.md.
+- Business/technical flows in .workspace/knowledge/architecture.md.
+- Selective-read routing metadata in .workspace/knowledge/index.yaml.

@@ -14,17 +14,17 @@ Create or refresh the project brain so future conversations do not rescan the re
 
 ## Model routing
 
-Use `model_profile=deep_reasoning` from `.maestro/config/model-routing.yaml`. Onboarding does broad project classification and context-economy indexing, so Claude adapters prefer Opus and Codex adapters prefer GPT-5.5 when available.
+Use `model_profile=deep_reasoning` from `.workspace/config/model-routing.yaml`. Onboarding does broad project classification and context-economy indexing, so Claude adapters prefer Opus and Codex adapters prefer GPT-5.5 when available.
 
 ## Required reading
 
 ```text
-.claude/engine/workflow.md
-.maestro/config/model-routing.yaml
-.claude/engine/templates/project.template.yaml
-.claude/engine/templates/component.template.yaml
-.claude/engine/templates/agents.template.yaml
-.maestro/knowledge/index.yaml when refreshing existing memory
+.workspace/framework/workflow.md
+.workspace/config/model-routing.yaml
+.workspace/framework/templates/project.template.yaml
+.workspace/framework/templates/component.template.yaml
+.workspace/framework/templates/agents.template.yaml
+.workspace/knowledge/index.yaml when refreshing existing memory
 ```
 
 ## Scan scope
@@ -43,7 +43,7 @@ never move/rename/edit user files without per-item approval. Output: docs/INDEX.
 ### Baselines (brownfield safety)
 
 ```text
-GIT BASELINE: before the first code task, app/ must be under git with a clean baseline commit —
+GIT BASELINE: before the first code task, the product code must be under git with a clean baseline commit —
 if not a repo, ask the user to init/commit (rollback path; R-020-09 applies).
 TEST BASELINE: run the existing test suite during onboarding and RECORD pass/fail per suite in
 test-policy/knowledge — later regressions are attributable to changes, not pre-existing failures.
@@ -69,12 +69,12 @@ User drops PRD, HLD, ADR, OpenAPI specs, domain glossary, runbooks into `docs/<c
      high   structured (yaml/json/openapi) and mtime <= 90d
      medium markdown with clear headings or mtime <= 365d
      low    older than 365d, unstructured, or in misc/
-7. Write inputs-index to .maestro/registry/inputs.yaml (path, category, summary, mtime, confidence).
+7. Write inputs-index to .workspace/registry/inputs.yaml (path, category, summary, mtime, confidence).
 ```
 
 ### Source B — registered product roots
 
-Read scan roots from `.maestro/project.yaml` and `.maestro/registry/components.yaml`:
+Read scan roots from `.workspace/project.yaml` and `.workspace/registry/components.yaml`:
 
 ```text
 agents/   the agents you build (mission, tools, prompts, memory, knowledge)
@@ -110,8 +110,8 @@ Record the result in:
 
 ```text
 project.yaml.project_profile
-.maestro/knowledge/components/<component-id>.yaml.profile
-.maestro/knowledge/index.yaml.context_economy
+.workspace/knowledge/components/<component-id>.yaml.profile
+.workspace/knowledge/index.yaml.context_economy
 ```
 
 Each archetype and boundary decision must include evidence paths and confidence. Mixed projects are normal; do not collapse a monorepo into one category if multiple archetypes are present.
@@ -154,7 +154,7 @@ If `docs/` and source code disagree (e.g. a spec says the service uses Postgres,
 
 ## Product identity (mandatory — close the loop)
 
-Onboarding is NOT complete while `.maestro/project.yaml.product` is unconfigured. Never finish silently
+Onboarding is NOT complete while `.workspace/project.yaml.product` is unconfigured. Never finish silently
 with `display_name: null`:
 
 ```text
@@ -173,13 +173,13 @@ with `display_name: null`:
 Write or update:
 
 ```text
-.maestro/knowledge/project.yaml
-.maestro/knowledge/index.yaml
-.maestro/registry/inputs.yaml          (NEW — index of docs/ files)
-.maestro/registry/components.yaml
-.maestro/knowledge/test-policy.yaml
-.maestro/knowledge/components/<component-id>.yaml
-.maestro/registry/agents.yaml with candidate agents only when not approved yet
+.workspace/knowledge/project.yaml
+.workspace/knowledge/index.yaml
+.workspace/registry/inputs.yaml          (NEW — index of docs/ files)
+.workspace/registry/components.yaml
+.workspace/knowledge/test-policy.yaml
+.workspace/knowledge/components/<component-id>.yaml
+.workspace/registry/agents.yaml with candidate agents only when not approved yet
 ```
 
 The Project Knowledge output must include:
@@ -288,13 +288,13 @@ agent_candidates:
 
 ## Multi-component workspace support
 
-**Deployment model:** product components live under the roots declared in `.maestro/project.yaml` and are
-registered in `.maestro/registry/components.yaml`. A component may be part of a monorepo or an independent repository.
+**Deployment model:** product components live under the roots declared in `.workspace/project.yaml` and are
+registered in `.workspace/registry/components.yaml`. A component may be part of a monorepo or an independent repository.
 
 ```
 maestro-adlc/
-  .claude/            ← definitions (agents, skills, commands, engine)
-  .maestro/           ← product control plane (state, knowledge, work)
+  .claude/            ← native tool layer
+  .workspace/                ← product control plane
   agents/             ← the agents you build (mission, tools, prompts, memory, knowledge)
   evals/              ← behavior eval suites (the eval gate)
   app/                ← the host application that serves/exposes the agents
@@ -302,23 +302,23 @@ maestro-adlc/
   docs/               ← product/requirements/design/quality/delivery docs
 ```
 
-Use the registered component path from `components.yaml`; agents live under `agents/`, the host app under `app/`.
+Use the registered component path; never infer a component's folder from its kind.
 
-When the user wants to add a component (`/onboard app/service-a` or just component name):
+When the user wants to add a component (`/onboard <component path>` or just component name):
 
 ```text
-1. Confirm the component folder exists (app/service-a from maestro root).
+1. Confirm the component folder exists (its path from the workspace root).
 2. Scan that directory for stack, entry points, APIs, test policy.
-3. Write the component knowledge to .maestro/knowledge/components/<component-id>.yaml.
-4. Set component.path = "app/service-a"  (relative from maestro root)
-5. Set boundaries.allowed_write_paths_for_coder using app/service-a as prefix.
-6. Add the component to project.yaml and .maestro/registry/components.yaml.
+3. Write the component knowledge to .workspace/knowledge/components/<component-id>.yaml.
+4. Set component.path to that path (relative to the workspace root)
+5. Set boundaries.allowed_write_paths_for_coder using component.path as prefix.
+6. Add the component to project.yaml and .workspace/registry/components.yaml.
 ```
 
-If the component folder does NOT exist at `app/service-name`, ask the user:
+If the component folder does NOT exist at that path, ask the user:
 
 ```
-"Folder app/service-a not found. Clone the component repository into the registered root first."
+"Folder <component path> not found. Clone the component repository into the registered root first."
 ```
 
 Never invent a path. Resolve every component from `components.yaml`; do not infer its root from its kind.
@@ -334,7 +334,7 @@ Never invent a path. Resolve every component from `components.yaml`; do not infe
 3. NESTED REPOSITORIES (R-020-14): for every component, check for its own `.git`; record it as
    `git_root` in the component registry, report it in the onboarding summary, and never `git init` the
    workspace root over nested repositories.
-4. SKILL FOCUS: when onboarding finishes, run `python3 scripts/skills-focus.py --suggest` and offer the
+4. SKILL FOCUS: when onboarding finishes, run `python3 .workspace/framework/scripts/skills-focus.py --suggest` and offer the
    result in the summary (skills kept, context saved). Apply it only after the user agrees (R-011-12).
 ```
 
@@ -368,9 +368,9 @@ Additional scan dimensions:
 Required output additions:
 
 - project.yaml deep_project_intelligence.
-- .maestro/knowledge/components/<component-id>.yaml component_deep_intelligence.
-- .maestro/memory/project/common/generics.md reusable asset index.
-- .maestro/knowledge/conventions.md project coding conventions.
-- .maestro/knowledge/architecture.md business and technical flow memory.
+- .workspace/knowledge/components/<component-id>.yaml component_deep_intelligence.
+- .workspace/memory/project/common/generics.md reusable asset index.
+- .workspace/knowledge/conventions.md project coding conventions.
+- .workspace/knowledge/architecture.md business and technical flow memory.
 
 Onboarding must mark confidence for inferred facts and must not store large code snippets or secrets.

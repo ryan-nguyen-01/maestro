@@ -34,10 +34,10 @@ In Codex this command changes nothing: the user picks the same posture there wit
 ## Behavior
 
 ```text
-1. Run: python3 scripts/access-mode.py --status | --set full | --set guarded
+1. Run: python3 .workspace/framework/scripts/access-mode.py --status | --set full | --set guarded
 2. The script writes:
    - .claude/settings.local.json  permissions.allow  (Bash + file tools for full, removed for guarded)
-   - .maestro/runtime/workflow-state.yaml  access_mode  (for /progress visibility)
+   - .workspace/local/workflow-state.yaml  access_mode  (for /progress visibility)
    It also takes an allowlist that an earlier version left in the shared .claude/settings.json out of there.
 3. Claude Code reads the change in the running session; if it still asks, start a new session.
 4. Tell the user what changed and how to switch back (/access-mode guarded).

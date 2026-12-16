@@ -1,7 +1,7 @@
 # Agent Catalog
 
 `maestro` has **4 agent classes**. Keep these terms distinct in docs, registry, handoff.
-See the full classification in [`.claude/engine/docs/agent-taxonomy.md`](../engine/docs/agent-taxonomy.md).
+See the full classification in [`.workspace/framework/docs/agent-taxonomy.md`](../../.workspace/framework/docs/agent-taxonomy.md).
 
 The directory is **flat** — every agent lives at `.claude/agents/<name>.agent.md` so any harness
 (Claude Code, Codex, Copilot, Cursor, …) can discover them without folder conventions. Class is
@@ -9,9 +9,9 @@ carried by frontmatter and naming, not by folder:
 
 ```text
 .claude/agents/
-├── <name>.agent.md          12 control-plane workflow agents (routing, gates, state machine)
+├── <name>.agent.md          control-plane workflow agents (routing, gates, state machine)
 ├── coder-<name>.agent.md    built-in + generated service coders (write code, scoped)
-└── <name>.agent.md          35 specialist advisors (20 core + 15 game studio) — marked by `category:` frontmatter
+└── <name>.agent.md          specialist advisors — marked by `category:` frontmatter
 ```
 
 | Class | Role | Decides gates? | Writes app code? |
@@ -77,4 +77,4 @@ Generated coder:     .claude/agents/coder-<service-slug>.agent.md
 Specialist advisor:  .claude/agents/<name>.agent.md   (frontmatter `category: <category>`)
 ```
 
-Model routing for every class: [`.maestro/config/model-routing.yaml`](../../.maestro/config/model-routing.yaml).
+Model routing for every class: [`.workspace/config/model-routing.yaml`](../../.workspace/config/model-routing.yaml).

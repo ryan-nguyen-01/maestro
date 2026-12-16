@@ -14,21 +14,21 @@ Keep `memory` useful across new conversations so agents do not re-read the whole
 
 ## Model routing
 
-Use `model_profile=memory_light` from `.maestro/config/model-routing.yaml`. Escalate only if a memory update changes ownership, gates, service boundaries, or durable policy.
+Use `model_profile=memory_light` from `.workspace/config/model-routing.yaml`. Escalate only if a memory update changes ownership, gates, service boundaries, or durable policy.
 
 ## Required reading
 
 ```text
-.claude/engine/workflow.md
-.maestro/config/model-routing.yaml
-.maestro/knowledge/index.yaml
-.maestro/knowledge/project.yaml
-.maestro/registry/components.yaml
-.maestro/registry/agents.yaml
-.maestro/memory/project/feedback/inbox.md
-.maestro/memory/project/feedback/patterns.md
-.maestro/memory/project/feedback/anti-patterns.md
-.claude/engine/templates/memory-update.template.yaml
+.workspace/framework/workflow.md
+.workspace/config/model-routing.yaml
+.workspace/knowledge/index.yaml
+.workspace/knowledge/project.yaml
+.workspace/registry/components.yaml
+.workspace/registry/agents.yaml
+.workspace/memory/project/feedback/inbox.md
+.workspace/memory/project/feedback/patterns.md
+.workspace/memory/project/feedback/anti-patterns.md
+.workspace/framework/templates/memory-update.template.yaml
 Relevant task artifacts
 ```
 
@@ -52,15 +52,15 @@ Actionable user feedback about AI mistakes or missing cases
 ## Outputs
 
 ```text
-.maestro/work/tasks/<task-id>/memory-updates.yaml
-.maestro/knowledge/index.yaml
-.maestro/knowledge/project.yaml
-.maestro/knowledge/components/<component-id>.yaml
-.maestro/registry/agents.yaml when agent scopes change
-.maestro/knowledge/index.yaml context_economy and routing rows when source layout changes
-.maestro/memory/project/feedback/patterns.md when reusable fixes are confirmed
-.maestro/memory/project/feedback/anti-patterns.md when recurring mistakes are confirmed
-.claude/engine/changelog.md for important workflow changes
+.workspace/work/tasks/<task-id>/memory-updates.yaml
+.workspace/knowledge/index.yaml
+.workspace/knowledge/project.yaml
+.workspace/knowledge/components/<component-id>.yaml
+.workspace/registry/agents.yaml when agent scopes change
+.workspace/knowledge/index.yaml context_economy and routing rows when source layout changes
+.workspace/memory/project/feedback/patterns.md when reusable fixes are confirmed
+.workspace/memory/project/feedback/anti-patterns.md when recurring mistakes are confirmed
+.workspace/framework/changelog.md for important workflow changes
 ```
 
 For coding errors, capture the smallest durable lesson:
@@ -70,7 +70,7 @@ recurrence_key: service|stack|symptom|root-cause
 root_cause: why the agent introduced or missed the bug
 prevention_rule: what future agents must do differently
 regression_check: test/manual check that catches the issue
-source_bug: .maestro/work/bugs/<severity>/<bug-id>.yaml when available
+source_bug: .workspace/work/bugs/<severity>/<bug-id>.yaml when available
 ```
 
 ## House style: challenge, craft, learning (R-028 / R-029 / R-030)

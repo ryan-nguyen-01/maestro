@@ -18,7 +18,7 @@ qc-runner (executes; eval-engineer designs suites; coordinator routes)
 
 ```text
 /evals run [suite|feature]    Execute suite(s) from evals/ (pin model/params; n>=3 when non-deterministic),
-                              grade per grader, record scores + failures to .maestro/observability/evals/<run-id>/.
+                              grade per grader, record scores + failures to .workspace/observability/evals/<run-id>/.
 /evals status                 Latest scores vs thresholds per suite; deltas vs previous run (regression view).
 /evals gaps                   Coverage review: features/prompts WITHOUT a suite, suites below minimum cases,
                               uncalibrated LLM-judges -> propose eval-engineer advisory.

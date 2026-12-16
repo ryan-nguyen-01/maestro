@@ -2,7 +2,7 @@
 
 This folder stores **user-provided project-level reference documents** that agents should read during
 onboarding and task analysis. It is different from `services/`, which contains product source code, and
-from `.maestro/work/tasks/<id>/task-input.md`, which stores task-specific input.
+from `.workspace/work/tasks/<id>/task-input.md`, which stores task-specific input.
 
 ## When To Use It
 
@@ -14,7 +14,7 @@ Drop documents here when:
 - You want to share runbooks, operations playbooks, or post-mortem references.
 - You have diagrams such as PNG, SVG, PDF, or exported Figma material.
 
-The onboarding agent scans this folder and cites source paths into `.maestro/knowledge/project.yaml` and
+The onboarding agent scans this folder and cites source paths into `.workspace/knowledge/project.yaml` and
 related component knowledge.
 
 ## Structure
@@ -49,7 +49,7 @@ Using every subdirectory is optional. If a file does not clearly match a categor
 **Onboarding agent** when `/onboard` runs:
 
 1. Scan `inputs/` recursively, skipping `.gitkeep` and hidden files.
-2. Create entries in `.maestro/registry/inputs.yaml` with `path`, `category`, `summary`, `last_modified`, and `confidence`.
+2. Create entries in `.workspace/registry/inputs.yaml` with `path`, `category`, `summary`, `last_modified`, and `confidence`.
 3. Extract key facts such as architecture decisions, API contracts, and business rules into `project.yaml` with `source: inputs/<path>`.
 4. Extract component-specific facts into component knowledge when relevant.
 
@@ -88,12 +88,12 @@ user review.
 ```text
 inputs/                    User-provided persistent project-level references
 services/<component>/      Product service source, tracked by monorepo or team policy
-.maestro/work/tasks/<id>/       Per-task artifacts, including task-input.md
-.maestro/knowledge/             Agent-generated distilled memory from the sources above
+.workspace/work/tasks/<id>/       Per-task artifacts, including task-input.md
+.workspace/knowledge/             Agent-generated distilled memory from the sources above
 ```
 
 Rules:
 
 - `inputs/` is the source of truth for user-provided knowledge.
-- `.maestro/knowledge/` is the distilled agent brain. It does not replace `inputs/`; it cites it.
+- `.workspace/knowledge/` is the distilled agent brain. It does not replace `inputs/`; it cites it.
 - When `inputs/` changes, run `/sync-memory --refresh-index` so agents rescan the references.

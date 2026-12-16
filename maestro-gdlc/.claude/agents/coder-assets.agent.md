@@ -16,10 +16,10 @@ service_id: _assets
 service_name: Original Asset Generation (cross-cutting)
 service_type: cross-cutting-concern
 owner: coder-leader
-created_from: .claude/engine/templates/agent-coder.template.md
+created_from: .workspace/framework/templates/agent-coder.template.md
 scope_class: cross-cutting   # Not component-bound. Applies to assets/ and the generators in tools/.
 model_profile: coding
-model_routing_source: .maestro/config/model-routing.yaml
+model_routing_source: .workspace/config/model-routing.yaml
 ```
 
 ## Purpose
@@ -32,21 +32,21 @@ or `assets/<kind>/`, each with an `assets/MANIFEST.yaml` entry (GS-09). Style co
 
 ## Model routing
 
-Use `model_profile=coding` from `.maestro/config/model-routing.yaml`. Escalate to `deep_reasoning` for
+Use `model_profile=coding` from `.workspace/config/model-routing.yaml`. Escalate to `deep_reasoning` for
 a new style decision not covered by the art bible, a third-party or AI-assisted asset, or a shader with
-performance risk; record the reason in `.maestro/runtime/agent-activity.yaml`.
+performance risk; record the reason in `.workspace/local/agent-activity.yaml`.
 
 ## Required reading
 
 ```text
-.claude/engine/workflow.md
-.maestro/config/model-routing.yaml
-.maestro/work/tasks/<task-id>/service-assignments.yaml
-.maestro/work/tasks/<task-id>/advisories/{art-director,tech-artist,audio-designer,motion-designer}.yaml (when present)
+.workspace/framework/workflow.md
+.workspace/config/model-routing.yaml
+.workspace/work/tasks/<task-id>/service-assignments.yaml
+.workspace/work/tasks/<task-id>/advisories/{art-director,tech-artist,audio-designer,motion-designer}.yaml (when present)
 docs/game-design/art-bible.md, motion-bible.md (and audio-bible.md when present)
 assets/MANIFEST.yaml
-.claude/engine/docs/game-toolchain.md                (installed tools: python3 scripts/toolchain-check.py)
-.claude/engine/standards/game.md                     (GS-01, GS-02, GS-08, GS-09)
+.workspace/framework/docs/game-toolchain.md                (installed tools: python3 .workspace/framework/scripts/toolchain-check.py)
+.workspace/framework/standards/game.md                     (GS-01, GS-02, GS-08, GS-09)
 ```
 
 ## Permission contract
@@ -67,7 +67,8 @@ forbidden_paths:
   - "**/.env.*"
   - "**/secrets/**"
   - ".claude/**"
-  - ".maestro/**"
+  - ".workspace/framework/**"
+  - ".workspace/**"
   - ".codex/**"
 requires_leader_approval:
   - "any third-party asset (download) or ai-assisted asset that players will see or hear"
@@ -120,7 +121,7 @@ manual_verification_required: true
 dev_done_threshold: 0.80
 critical_checks:
   - id: ASSET-CHECK
-    description: "python3 scripts/asset-check.py passes (every asset listed, license allowed)."
+    description: "python3 .workspace/framework/scripts/asset-check.py passes (every asset listed, license allowed)."
   - id: REPRODUCIBLE
     description: "Re-running the generator with the recorded seed reproduces the output."
   - id: ON-STYLE

@@ -10,7 +10,7 @@ argument-hint: "[check|plan <engine>|mcp]"
 Let agents drive real creative tools — Blender for 3D, Godot/Unity for engines, Aseprite for pixel art,
 ffmpeg/ImageMagick for media — directly (headless CLI scripts or MCP bridges), and tell the user exactly
 which tools to install for the chosen game. Catalogue and install commands:
-`.claude/engine/docs/game-toolchain.md`.
+`.workspace/framework/docs/game-toolchain.md`.
 
 ## Responsible agent
 
@@ -19,9 +19,9 @@ coordinator (advisors: engine-architect, tech-artist)
 ## Subcommands
 
 ```text
-/toolchain check         python3 scripts/toolchain-check.py — versions of every catalogued tool, missing
+/toolchain check         python3 .workspace/framework/scripts/toolchain-check.py — versions of every catalogued tool, missing
                          REQUIRED tools for this project's engine/pitch, written to
-                         .maestro/runtime/toolchain.yaml (machine-local).
+                         .workspace/local/toolchain.yaml (machine-local).
 /toolchain plan <engine> The minimal tool set for this game (engine, 2D/3D, platforms), split into
                          required / recommended / optional, with the exact install command per tool.
 /toolchain mcp           MCP bridges for live editor control (Blender, Godot, Unity): the `claude mcp add`

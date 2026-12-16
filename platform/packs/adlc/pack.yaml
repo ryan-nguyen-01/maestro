@@ -1,0 +1,57 @@
+name: maestro-adlc
+display_name: "Maestro ADLC"
+output: "../maestro-adlc"
+purpose: "Agent Development Lifecycle: building agentic products (agents with mission, tools, memory, planning loop) with a behavior eval gate before done."
+structure: [deliverables, docs-delivery, docs-experience, design-decision, observability, work-program]
+methodology_default: "eval-driven-ai"
+execution_mode_default: "assisted"   # machine default in methodology.yaml; scope-guard reads it
+entry_docs: shared
+
+skills:
+  categories: [project, workflow, knowledge-patch, data-ai, testing, database, frontend, backend, meta-process]
+  include: []
+  exclude: [developing-genkit-dart, playwright-best-practices, firebase-firestore-enterprise-native-mode,
+            firebase-firestore-standard, neon-postgres, supabase, storefront-best-practices, aspnet-core,
+            celery-expert, email-ops, go-documentation, go-naming, java-architect, loom-event-driven,
+            messages-ops, microservices, nodejs-backend-patterns, rest-api-django, spring-boot-engineer,
+            unified-notifications-ops]
+
+profile: |
+  ## Variant Profile: ADLC (Agent Development Lifecycle)
+
+  This workspace builds **agentic products** — agents with a mission, tools, memory, and a planning
+  loop — with a behavior **eval gate** before done. Defaults:
+
+  ```text
+  - FULL COMPLIANCE: all engine rules apply with no exemptions. Fast-track NEVER skips the eval
+    gate. Identity must be answered exactly per the Identity section.
+  - LAYOUT (agent-native): agents/ (one folder per agent: agent.md mission, tools.yaml contracts,
+    prompts/ versioned, memory.yaml, knowledge/ RAG sources), evals/ (behavior/trajectory/tool-call
+    eval suites — the EVAL GATE), app/ (the host application that serves/exposes the agents), tests/.
+  - AGENT SPEC IS A CONTRACT: every agent has a mission, behavior contract (typed I/O, refusal,
+    escalation, forbidden tools), autonomy policy (loop caps), and tool contracts — authored from the
+    agent-* templates in .workspace/framework/templates/. No agent ships without these.
+  - Methodology: eval-driven-ai. Claims about agent behavior require eval evidence, not demos
+    (/evals; eval-engineer designs suites; results in .workspace/observability/evals/).
+  - AGENT-SPECIFIC RISKS (each is a gate, not a hope):
+      PROMPTS ARE CODE: versioned in agents/<agent>/prompts/ with paired eval suites; prompt/model/
+        tool/RAG changes re-run affected suites before DONE.
+      NON-DETERMINISM: pin model+params for tests; otherwise n>=3 pass-rates, thresholds are rates.
+      TOOL USE: tool calls are evaluated (right tool, right args, error handling); destructive tools
+        always require human confirm (R-011-07); enforce loop/step caps on agentic flows.
+      TRAJECTORY: evaluate the path, not just the final answer (no needless steps, no runaway loops).
+      DATA/KNOWLEDGE: RAG sources synthetic or licensed; PII redacted before providers (R-013).
+      SAFETY: prompt-injection / exfiltration eval cases mandatory for exposed agents (llm-security).
+      COST: token/latency budget per agent recorded in the blueprint.
+  - Extra blueprint sections for agent scope: agent feasibility (is an agent the right pattern, or a
+    fixed workflow?), capability/tool plan, memory plan, eval plan (task success + trajectory + tool
+    calls + safety), and cost/latency targets.
+  - EVAL GATE before done: behavior suites must pass thresholds in addition to standard QC. Any change
+    to prompt, model, tools, or RAG re-runs evals (regression for agent behavior).
+  - Specialists to lean on: ml-ai-architect, eval-engineer, data-engineer; api/database specialists
+    for the host app.
+  - Never fabricate eval numbers; record dataset + grader + score with evidence (R-015/R-019-10).
+  - House style for agents: .workspace/framework/standards/agents.md (AG) is the primary standard — mission and
+    non-goals, least tools, evals before "done", untrusted content is data, bounded loops, blind
+    verification for high-stakes outputs. The eval-engineer reviews against it (R-029).
+  ```

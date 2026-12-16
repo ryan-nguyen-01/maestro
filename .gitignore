@@ -1,8 +1,6 @@
 # Templates (maestro-*): local-only state + codex skill copies
-maestro-*/.maestro/runtime/*
-!maestro-*/.maestro/runtime/README.md
-maestro-*/.maestro/memory/sessions/*
-!maestro-*/.maestro/memory/sessions/README.md
+maestro-*/.workspace/local/*
+!maestro-*/.workspace/local/README.md
 maestro-*/.codex/marketplace/plugins/*/skills/
 
 # Recreated by external tooling; not part of the framework

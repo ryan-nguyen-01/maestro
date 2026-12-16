@@ -38,7 +38,7 @@ Use natural-language intents such as `coord: framework <request>` when you want 
 | `/verify-dev` | Dev Verification | Evaluate Code Done, critical checks, scope, and test policy. |
 | `/handoff-qc` | QC Handoff | Create Dev-to-QC handoff after DEV_DONE. |
 | `/qc` | QC Runner | Run QC, record results, and classify blocker/non-blocker bugs. |
-| `/ideate` | Coordinator | Generate + research original game concepts as concept cards (game-director, game-designer, discovery-analyst; `scripts/ideate.py`). |
+| `/ideate` | Coordinator | Generate + research original game concepts as concept cards (game-director, game-designer, discovery-analyst; `.workspace/framework/scripts/ideate.py`). |
 | `/art-direction` | Coordinator | Build the art bible + motion bible + palette and theme tokens: the game's signature look and motion (art-director, motion-designer). |
 | `/feel` | Dev Verification | Juice/feel pass + craft review against `standards/game.md` (game-feel-designer, motion-designer, art-director, audio-designer). |
 | `/playtest` | QC Runner | Run the PLAYTEST GATE: smoke, seeded bot soak, perf capture, asset-check, human protocol, report (playtest-analyst designs). |
@@ -55,15 +55,15 @@ Use natural-language intents such as `coord: framework <request>` when you want 
 CLI mirror for tools that do not expose project slash commands:
 
 ```bash
-python3 scripts/status-dashboard.py --mode <compact|concise|dashboard|models|json>
-python3 scripts/status-dashboard.py --mode dashboard --write
-python3 scripts/agent-activity.py start --agent-id <agent> --phase <phase> --current-action <summary>
-python3 scripts/architecture-health-check.py --strict --write-report
+python3 .workspace/framework/scripts/status-dashboard.py --mode <compact|concise|dashboard|models|json>
+python3 .workspace/framework/scripts/status-dashboard.py --mode dashboard --write
+python3 .workspace/framework/scripts/agent-activity.py start --agent-id <agent> --phase <phase> --current-action <summary>
+python3 .workspace/framework/scripts/architecture-health-check.py --strict --write-report
 ```
 
 ## Fast Maintenance
 
-Trivial framework maintenance may use the lightweight fast-track path from `.claude/engine/workflow.md` §6.2. It can skip onboarding, generated coder selection, implementation-plan/service-assignments, and QC artifacts when the change does not affect approval gates, security rules, workflow state machine, generated coder scopes, destructive behavior, or product code.
+Trivial framework maintenance may use the lightweight fast-track path from `.workspace/framework/workflow.md` §6.2. It can skip onboarding, generated coder selection, implementation-plan/service-assignments, and QC artifacts when the change does not affect approval gates, security rules, workflow state machine, generated coder scopes, destructive behavior, or product code.
 
 ## Maintenance Commands
 
@@ -79,12 +79,12 @@ Use these intentionally; they are not part of normal feature implementation:
 /manage-skills refresh-registry
 /policy-check <transition-or-exception>
 /policy-check snapshot --root <snapshot-root>
-python3 scripts/status-dashboard.py --mode <compact|concise|dashboard|models|json>
-python3 scripts/status-dashboard.py --mode dashboard --write
-python3 scripts/agent-activity.py start --agent-id <agent> --phase <phase> --current-action <summary>
-python3 scripts/agent-run.py create --summary <summary>
-python3 scripts/agent-run.py checkpoint --run-id <run-id> --summary <summary> --next-action <next>
-python3 scripts/architecture-health-check.py --strict --write-report
+python3 .workspace/framework/scripts/status-dashboard.py --mode <compact|concise|dashboard|models|json>
+python3 .workspace/framework/scripts/status-dashboard.py --mode dashboard --write
+python3 .workspace/framework/scripts/agent-activity.py start --agent-id <agent> --phase <phase> --current-action <summary>
+python3 .workspace/framework/scripts/agent-run.py create --summary <summary>
+python3 .workspace/framework/scripts/agent-run.py checkpoint --run-id <run-id> --summary <summary> --next-action <next>
+python3 .workspace/framework/scripts/architecture-health-check.py --strict --write-report
 ```
 
 ## Skill Updates
@@ -104,6 +104,6 @@ Skill updates must go through `/manage-skills`; do not update installed skill fo
 ```text
 COMMAND.md                    Root command index
 .claude/commands/*.md         Per-command contracts
-.claude/engine/workflow.md    Workflow states, transitions, gates
-.claude/engine/rules/         Mandatory command policies
+.workspace/framework/workflow.md   Workflow states, transitions, gates
+.workspace/framework/rules/        Mandatory command policies
 ```

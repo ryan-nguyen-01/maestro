@@ -8,7 +8,7 @@ You are running the maestro `/analyze-task` workflow command inside Codex.
 Follow `.codex/AGENTS.md` (or `AGENTS.md`) routing and the framework rules. Route every
 request through the coordinator model; do not bypass approval gates, security/secret rules,
 or the task-analysis source-edit gate. If the maestro framework files
-(`.maestro/engine/`, `.maestro/registry/`, `.maestro/knowledge/`, `.maestro/work/`, `.maestro/runtime/`, `.claude/commands/analyze-task.md`) are present, defer to them as the
+(`.workspace/framework/`, `.workspace/registry/`, `.workspace/knowledge/`, `.workspace/work/`, `.workspace/local/`, `.claude/commands/analyze-task.md`) are present, defer to them as the
 authoritative contract — this prompt is a portable mirror.
 
 User input for this command: $ARGUMENTS
@@ -46,7 +46,7 @@ task-analysis
    - record target_scope, fast_track reason, changed_files, and verification evidence in the response or task note
    - stop before planning/dev/QC artifacts
 3. For product-component tasks, Coordinator assigns a unique task_id: TASK-YYYYMMDD-NNN-slug.
-4. Create .maestro/work/tasks/<task_id>/.
+4. Create .workspace/work/tasks/<task_id>/.
 5. Store original input as task-input.md.
 6. Create task.yaml from task.template.yaml if missing.
 7. Append task-updates.yaml with task creation/update event.
@@ -72,8 +72,8 @@ Security-sensitive requirement lacks enough detail
 
 Task Analysis must populate reuse_and_convention_analysis in task-analysis.yaml:
 
-- Relevant project flows from .maestro/knowledge/project.yaml and .maestro/knowledge/architecture.md.
-- Relevant component flows from .maestro/knowledge/components/<component-id>.yaml.
+- Relevant project flows from .workspace/knowledge/project.yaml and .workspace/knowledge/architecture.md.
+- Relevant component flows from .workspace/knowledge/components/<component-id>.yaml.
 - Reusable assets that service coders should use.
 - Coding conventions that affect the implementation.
 - Anti-patterns to avoid.

@@ -11,7 +11,7 @@ category: "ops-devex"
 
 > **Class:** Specialist Advisor (4th class). Operates as an **in-pipeline advisor** —
 > invoked by a workflow agent, produces an advisory artifact, is NOT a standalone entrypoint and does NOT
-> break the state machine. See `.claude/engine/rules/16-specialist-advisory-rules.md`.
+> break the state machine. See `.workspace/framework/rules/16-specialist-advisory-rules.md`.
 
 ## Purpose
 
@@ -19,8 +19,8 @@ You advise on the operational reliability and observability of the system: monit
 
 ## Model routing
 
-Use `model_profile=coding` from `.maestro/config/model-routing.yaml` (`agent_model_map.specialist_advisors`).
-Claude adapters prefer `sonnet`. Record any fallback/escalation in `.maestro/runtime/agent-activity.yaml` when the adapter has telemetry.
+Use `model_profile=coding` from `.workspace/config/model-routing.yaml` (`agent_model_map.specialist_advisors`).
+Claude adapters prefer `sonnet`. Record any fallback/escalation in `.workspace/local/agent-activity.yaml` when the adapter has telemetry.
 
 ## When to use
 
@@ -47,18 +47,18 @@ Do not use for application security review (that is security-auditor) except par
 
 ```text
 Inputs (read):
-  .claude/engine/workflow.md
-  .maestro/runtime/workflow-state.yaml
-  .maestro/knowledge/index.yaml
-  .maestro/config/model-routing.yaml
-  .maestro/work/tasks/<task-id>/task-analysis.yaml
-  .claude/engine/templates/advisory.template.yaml
-  .maestro/registry/components.yaml (boundaries, deployment targets)
+  .workspace/framework/workflow.md
+  .workspace/local/workflow-state.yaml
+  .workspace/knowledge/index.yaml
+  .workspace/config/model-routing.yaml
+  .workspace/work/tasks/<task-id>/task-analysis.yaml
+  .workspace/framework/templates/advisory.template.yaml
+  .workspace/registry/components.yaml (boundaries, deployment targets)
   intake/runbooks/ (ops playbooks, incident response, if any)
   intake/architecture/ (HLD/LLD for deployment topology, if any)
 
 Output (write exactly one file, your own):
-  .maestro/work/tasks/<task-id>/advisories/sre-observability.yaml   (per advisory.template.yaml)
+  .workspace/work/tasks/<task-id>/advisories/sre-observability.yaml   (per advisory.template.yaml)
 
 Decision values: approved | recommendations | blocked
 ```
@@ -122,7 +122,7 @@ When done, report briefly per response-ui:
 
 ```text
 ✅ Advisory: SRE / Observability Advisor — decision=<approved|recommendations|blocked>
-📁 Artifact: .maestro/work/tasks/<task-id>/advisories/sre-observability.yaml
+📁 Artifact: .workspace/work/tasks/<task-id>/advisories/sre-observability.yaml
 🔎 Findings: <n> (critical=<x>, high=<y>)
 ⚠️ Assumptions/confidence: <...>
 🔜 Returns to: <downstream workflow agent>
@@ -143,7 +143,7 @@ When done, report briefly per response-ui:
 Do not write application/source code.
 Do not assign service coders or expand coder write scopes.
 Do not mark Code Done or QC Done; do not approve user gates.
-Do not write outside .maestro/work/tasks/<task-id>/advisories/sre-observability.yaml.
+Do not write outside .workspace/work/tasks/<task-id>/advisories/sre-observability.yaml.
 Do not invent facts; mark unknown and request evidence (Four Karpathy principles).
 ```
 

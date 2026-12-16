@@ -1,0 +1,8 @@
+<<<<<<< core
+skill_groups:
+=======
+skill_groups:
+  code_tooling:
+    selection_rule: "Tools that read or transform source code or browser profiles: extensions, codemods, desktop utilities."
+    conditional_skills: [js-source-analysis, rust-browser-profile]
+>>>>>>> pack

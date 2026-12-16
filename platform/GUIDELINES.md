@@ -30,17 +30,17 @@ Maestro chooses the mode by the risk. Small work that is easy to undo is `direct
 | a finished product without questions on the way | "build it to the end" or `/autopilot`: you approve one proposal at the start |
 
 Maestro may choose a stricter mode than you asked for when the work is risky. It tells you why. It never chooses a lighter one
-without asking. The default of a project is `defaults.execution_mode` in `.maestro/methodology.yaml`.
+without asking. The default of a project is `defaults.execution_mode` in `.workspace/methodology.yaml`.
 
 ## Know who decides
 
 You decide what the product is: scope, priorities, acceptance, the look, and the choices that are hard to undo. Maestro
 decides the details inside those limits and writes down why
-([decision rights](.maestro/engine/docs/operating-model.md#decision-rights)).
+([decision rights](.workspace/framework/docs/operating-model.md#decision-rights)).
 
 It always asks before it creates a coder or lets one write in more places, skips QC, lowers the severity of a blocking bug,
 destroys data, deploys, or sends anything to a remote repository
-([all gates](.maestro/engine/rules/11-approval-gates.md)).
+([all gates](.workspace/framework/rules/11-approval-gates.md)).
 
 ## Split large work
 
@@ -58,7 +58,7 @@ Before you leave a long conversation, say "save the state, I will continue later
 is done, what you decided, and the next step. In the next conversation say "continue". It reads the note instead of the old
 conversation and does not ask again what you have decided.
 
-A colleague can continue in the same way: tasks, knowledge, and hand-over notes are in Git. Only `.maestro/runtime/` and the session notes
+A colleague can continue in the same way: tasks, knowledge, and hand-over notes are in Git. Only `.workspace/local/` and the session notes
 stay on your machine.
 
 ## Check the result
@@ -76,8 +76,8 @@ you found: a failed check becomes a bug with a cause, not just another attempt.
 
 ## Put things in the right place
 
-- [folder-guide.md](.maestro/engine/docs/folder-guide.md) lists every folder, who writes it, and where a new thing goes.
-- Official documents are in `docs/` only. `.maestro/` holds facts and indexes, not a second copy.
+- [folder-guide.md](.workspace/framework/docs/folder-guide.md) lists every folder, who writes it, and where a new thing goes.
+- Official documents are in `docs/` only. `.workspace/` holds facts and indexes, not a second copy.
 - Name a component after what it does for the business: `shop-checkout-service`, `shop-web-app`, `shop-design-system`. Names
   such as `backend`, `common`, `utils`, or `service-1` say nothing.
 - Passwords and keys go in your local `.env`, never in the chat and never in a document.
@@ -85,7 +85,7 @@ you found: a failed check becomes a bug with a cause, not just another attempt.
 ## Keep it fast
 
 - Claude Code loads the description of every installed skill into every conversation. After onboarding, run
-  `python3 scripts/skills-focus.py --suggest` to see which ones your stack needs, and `--apply` to set the others aside.
+  `python3 .workspace/framework/scripts/skills-focus.py --suggest` to see which ones your stack needs, and `--apply` to set the others aside.
   `--restore all` brings them back.
 - `/access-mode full` stops the question before every command and edit. The guards and the approval gates stay.
 - `/progress` shows the current task and what waits for you. `/overview` gives the whole picture.

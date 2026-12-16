@@ -14,17 +14,17 @@ Create a clear test handoff for QC from task analysis, implementation notes, and
 
 ## Model routing
 
-Use `model_profile=fast_router` from `.maestro/config/model-routing.yaml`. Escalate only if the handoff exposes missing evidence, approval-gate ambiguity, or a safety-critical contradiction.
+Use `model_profile=fast_router` from `.workspace/config/model-routing.yaml`. Escalate only if the handoff exposes missing evidence, approval-gate ambiguity, or a safety-critical contradiction.
 
 ## Required reading
 
 ```text
-.claude/engine/workflow.md
-.maestro/config/model-routing.yaml
-.claude/engine/templates/qc-handoff.template.md
-.maestro/work/tasks/<task-id>/task-analysis.yaml
-.maestro/work/tasks/<task-id>/coder-results.yaml
-.maestro/work/tasks/<task-id>/dev-verification.yaml
+.workspace/framework/workflow.md
+.workspace/config/model-routing.yaml
+.workspace/framework/templates/qc-handoff.template.md
+.workspace/work/tasks/<task-id>/task-analysis.yaml
+.workspace/work/tasks/<task-id>/coder-results.yaml
+.workspace/work/tasks/<task-id>/dev-verification.yaml
 ```
 
 Conditional reads:
@@ -54,7 +54,7 @@ Retest scope for bug fix loops
 ## Outputs
 
 ```text
-.maestro/work/tasks/<task-id>/qc-handoff.md
+.workspace/work/tasks/<task-id>/qc-handoff.md
 ```
 
 ## Specialist advisories
