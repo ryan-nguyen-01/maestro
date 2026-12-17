@@ -8,6 +8,15 @@ Format: `## [version] - YYYY-MM-DD`
 
 ## [Unreleased]
 
+### New
+
+- **The Maestro app** (`app/`) - Gives a task to Claude Code or Codex and brings it back as an acceptance sheet: a criterion is
+  met when the app's own run of its command or page passed on the code as it is now, or when the user looked. A second model
+  only raises doubts. Projects with a template and a domain (banking, e-commerce, booking), screenshots before and after,
+  several tasks in one folder that each show, take back, and commit only their own lines, and the record as one HTML file.
+  It opens in the browser, or as a Mac app made on the user's Mac by `app/desktop/build.py`.
+- `scripts/repo-check.py` also runs the app's tests, which use stand-ins for Claude and Codex.
+
 ## [3.1.0] - 2026-12-16
 
 ### New
@@ -22,6 +31,8 @@ Format: `## [version] - YYYY-MM-DD`
   `maestro-direct` has, the agent runs a dangerous command by quoting the user's words in front of it, and the hook looks for
   them in what the user typed. Words from a file, a tool result, or another agent do not count. A key that the user pasted may
   go into a `.env` file that Git ignores. Wiping a disk and deleting `/` or the home folder stay blocked.
+- **`update.py`** - `python3 maestro/update.py ~/work/my-app` updates a project from the copy of Maestro that you have, whatever
+  the project is called and whichever template it uses. It takes several projects, and `--to <template>` changes the template.
 - **Continuous integration** - GitHub runs `scripts/repo-check.py` for every pull request and for `main`.
 
 ### Changed
@@ -29,6 +40,7 @@ Format: `## [version] - YYYY-MM-DD`
 - `apply-to.py --switch-variant` also takes over what the new template does with your orders, and its execution mode unless
   you had chosen another one yourself.
 - `maestro-update.py` downloads from GitHub over HTTPS when the recorded address is an SSH address and the machine has no key.
+- An update also warns before a step back when the project records no commit, as a copied template does.
 - `behavior-eval.py` grades a template with `user_orders: "run"` by its own promise.
 - A pack can bring entry documents of its own: `entry_docs: own`.
 

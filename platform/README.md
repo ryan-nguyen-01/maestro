@@ -115,7 +115,7 @@ artifacts in `.workspace/framework/templates/`.
 3. Prove it, and write the change down in [CHANGELOG.md](CHANGELOG.md):
 
    ```bash
-   python3 scripts/repo-check.py                                  # versions, counts, standards, every template, install and upgrade
+   python3 scripts/repo-check.py                                  # versions, counts, standards, every template, install and upgrade, the app's tests
    python3 .workspace/framework/scripts/behavior-eval.py          # after a change of instructions or rules; it uses model tokens
    ```
 

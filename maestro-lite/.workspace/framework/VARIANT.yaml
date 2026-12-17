@@ -7,7 +7,7 @@ version: 3.1.0
 skills: 36
 structure: ['component-roots', 'deliverables']
 pruned_groups: ['design-decision', 'docs-delivery', 'docs-enterprise', 'docs-experience', 'docs-operations', 'governance', 'inputs', 'observability', 'work-program']
-content_digest: sha256:9a16a630fbcb4c109be6a2bb7b16288d2782bfd6e38d696a8114a0a4ba6d59b5
-generated_at: "2026-12-16T10:14:35+00:00"
+content_digest: sha256:cfd3efdede3d0b24bb971a6f30353575813c7515e0bd9019cdf4e1163aa7b7ff
+generated_at: "2026-12-16T11:00:53+00:00"
 source: maestro platform (packs/lite/)
 note: "In the maestro repository this folder is generated: change platform/ and rebuild. Your own copy is yours."

@@ -94,30 +94,35 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="print the plan and change nothing")
     ap.add_argument("--yes", action="store_true", help="do not ask for confirmation")
     ap.add_argument("--source", help="a folder that holds Maestro, or a Git address")
-    args = ap.parse_args()
+    return update(ROOT, ap.parse_args())
 
+
+def update(root: Path, args: argparse.Namespace, folder: Path | None = None, to: str = "") -> int:
+    """`folder` and `to` come from update.py in a copy of Maestro's repository: take the new version from that copy, and
+    change to the template `to`."""
+    outside = folder is not None
     here = installer(ROOT)
-    lock = here.read_lock(ROOT)
-    name = lock.get("template") or here.variant_name(ROOT)
+    lock = here.read_lock(root)
+    name = lock.get("template") or here.variant_name(root)
     if not name:
         sys.exit("This folder does not say which template it uses. Run a template's .workspace/framework/scripts/apply-to.py "
                  "on it once; after that, this command works.")
-    note = ROOT / here.SOURCE_NOTE
+    note = root / here.SOURCE_NOTE
     last = note.read_text(encoding="utf-8").strip() if note.is_file() else ""
     source = args.source or (last if last and Path(last).is_dir() else "") or lock.get("source", "")
-    if not source:
+    if not source and not folder:
         sys.exit("Nobody recorded where this project's Maestro came from. Name it once:\n"
                  "  python3 .workspace/framework/scripts/maestro-update.py --source <folder that holds Maestro, or its Git address>")
-    folder = Path(source).expanduser()
+    folder = folder or Path(source).expanduser()
     if not folder.is_dir():
         if not ADDRESS.fullmatch(source):
             sys.exit(f"Not a folder, and not an https or ssh address: {source}")
         folder = download(source, args.yes)
     folder = folder.resolve()
-    template = find_template(folder, name)
+    template = find_template(folder, to or name)
     if template is None:
-        sys.exit(f"{folder} has no template named {name}.")
-    if template == ROOT:
+        sys.exit(f"{folder} has no template named {to or name}.")
+    if template == root:
         sys.exit("This folder is the template itself. Run the command in a project that uses it.")
 
     new = installer(template)
@@ -127,13 +132,15 @@ def main() -> int:
 
     def label(v: dict) -> str:
         return f"{v.get('version', 'unknown')}" + (f" ({v['commit']})" if v.get("commit") else "")
-    print(f"{name}: here {label(lock) if lock else 'an install without a record'}, available {label(there)}\n  from {folder}")
+    change = template != find_template(folder, name)
+    print(f"{name}{f' -> {new.variant_name(template)}' if change else ''}: here "
+          f"{label(lock) if lock else 'an install without a record'}, available {label(there)}\n  from {folder}")
     had = lock.get("files", {})
     units = new.shipped_units(template)
     news = [u for u in units if new.unit_id(template, u) != had.get(u) and not (u in new.ENTRY_DOCS and u not in had)]
     gone = [u for u in had if u not in units]
-    if lock and not news and not gone:
-        if args.source and not args.check and not args.dry_run:  # nothing to install, but remember the place
+    if lock and not news and not gone and not change:
+        if (args.source or outside) and not args.check and not args.dry_run:  # nothing to install: remember the place
             note.parent.mkdir(parents=True, exist_ok=True)
             note.write_text(f"{folder}\n", encoding="utf-8")
         print("Up to date.")
@@ -144,15 +151,18 @@ def main() -> int:
     commit = lock.get("commit", "").partition("+")[0]
     back = bool(commit and there["commit"]) and subprocess.run(
         ["git", "-C", str(folder), "merge-base", "--is-ancestor", commit, "HEAD"], capture_output=True).returncode != 0
+    numbers = [[int(n) for n in re.findall(r"\d+", v.get("version", ""))] for v in (there, lock)]
+    back = back or (all(numbers) and numbers[0] < numbers[1])  # a project that began as a copy records no commit
     if back:
         print("  ! this source does not contain the version that runs here, so it may be OLDER. Run git pull in it first.")
         if args.yes and not args.source:
-            sys.exit("Nothing was changed. To use it anyway, name it with --source.")
+            sys.exit("Nothing was changed. To use it anyway, " + ("leave out --yes and confirm it." if outside else "name it with --source."))
     if args.check:
-        print("Update: python3 .workspace/framework/scripts/maestro-update.py")
+        print("Update: " + ("the same command without --check" if outside else "python3 .workspace/framework/scripts/maestro-update.py"))
         return 3
-    cmd = [sys.executable, str(template / SCRIPTS / "apply-to.py"), str(ROOT)]
-    return subprocess.run(cmd + ["--dry-run"] * args.dry_run + ["--yes"] * args.yes).returncode
+    cmd = [sys.executable, str(template / SCRIPTS / "apply-to.py"), str(root)]
+    cmd += ["--switch-variant"] * change + ["--dry-run"] * args.dry_run + ["--yes"] * args.yes
+    return subprocess.run(cmd).returncode
 
 
 if __name__ == "__main__":

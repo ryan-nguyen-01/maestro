@@ -1,0 +1,11 @@
+{
+  "name": "Maestro",
+  "short_name": "Maestro",
+  "description": "Giao việc cho Claude và Codex, nhận lại kèm chứng cứ.",
+  "lang": "vi",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#eceef2",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

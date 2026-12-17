@@ -95,7 +95,7 @@ Make `packs/<name>/pack.yaml` (start from `packs/lite/`), build it, and add a ro
 | `python3 .workspace/framework/scripts/selftest.py` | broken links, missing paths, guards that do not block, scripts that do not run | seconds |
 | `python3 .workspace/framework/scripts/architecture-health-check.py --strict` | missing files, wrong configuration | seconds |
 | `python3 scripts/repo-check.py --fast` | manual edits, versions that differ, wrong numbers in the README tables, errors in the house standards, files that the installer would not recognize | seconds |
-| `python3 scripts/repo-check.py` | all of that, plus a fresh build, every template's own checks, an install and an upgrade with each template, the move of an old project, and the plugin | a few minutes |
+| `python3 scripts/repo-check.py` | all of that, plus a fresh build, every template's own checks, an install and an upgrade with each template, the move of an old project, the plugin, and the tests of the app in `app/` | a few minutes |
 | `python3 .workspace/framework/scripts/behavior-eval.py` | instructions that no longer produce the expected behavior. Run it in a template; it uses model tokens | minutes |
 
 `selftest.py` and `architecture-health-check.py` have two modes. Without an option they check a workspace in use, where a

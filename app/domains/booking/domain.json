@@ -1,0 +1,53 @@
+{
+ "title": "Đặt chỗ, bán vé, lịch hẹn",
+ "about": "Chỗ trống, giữ chỗ, huỷ, nhiều múi giờ",
+ "highlights": [
+  "Một chỗ không bán cho hai người",
+  "Giữ chỗ có hạn, hết hạn tự nhả",
+  "Giờ lưu kèm múi giờ của nơi diễn ra",
+  "Lúc mở bán đông vẫn công bằng"
+ ],
+ "groups": [
+  {
+   "name": "Sức chứa",
+   "items": [
+    "Một chỗ chỉ một lượt đặt: ràng buộc trong cơ sở dữ liệu bảo đảm, không chỉ kiểm trong code",
+    "Chỗ trống chỉ đúng tại một thời điểm; lượt giữ chỗ mới quyết định, ai chậm hơn nhận thông báo rõ kèm lựa chọn khác",
+    "Giữ chỗ có giờ hết hạn do máy chủ đặt và màn hình hiện ra; tự nhả kể cả khi job chạy muộn",
+    "Bán vượt chỗ chỉ khi bạn quyết một con số cụ thể"
+   ]
+  },
+  {
+   "name": "Thời gian",
+   "items": [
+    "Giờ bắt đầu lưu là một thời điểm kèm múi giờ của nơi diễn ra; màn hình hiện giờ của nơi đó và nói rõ",
+    "Thời lượng, thời gian chuẩn bị, giờ mở cửa, ngày nghỉ là dữ liệu, không viết cứng trong code"
+   ]
+  },
+  {
+   "name": "Đặt chỗ",
+   "items": [
+    "Lượt đặt có trạng thái rõ: đang giữ, đã xác nhận, đã đổi, đã huỷ, đã đến, không đến; mỗi thay đổi đều ghi lại",
+    "Xác nhận và thanh toán chống lặp; tiền về sau khi hết hạn giữ chỗ thì thành lượt đặt hoặc hoàn tiền, không im lặng",
+    "Quy định huỷ mà khách đã thấy được lưu cùng lượt đặt và áp cho nó",
+    "Mã vé không đoán được và chỉ dùng một lần; soát vé ở cửa vẫn chạy khi mạng yếu"
+   ]
+  },
+  {
+   "name": "Mở bán",
+   "items": [
+    "Giờ mở bán lấy từ máy chủ; giới hạn mỗi khách kiểm ở máy chủ",
+    "Khi đông, hàng chờ với vị trí thật thà tốt hơn báo lỗi; thứ tự công bằng, không chen ngang được"
+   ]
+  }
+ ],
+ "tests": [
+  "Nhiều người mua một chỗ cùng lúc",
+  "Giữ chỗ hết hạn đúng lúc đang thanh toán",
+  "Cùng một xác nhận gửi hai lần",
+  "Suất qua nửa đêm, và qua lúc đổi giờ mùa hè nếu nơi đó có",
+  "Huỷ một phút trước và một phút sau hạn",
+  "Một vé quét hai lần"
+ ],
+ "ask": []
+}

@@ -77,7 +77,8 @@ settings stay, and so does everything that Maestro has learned about your produc
 
 ### Update it later
 
-In your project, on any machine:
+With a copy of the Maestro repository on your machine: `git pull` there, then `python3 maestro/update.py <your project>`. Or in
+your project, on any machine:
 
 ```bash
 python3 .workspace/framework/scripts/maestro-update.py --check   # is there a newer version? changes nothing

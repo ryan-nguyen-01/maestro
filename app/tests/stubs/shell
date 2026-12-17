@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stands in for the user's login shell in the tests. A real one would read the user's profile, put its own folders first
+# in PATH, and find the real claude and codex there.
+shift
+exec /bin/sh -c "$@"

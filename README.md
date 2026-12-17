@@ -101,7 +101,18 @@ After onboarding, `python3 .workspace/framework/scripts/skills-focus.py --sugges
 
 ## Update a project
 
-Inside the project:
+You copied a template under another name, and a newer Maestro is out: get it, and name your project.
+
+```bash
+git -C maestro pull                       # or clone it again
+python3 maestro/update.py ~/work/my-app   # show the plan, ask, update, run the checks
+```
+
+The project knows which template it uses; its folder name does not matter. `cp -R` is only for a new project: on an existing one
+it updates nothing. `--check` only compares the versions, `--to maestro-direct` changes the template, and several projects can
+stand in one command.
+
+Without the repository, inside the project:
 
 ```bash
 python3 .workspace/framework/scripts/maestro-update.py --check   # is there a newer version? changes nothing
@@ -111,6 +122,19 @@ python3 .workspace/framework/scripts/maestro-update.py           # show the plan
 All templates have one version number. `.workspace/install.json` records which one the project runs and where it came from, so
 a teammate who only cloned the project can update it too. A project from before version 3 moves to the new folders with the
 installer above. Details: [SETUP.md](platform/SETUP.md).
+
+## The app
+
+`app/` is a desktop app for the same work, for the team that uses this repository first. You give a task in your own words to
+Claude Code or Codex, in a project that has a template and a domain, and you get it back as an acceptance sheet: each criterion,
+and the proof that the app ran itself. A model's word never marks a criterion as met.
+
+```bash
+python3 maestro/app                      # in the browser
+python3 maestro/app/desktop/build.py     # Maestro.app for this Mac
+```
+
+Details: [app/README.md](app/README.md).
 
 ## The Maestro Way
 

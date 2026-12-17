@@ -7,7 +7,7 @@ version: 3.1.0
 skills: 233
 structure: ['component-roots', 'deliverables', 'design-decision', 'docs-delivery', 'docs-experience', 'docs-operations', 'inputs', 'observability', 'work-program']
 pruned_groups: ['docs-enterprise', 'governance']
-content_digest: sha256:7cc3da1f63c7092bf302164f596c26b6fa9bcf102091f8c2f44be6d8703d2908
-generated_at: "2026-12-16T10:14:40+00:00"
+content_digest: sha256:fe0881ea8bae5222ce3bff46d5ac31ac3b851c6b50e94150b34d9974e3b8c2b4
+generated_at: "2026-12-16T11:00:59+00:00"
 source: maestro platform (packs/sdlc/)
 note: "In the maestro repository this folder is generated: change platform/ and rebuild. Your own copy is yours."

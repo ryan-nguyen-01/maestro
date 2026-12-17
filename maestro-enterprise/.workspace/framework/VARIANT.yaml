@@ -7,7 +7,7 @@ version: 3.1.0
 skills: 179
 structure: full
 pruned_groups: []
-content_digest: sha256:d62f62b007c386722a00975ef4372a344137e63eb795effc9223f289528dc831
-generated_at: "2026-12-16T10:14:23+00:00"
+content_digest: sha256:56157209108673e7969a49eb835c98948e1636543ad48e9f7b439005b9e9c229
+generated_at: "2026-12-16T11:00:41+00:00"
 source: maestro platform (packs/enterprise/)
 note: "In the maestro repository this folder is generated: change platform/ and rebuild. Your own copy is yours."
