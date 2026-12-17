@@ -45,8 +45,8 @@ class Proofs(Case):
         self.proof.stop()
         worker.join(10)
         self.assertEqual(box["state"], "stopped")
-        gone = prove.subprocess.run(["ps", "-p", pid], capture_output=True).returncode
-        self.assertEqual(gone, 1)
+        left = prove.subprocess.run(["ps", "-o", "stat=", "-p", pid], capture_output=True, text=True).stdout.strip()
+        self.assertTrue(left == "" or left.startswith("Z"), left)  # Z: ended, and only waits for a parent that collects nobody, as in a CI container
 
     def test_too_long(self):
         prove.LIMIT, old = 1, prove.LIMIT
