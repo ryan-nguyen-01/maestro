@@ -42,6 +42,7 @@ The `maestro-*` folders beside this one are the products: each is a complete wor
 | [`maestro-gdlc/`](../maestro-gdlc/) | Original games with a playtest gate | 192 |
 | [`maestro-enterprise/`](../maestro-enterprise/) | Governed/production agents: compliance, audit | 179 |
 | [`maestro-lite/`](../maestro-lite/) | Small tools/prototypes, minimal ceremony | 36 |
+| [`maestro-direct/`](../maestro-direct/) | You say it, the agent does it and reports afterwards: no approvals, no pushback | 37 |
 | [`maestro-brownfield/`](../maestro-brownfield/) | Existing project maintenance — ask-don't-infer | 223 |
 
 Which one fits your situation: [the repository's README](../README.md#pick-a-template).
@@ -101,7 +102,7 @@ artifacts in `.workspace/framework/templates/`.
 
 1. Edit this folder: the core for a change that every template gets, `packs/<name>/` for one template
    ([how packs work](packs/README.md)). Never edit a `maestro-*` folder.
-2. Regenerate what is derived, then build the six templates:
+2. Regenerate what is derived, then build all templates:
 
    ```bash
    python3 .workspace/framework/scripts/build-skill-catalog.py    # after a change of skills
@@ -114,7 +115,7 @@ artifacts in `.workspace/framework/templates/`.
 3. Prove it, and write the change down in [CHANGELOG.md](CHANGELOG.md):
 
    ```bash
-   python3 scripts/repo-check.py                                  # versions, counts, standards, every template, install and upgrade
+   python3 scripts/repo-check.py                                  # versions, counts, standards, every template, install and upgrade, the app's tests
    python3 .workspace/framework/scripts/behavior-eval.py          # after a change of instructions or rules; it uses model tokens
    ```
 

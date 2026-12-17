@@ -24,10 +24,12 @@
              Claude Code uses itself. With the CLI and without --fast also: `claude plugin validate --strict`
              accepts the plugin and every .claude/, and a session in each folder, and one with the plugin, loads
              every agent, command, and skill (it has no login, so it costs nothing)
+  app        the tests of the Maestro app in ../app/ pass (they run stand-ins for Claude and Codex, never the real
+             tools; a test that needs a browser, IPv6, or macOS skips itself where there is none)
 
 Usage:
-  python3 scripts/repo-check.py           # everything (under 2 minutes)
-  python3 scripts/repo-check.py --fast    # only what needs no build, install, or per-template run (seconds)
+  python3 scripts/repo-check.py           # everything (a few minutes)
+  python3 scripts/repo-check.py --fast    # only what needs no build, install, per-template run, or app test (seconds)
 """
 from __future__ import annotations
 
@@ -42,6 +44,11 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+# The check runs scripts inside the templates; a Python that writes __pycache__ beside them would leave the very junk the
+# template selftest refuses. Apple's Python writes it elsewhere, which is why only other machines would see it.
+os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parents[1]  # platform/
 REPO = ROOT.parent
@@ -341,9 +348,9 @@ def user_project() -> dict[str, str]:
     }
 
 
-def apply_to(t: Path, project: Path) -> str:
+def apply_to(t: Path, project: Path, *options: str) -> str:
     """Run a template's apply-to.py on a project: what went wrong, or "" when the project passes its checks."""
-    r = subprocess.run([sys.executable, str(t / FRAMEWORK / "scripts/apply-to.py"), str(project), "--yes"],
+    r = subprocess.run([sys.executable, str(t / FRAMEWORK / "scripts/apply-to.py"), str(project), "--yes", *options],
                        capture_output=True, text=True)
     out = r.stdout + r.stderr
     if r.returncode == 0 and re.search(r"-> PASS", out) and "result: pass" in out:
@@ -421,6 +428,46 @@ def check_install(fails: list[str]) -> None:
             if (project / rel).read_text(encoding="utf-8") != (lite / rel).read_text(encoding="utf-8") + own)
         if problem:
             fails.append(f"[install] a copy of maestro-lite: upgrade failed: {problem}")
+
+
+def check_switch(fails: list[str]) -> None:
+    """A change of the template takes over what that template does with the user's orders, in both directions (R-017-16)."""
+    with tempfile.TemporaryDirectory(prefix="maestro-switch-") as tmp:
+        project = Path(tmp) / "app"
+        project.mkdir()
+        (project / "main.py").write_text("print(1)\n", encoding="utf-8")
+        for name in ("maestro-lite", "maestro-direct", "maestro-sdlc"):
+            problem = apply_to(REPO / name, project, "--switch-variant")
+            got, want = ([ln for ln in (root / ".workspace/methodology.yaml").read_text(encoding="utf-8").splitlines()
+                          if re.match(r"methodology:|  execution_mode:|  user_orders:", ln)] for root in (project, REPO / name))
+            if problem or [ln.split("#")[0].strip() for ln in got] != [ln.split("#")[0].strip() for ln in want]:
+                fails.append(f"[install] change to {name}: {problem or f'{got}, want {want}'}")
+                return
+    # update.py: a copied template under another name, which holds the user's files and a Maestro file of an older version
+    with tempfile.TemporaryDirectory(prefix="maestro-update-") as tmp:
+        project, rule = Path(tmp) / "my-app", f"{FRAMEWORK}/rules/00-core-rules.md"
+        shutil.copytree(REPO / "maestro-sdlc", project, ignore=copy_ignore)
+        lock = project / ".workspace/install.json"
+        record = json.loads(lock.read_text(encoding="utf-8"))
+        record["files"][rule], record["version"] = "0" * 12, "0.9.0"
+        lock.write_text(json.dumps(record), encoding="utf-8")
+        (project / rule).write_text("# older\n", encoding="utf-8")
+        (project / ".workspace/work/tasks/T-1").mkdir(parents=True)
+        mine = project / ".workspace/work/tasks/T-1/task.yaml"
+        mine.write_text('id: "T-1"\ntitle: "MINE"\n', encoding="utf-8")
+        for options, code in ((["--check"], 3), (["--yes"], 0), (["--check"], 0), (["--to", "lite", "--yes"], 0)):
+            r = subprocess.run([sys.executable, str(REPO / "update.py"), str(project), *options], capture_output=True, text=True)
+            if r.returncode != code:
+                fails.append(f"[install] update.py {' '.join(options)}: exit {r.returncode}, want {code}: {(r.stdout + r.stderr)[-300:]}")
+                return
+        if (project / rule).read_bytes() != (REPO / "maestro-lite" / rule).read_bytes() or "MINE" not in mine.read_text(encoding="utf-8"):
+            fails.append("[install] update.py did not update a Maestro file, or lost the user's task")
+        record = json.loads(lock.read_text(encoding="utf-8"))
+        record["version"], record["commit"], record["files"][rule] = "99.0.0", "", "0" * 12
+        lock.write_text(json.dumps(record), encoding="utf-8")
+        r = subprocess.run([sys.executable, str(REPO / "update.py"), str(project), "--yes"], capture_output=True, text=True)
+        if r.returncode != 1 or "may be OLDER" not in r.stdout:
+            fails.append("[install] update.py --yes went back to an older version without a warning")
 
 
 def check_old_layout(fails: list[str]) -> None:
@@ -526,6 +573,15 @@ def check_templates(fails: list[str]) -> None:
                 fails.append(f"[templates] {t.name}: {cmd[0]} failed: {tail[:300]}")
 
 
+def check_app(fails: list[str]) -> None:
+    r = subprocess.run([sys.executable, "-m", "unittest", "discover", "-q", "-s", "app/tests"], cwd=REPO,
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        out = (r.stdout + r.stderr).strip().splitlines()
+        failed = [x for x in out if x.startswith(("FAIL:", "ERROR:"))]
+        fails.append(f"[app] {len(failed) or 'some'} test(s) failed: " + " | ".join((failed or out[-3:])[:8])[:600])
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--fast", action="store_true", help="only what needs no build, install, or per-template run")
@@ -535,8 +591,10 @@ def main() -> int:
                      ("version", check_version), ("standards", check_standards), ("known", check_known),
                      ("templates", None if args.fast else check_templates),
                      ("install", None if args.fast else check_install),
+                     ("switch", None if args.fast else check_switch),
                      ("old layout", None if args.fast else check_old_layout),
-                     ("claude", lambda f: check_claude(f, bool(shutil.which("claude")) and not args.fast))):
+                     ("claude", lambda f: check_claude(f, bool(shutil.which("claude")) and not args.fast)),
+                     ("app", None if args.fast else check_app)):
         if fn is None:
             results.append((name, "skipped", []))
             continue

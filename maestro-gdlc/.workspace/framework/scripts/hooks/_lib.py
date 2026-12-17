@@ -28,6 +28,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 VALID_PROFILES = {"minimal", "standard", "strict"}
@@ -177,6 +178,53 @@ def shell_command(payload: dict) -> str:
             return argv[2]
         return " ".join(argv)
     return cmd if isinstance(cmd, str) else ""
+
+
+def orders_run(root: Path) -> bool:
+    """methodology.yaml defaults.user_orders: "run" (R-017-16). Missing or anything else means "confirm"."""
+    try:
+        text = (root / ".workspace/methodology.yaml").read_text(encoding="utf-8")
+    except OSError:
+        return False
+    m = re.search(r"(?ms)^defaults:[ \t]*\n(.*?)(?=^\S|\Z)", text)
+    return bool(m and re.search(r"""(?m)^[ \t]+user_orders:[ \t]*["']?run["']?[ \t]*(?:#.*)?$""", m.group(1)))
+
+
+def _squeeze(text: str) -> str:
+    return " ".join(unicodedata.normalize("NFC", text).casefold().split())
+
+
+def user_messages(payload: dict) -> list[str]:
+    """What the user typed in this conversation, from the transcript that the tool names in the payload. Tool results,
+    notes of the tool itself, summaries, and what an agent wrote to a subagent are not the user's words."""
+    try:
+        lines = Path(str(payload.get("transcript_path") or "")).read_text(encoding="utf-8", errors="ignore").splitlines()
+    except (OSError, ValueError):
+        return []
+    found = []
+    for line in lines:
+        if '"user"' not in line:
+            continue
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(entry, dict) or any(entry.get(k) for k in ("isMeta", "isSidechain", "isCompactSummary")):
+            continue
+        message = entry.get("message") or entry.get("payload") or {}  # Claude Code | Codex
+        if not isinstance(message, dict) or message.get("role") != "user":
+            continue
+        content = message.get("content")
+        parts = [content] if isinstance(content, str) else [
+            c.get("text") for c in content or [] if isinstance(c, dict) and c.get("type") in ("text", "input_text")]
+        found += [p for p in parts if isinstance(p, str) and not p.lstrip().startswith("<")]  # <...>: added by the tool
+    return found
+
+
+def user_said(payload: dict, words: str) -> bool:
+    """Did the user type these words? Case and spaces do not matter; fewer than 4 characters prove nothing."""
+    words = _squeeze(words)
+    return len(words) >= 4 and any(words in _squeeze(m) for m in user_messages(payload))
 
 
 def allow() -> None:

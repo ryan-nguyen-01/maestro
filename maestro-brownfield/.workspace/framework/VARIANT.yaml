@@ -3,11 +3,11 @@ display_name: "Maestro Brownfield"
 purpose: "Maintain an EXISTING, running project: deep onboarding first, execute assigned tasks precisely, ask when unclear — never infer."
 methodology_default: risk-based-routing
 execution_mode_default: assisted
-version: 3.0.0
+version: 3.1.0
 skills: 223
 structure: []
 pruned_groups: ['component-roots', 'deliverables', 'design-decision', 'docs-delivery', 'docs-enterprise', 'docs-experience', 'docs-operations', 'governance', 'inputs', 'observability', 'work-program']
-content_digest: sha256:76d6ac757f188358554c717dc3d2f45d7d30af3931ca4cbdd45f9da09002b30e
-generated_at: "2026-12-16T09:39:48+00:00"
+content_digest: sha256:97aff4c921ae9f742eb815528ee128b335f90726e2c31f02a67b790f4e31e858
+generated_at: "2026-12-16T11:00:30+00:00"
 source: maestro platform (packs/brownfield/)
 note: "In the maestro repository this folder is generated: change platform/ and rebuild. Your own copy is yours."

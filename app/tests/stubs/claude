@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Stands in for Claude Code in the tests: the same wire format, no model. See play.py."""
+import json
+import os
+import subprocess
+import sys
+import time
+import uuid
+
+sys.dont_write_bytecode = True
+from play import log, out, patch, read_file, turn, write
+
+if "--version" in sys.argv:
+    print("2.1.0 (Claude Code)")
+    sys.exit(0)
+if sys.argv[1:3] == ["auth", "status"]:  # STUB_SIGNED=no: a computer where nobody signed in
+    signed = os.environ.get("STUB_SIGNED") != "no"
+    print(json.dumps({"loggedIn": signed, "authMethod": "claude.ai" if signed else "none", **({"email": "thu@example.invalid", "subscriptionType": "max"} if signed else {})}))
+    sys.exit(0 if signed else 1)
+
+session = sys.argv[sys.argv.index("--resume") + 1] if "--resume" in sys.argv else str(uuid.uuid4())
+waiting, asked = [], {}
+
+
+def read(until):
+    """Messages, until the one that is waited for."""
+    while True:
+        line = sys.stdin.readline()
+        if not line:
+            sys.exit(0)
+        m = json.loads(line)
+        if m["type"] == "control_request" and m["request"]["subtype"] == "initialize":
+            out({"type": "control_response", "response": {"subtype": "success", "request_id": m["request_id"], "response": {"models": [
+                {"value": "default", "displayName": "Mặc định", "description": "", "supportedEffortLevels": ["low", "high"]},
+                {"value": "haiku", "displayName": "Haiku", "description": "Nhanh"}]}}})
+        elif m["type"] == "control_request" and m["request"]["subtype"] == "interrupt":
+            out({"type": "result", "subtype": "error_during_execution", "is_error": True, "session_id": session, "usage": {}})
+            sys.exit(0)
+        elif m["type"] == "user":
+            waiting.append(m["message"]["content"])
+            if until == "user":
+                return
+        elif m["type"] == "control_response" and until == "answer":
+            return m["response"]["response"]
+
+
+def say(text, number):
+    key = f"msg_{number}"
+    out({"type": "stream_event", "event": {"type": "message_start", "message": {"id": key}}, "parent_tool_use_id": None})
+    out({"type": "stream_event", "event": {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}}, "parent_tool_use_id": None})
+    for part in (text[:len(text) // 2], text[len(text) // 2:]):
+        out({"type": "stream_event", "event": {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": part}}, "parent_tool_use_id": None})
+    out({"type": "assistant", "message": {"id": key, "role": "assistant", "content": [{"type": "text", "text": text}]}, "parent_tool_use_id": None})
+
+
+def use(name, given, number, do):
+    """A tool call: the request for a permission when the play wants one, the work, and its result."""
+    key = f"toolu_{number}"
+    out({"type": "assistant", "message": {"id": f"msg_{number}", "content": [{"type": "tool_use", "id": key, "name": name, "input": given}]}, "parent_tool_use_id": None})
+    ok, answer = True, None
+    if do.get("ask") or name == "AskUserQuestion":
+        out({"type": "control_request", "request_id": f"req_{number}", "request": {
+            "subtype": "can_use_tool", "tool_name": name, "input": given, "tool_use_id": key,
+            "permission_suggestions": [{"type": "setMode", "mode": "acceptEdits", "destination": "localSettings"}]}})
+        answer = read("answer")
+        ok = answer["behavior"] == "allow"
+        log("claude", answer=answer)
+    text, more = "", {}
+    if not ok:
+        text = answer["message"]
+    elif name in ("Write", "Edit"):
+        path = given["file_path"]
+        was = read_file(path)
+        now = given["content"] if name == "Write" else was.replace(given["old_string"], given["new_string"], 1)
+        write(path, now)
+        more = {"type": "create", "filePath": path, "content": now, "structuredPatch": []} if was is None else \
+            {"type": "update", "filePath": path, "structuredPatch": [{"lines": [x for x in patch(was, now) if not x.startswith("@@")]}]}
+    elif name == "Bash":
+        r = subprocess.run(given["command"], shell=True, capture_output=True, text=True)
+        ok, text = r.returncode == 0, r.stdout + r.stderr
+    out({"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": key, "content": text, "is_error": not ok}]},
+         "parent_tool_use_id": None, "tool_use_result": more})
+
+
+read("user")
+play, text, data = turn("claude"), "Xong.\nMAESTRO: done", None
+log("claude", args=sys.argv[1:], prompt=waiting[0], session=session)
+out({"type": "system", "subtype": "init", "session_id": session, "model": "claude-stub", "cwd": os.getcwd()})
+out({"type": "user", "message": {"role": "user", "content": waiting[0]}, "isReplay": True})
+out({"type": "rate_limit_event", "rate_limit_info": {"status": "allowed", "unifiedWindows": {
+    "five_hour": {"utilization": 0.11, "resetsAt": 1797493800}, "seven_day": {"utilization": 0.38, "resetsAt": 1797930000}}}})
+for n, do in enumerate(play):
+    if "say" in do:
+        say(do["say"], n)
+    elif "write" in do:
+        use("Write", {"file_path": os.path.join(os.getcwd(), do["write"]), "content": do["text"]}, n, do)
+    elif "edit" in do:
+        use("Edit", {"file_path": os.path.join(os.getcwd(), do["edit"]), "old_string": do["old"], "new_string": do["new"]}, n, do)
+    elif "run" in do:
+        use("Bash", {"command": do["run"], "description": do.get("why", "")}, n, do)
+    elif "question" in do:
+        use("AskUserQuestion", {"questions": [{"question": do["question"], "header": "Chọn", "multiSelect": False,
+                                               "options": [{"label": o, "description": ""} for o in do["options"]]}]}, n, do)
+    elif "hear" in do:  # a message from the user in the middle of the turn
+        read("user")
+        log("claude", heard=waiting[-1])
+        out({"type": "user", "message": {"role": "user", "content": waiting[-1]}, "isReplay": True})
+    elif "sleep" in do:
+        if do["sleep"] == "stop":
+            read("never")
+        time.sleep(do["sleep"])
+    elif "crash" in do:
+        print(do.get("text", "boom"), file=sys.stderr)
+        sys.exit(do["crash"])
+    elif "data" in do:
+        data, text = do["data"], json.dumps(do["data"], ensure_ascii=False)
+    elif "limit" in do:
+        out({"type": "rate_limit_event", "rate_limit_info": {"status": "rejected", "unifiedWindows": {}}})
+        out({"type": "result", "subtype": "success", "is_error": True, "result": "You've hit your limit · resets 3pm", "session_id": session, "usage": {}})
+        sys.exit(1)
+    elif "signed_out" in do:  # as Claude Code says it on a computer where nobody signed in
+        out({"type": "result", "subtype": "success", "is_error": True, "result": "Not logged in · Please run /login", "session_id": session, "usage": {}})
+        sys.exit(1)
+    elif "end" in do:
+        text = do["end"]
+if data is None:
+    say(text, 999)
+out({"type": "result", "subtype": "success", "is_error": False, "result": text, "structured_output": data, "session_id": session,
+     "usage": {"input_tokens": 10, "cache_read_input_tokens": 90, "output_tokens": 20}})
+while sys.stdin.readline():
+    pass

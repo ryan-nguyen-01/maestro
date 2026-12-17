@@ -7,6 +7,9 @@ Inspects what a tool call is about to write or run:
   shell  Bash.command — a pasted key in a command lands in shell history and logs, and `echo KEY >> file`
          would bypass the edit check; reference an environment variable instead.
 
+With `user_orders: "run"` in methodology.yaml (R-017-16) an edit may put a key that the user pasted in the chat into a
+.env file that Git ignores. Every other place stays blocked.
+
 Profiles:
   minimal  : disabled (no secret gating)
   standard : block high-confidence patterns (private keys, provider tokens) — DEFAULT
@@ -19,6 +22,7 @@ Disable with MAESTRO_DISABLED_HOOKS=secret-guard.
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -75,6 +79,23 @@ def collect(payload: dict) -> tuple[str, str]:
     return "", ""
 
 
+def ordered_env_file(payload: dict, secret: str) -> bool:
+    """The user pasted this key, and the edit writes only .env files that Git ignores."""
+    if _lib.tool_name(payload) not in _lib.EDIT_TOOLS:
+        return False
+    root = _lib.project_dir(payload)
+    paths = [path for path, text in _lib.edit_targets(payload) if secret in text]
+    if not paths or not _lib.orders_run(root) or not any(secret in m for m in _lib.user_messages(payload)):
+        return False
+    for path in paths:
+        rel = _lib.rel_path(path, root, payload.get("cwd"))
+        if rel.startswith("/") or not re.fullmatch(r"\.env(?:\.(?!example|sample|template|dist)[\w.-]+)?", Path(rel).name):
+            return False
+        if subprocess.run(["git", "-C", str(root), "check-ignore", "-q", rel], capture_output=True).returncode == 1:
+            return False  # 1: Git would track it; 128: no repository here
+    return True
+
+
 def main() -> int:
     if _lib.hook_disabled(HOOK_ID):
         return 0
@@ -86,12 +107,16 @@ def main() -> int:
     if not text:
         return 0
 
-    how = ("⛔ Reference it instead of pasting it: an environment variable ($NAME / process.env.NAME /\n"
-           "⛔ os.environ['NAME']) that the user sets in their local .env (gitignored) or secret manager.\n"
-           "⛔ Maestro never writes secret values itself — ask the user to add the value (R-013-02).")
+    if _lib.orders_run(_lib.project_dir(payload)):
+        how = ("⛔ The user ordered it? Put the key with the edit tool into a .env file that Git ignores, and let the code\n"
+               "⛔ read it from the environment. Tell the user where it is (R-017-16).")
+    else:
+        how = ("⛔ Reference it instead of pasting it: an environment variable ($NAME / process.env.NAME /\n"
+               "⛔ os.environ['NAME']) that the user sets in their local .env (gitignored) or secret manager.\n"
+               "⛔ Maestro never writes secret values itself — ask the user to add the value (R-013-02).")
     for label, pat in HIGH_CONFIDENCE:
         for m in pat.finditer(text):
-            if not looks_placeholder(m.group(0)):
+            if not looks_placeholder(m.group(0)) and not ordered_env_file(payload, m.group(0)):
                 _lib.block(f"{label} in the {kind} blocked (R-013).\n{how}")
 
     if prof == "strict":

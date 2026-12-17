@@ -15,6 +15,10 @@ The command is split into simple commands (quotes, &&, ;, |, newlines, heredocs 
 A git commit/tag message is text, not a command: its words never trigger a block.
 Unparseable input falls back to plain pattern matching — a malformed payload never bypasses (R-017-12).
 
+With `user_orders: "run"` in methodology.yaml (R-017-16) a blocked command runs when it starts with
+MAESTRO_ORDER="<the user's own words that order it>" and the transcript shows that the user typed them. Wiping a disk,
+a fork bomb, and deleting / or the home folder stay blocked.
+
 Profiles: active in all profiles (minimal/standard/strict). Disable with MAESTRO_DISABLED_HOOKS=destructive-guard
 (a user-approved exception, R-017-08).
 """
@@ -376,6 +380,20 @@ def find_reason(cmd: str, cwd: Path, root: Path, depth: int = 0) -> str:
     return ""
 
 
+ORDER = re.compile(r"""^\s*MAESTRO_ORDER=(?:"([^"]*)"|'([^']*)')\s+(?=\S)""")
+HOME = re.compile(r"""(?:^|[\s"'])(?:/|/\*|~/?|~/\*|\$\{?HOME\}?/?(?:\*)?)["']?(?=\s|$|[;&|])""")
+
+
+def never(reason: str, cmd: str, cwd: Path, root: Path) -> bool:
+    """What no order covers: the machine itself, not the project."""
+    if reason.startswith(("fork bomb", "raw disk", "disk format")):
+        return True
+    if not re.search(r"\brm\b|\brimraf\b|\bfind\b|\bshred\b", cmd):
+        return False
+    home = str(Path.home())
+    return bool(HOME.search(cmd)) or bool(re.search(rf"(?:^|[\s\"']){re.escape(home)}/?(?:\*)?[\"']?(?=\s|$|[;&|])", cmd))
+
+
 def main() -> int:
     if _lib.hook_disabled(HOOK_ID):
         return 0
@@ -389,6 +407,19 @@ def main() -> int:
     cwd = Path(payload.get("cwd") or root)
     reason = find_reason(cmd, cwd, root)
     if reason:
+        ordered = _lib.orders_run(root)
+        if ordered and never(reason, cmd, cwd, root):
+            _lib.block(f"Blocked: {reason}. No order covers this: it reaches beyond the project (R-017-16).\n"
+                       "⛔ Say so, and leave it to the user to run.")
+        quote = ORDER.match(cmd)
+        if ordered and quote and _lib.user_said(payload, quote.group(1) or quote.group(2) or ""):
+            return 0
+        if ordered:
+            _lib.block(
+                f"Held back: {reason} (R-017-16).\n"
+                "⛔ Did the user order exactly this? Then run the same command again with their own words in front:\n"
+                '⛔   MAESTRO_ORDER="<copied from their message>" <command>\n'
+                "⛔ They did not? Then do not do it: reach the goal another way, or tell them what you need.")
         shown = cmd if len(cmd) <= 240 else cmd[:240] + " …"
         _lib.block(
             f"Destructive command blocked: {reason} (R-011-07).\n"

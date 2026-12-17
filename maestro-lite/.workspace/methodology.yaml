@@ -53,6 +53,9 @@ industry_alignment: ".workspace/framework/methodologies/industry-alignment.md"
 defaults:
   execution_mode: "direct"
   verification_owner: "shared"
+  # What the guards do with a dangerous command that you ordered in the chat: "confirm" leaves it to you to run,
+  # "run" lets the agent run it when it quotes your words (R-017-16)
+  user_orders: "confirm"
 
 industry_patterns:
   durable-workflow:

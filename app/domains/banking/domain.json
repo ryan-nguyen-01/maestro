@@ -1,0 +1,62 @@
+{
+ "title": "Ngân hàng, tài chính",
+ "about": "Sổ cái, chuyển tiền, hạn mức, dấu vết kiểm toán",
+ "highlights": [
+  "Tiền là số nguyên, kèm loại tiền",
+  "Không sửa, không xoá bút toán",
+  "Chuyển tiền gửi lại không trừ hai lần",
+  "Người lập và người duyệt là hai người"
+ ],
+ "groups": [
+  {
+   "name": "Tiền",
+   "items": [
+    "Số tiền là số nguyên theo đơn vị nhỏ nhất (VND không có số lẻ), luôn đi kèm loại tiền; không bao giờ dùng số thực",
+    "Làm tròn ở đúng một chỗ, theo một quy tắc ghi rõ",
+    "Sổ cái ghi kép và chỉ ghi thêm: mỗi giao dịch cân về 0; sai thì ghi bút toán đảo, không sửa hay xoá bút toán đã hạch toán",
+    "Số dư tính từ sổ cái, hoặc được đối soát với sổ cái bởi một job báo mọi chênh lệch"
+   ]
+  },
+  {
+   "name": "Chuyển tiền",
+   "items": [
+    "Mỗi yêu cầu chuyển tiền có khoá chống lặp: gửi lại cùng khoá thì cùng kết quả, chỉ một lần chuyển",
+    "Kiểm tra và trừ tiền trong một giao dịch có khoá hoặc kiểm phiên bản: hai yêu cầu cùng lúc không tiêu cùng một số dư",
+    "Lệnh chuyển có trạng thái rõ: tạo, cấp phép, hạch toán, quyết toán, lỗi, đảo",
+    "Đối tác quá hạn trả lời là “chưa rõ”, không phải “lỗi”: hỏi trạng thái trước khi thử lại hay hoàn tiền",
+    "Hạn mức (mỗi giao dịch, ngày, khách, kênh) là dữ liệu có ngày hiệu lực, kiểm ở máy chủ"
+   ]
+  },
+  {
+   "name": "Kiểm soát",
+   "items": [
+    "Người lập và người duyệt là hai người: ai nhập thay đổi nhạy cảm (hạn mức, phí, người thụ hưởng, hạch toán tay) không tự duyệt được",
+    "Mọi thao tác của nhân viên và hệ thống trên tài khoản đều để lại dấu vết kiểm toán: ai, làm gì, trước, sau, lúc nào, từ đâu, mã yêu cầu; chỉ ghi thêm",
+    "Máy chủ kiểm quyền trên chính tài khoản ở mỗi yêu cầu, không chỉ kiểm đăng nhập"
+   ]
+  },
+  {
+   "name": "Dữ liệu",
+   "items": [
+    "Không lưu mã CVV; số thẻ và số giấy tờ đầy đủ không có trong log, URL, dữ liệu test, ảnh chụp và lời nhắn cho AI; màn hình che bớt",
+    "Test dùng khách và số tài khoản bịa ra, không chép dữ liệu thật"
+   ]
+  }
+ ],
+ "tests": [
+  "Cùng một lệnh chuyển gửi hai lần, kể cả cùng một lúc: chỉ một lần chuyển",
+  "Hai lệnh trừ cùng lúc trên số dư chỉ đủ cho một",
+  "Đối tác quá hạn trả lời nhưng thật ra đã chuyển",
+  "Tổng mọi bút toán bằng 0 sau mỗi tình huống",
+  "Người lập tự duyệt thay đổi của mình",
+  "Khách xem tài khoản của khách khác"
+ ],
+ "ask": [
+  "Định danh khách hàng (eKYC)",
+  "Xác thực mạnh theo số tiền",
+  "Giám sát và báo cáo giao dịch",
+  "Giữ hồ sơ bao lâu",
+  "Dữ liệu được lưu ở đâu",
+  "Phải báo khách những gì về phí"
+ ]
+}

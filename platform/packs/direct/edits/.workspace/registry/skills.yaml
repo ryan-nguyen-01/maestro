@@ -1,0 +1,8 @@
+<<<<<<< core
+skill_groups:
+=======
+skill_groups:
+  api_automation:
+    selection_rule: "A tool that works a website or service through its API, above all one that must be fast or start at an exact time."
+    conditional_skills: [fast-api-automation]
+>>>>>>> pack

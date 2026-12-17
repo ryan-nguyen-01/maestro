@@ -1,0 +1,54 @@
+{
+ "title": "Bán hàng online",
+ "about": "Giỏ hàng, tồn kho, khuyến mãi, đơn và hoàn tiền",
+ "highlights": [
+  "Không bán quá số hàng còn",
+  "Giá chốt tại lúc đặt, tính ở máy chủ",
+  "Thanh toán báo về hai lần vẫn là một đơn",
+  "Khuyến mãi có quy tắc cộng dồn rõ ràng"
+ ],
+ "groups": [
+  {
+   "name": "Giá",
+   "items": [
+    "Số tiền là số nguyên theo đơn vị nhỏ nhất, kèm loại tiền; không dùng số thực",
+    "Máy chủ tính tổng tiền; trình duyệt gửi lên chỉ là mong muốn, không phải giá",
+    "Đơn giữ bản sao tên, giá, thuế, giảm giá, phí ship của chính nó: đổi giá sau đó không làm đổi đơn",
+    "Mỗi khuyến mãi ghi rõ thời gian kèm múi giờ, giới hạn, ai được dùng, cộng với gì; thứ tự giảm được ghi ra và tổng không bao giờ âm"
+   ]
+  },
+  {
+   "name": "Tồn kho",
+   "items": [
+    "Giữ hàng trong một bước nguyên tử: hai người mua món cuối cùng thì một người được, người kia nhận thông báo rõ",
+    "Giữ hàng có hạn, hết hạn thì hàng tự trở lại kho"
+   ]
+  },
+  {
+   "name": "Đơn và thanh toán",
+   "items": [
+    "Đơn có trạng thái rõ: đặt, đã trả, đóng gói, đã gửi, đã giao, huỷ, trả hàng, hoàn tiền; chỉ đi theo các bước đã liệt kê, mỗi bước ghi ai và lúc nào",
+    "“Đã trả tiền” lấy từ thông báo có chữ ký hoặc truy vấn của cổng thanh toán, không lấy từ trang quay về; cùng thông báo hai lần thì lần hai không đổi gì",
+    "Số thẻ chỉ nhập ở trang của cổng thanh toán, không đi qua hệ thống này",
+    "Hoàn tiền nêu rõ dòng hàng, không vượt số đã trả; hàng chỉ về kho khi hàng thật sự về"
+   ]
+  },
+  {
+   "name": "Khách hàng",
+   "items": [
+    "Thấy đủ chi phí, cả ship và phí, trước bước cuối",
+    "Khách vãng lai mua được, trừ khi bạn quyết khác",
+    "Máy chủ kiểm ở mỗi yêu cầu rằng đơn đúng là của người hỏi"
+   ]
+  }
+ ],
+ "tests": [
+  "Hai người mua một món cuối cùng cùng lúc",
+  "Cổng thanh toán báo về hai lần, báo muộn, và báo trước khi khách quay lại trang",
+  "Giá đổi giữa lúc bỏ giỏ và lúc đặt",
+  "Hai khuyến mãi cùng lúc, và giảm giá lớn hơn tổng tiền",
+  "Trả một phần hàng và hoàn tiền phần đó",
+  "Khách từ chối nhận hàng thu hộ (COD), nếu có COD"
+ ],
+ "ask": []
+}

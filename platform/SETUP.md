@@ -72,7 +72,20 @@ adapter: [.codex/AGENTS.md](.codex/AGENTS.md).
 
 ## Upgrade
 
-In your project:
+With the Maestro repository on your machine, one command updates any project that uses a template. The project may have any
+name: it says itself which template it has.
+
+```bash
+git -C maestro pull                                       # or clone it again
+python3 maestro/update.py ~/work/my-app                   # show the plan, ask, update, run the checks
+python3 maestro/update.py ~/work/my-app ~/work/shop --yes # several projects, without a question
+python3 maestro/update.py ~/work/my-app --to direct       # change to another template
+```
+
+Do not use `cp -R` for this. On a folder that exists it puts the template inside, as `my-app/maestro-sdlc/`, and updates
+nothing; copying over the files would replace your tasks and knowledge with empty ones.
+
+Or in your project, without the repository:
 
 ```bash
 python3 .workspace/framework/scripts/maestro-update.py --check   # which version runs here, and is there a newer one? changes nothing

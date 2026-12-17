@@ -1,0 +1,13 @@
+name: maestro-direct
+display_name: "Maestro Direct"
+purpose: "You say it, the agent does it: no approvals, no pushback, no forms. It reports afterwards."
+methodology_default: risk-based-routing
+execution_mode_default: direct
+version: 3.1.0
+skills: 37
+structure: ['component-roots', 'deliverables']
+pruned_groups: ['design-decision', 'docs-delivery', 'docs-enterprise', 'docs-experience', 'docs-operations', 'governance', 'inputs', 'observability', 'work-program']
+content_digest: sha256:8092507c955d4ba8b057df025cc0e24749ef266099a23f67f41f8869d5750609
+generated_at: "2026-12-16T11:00:36+00:00"
+source: maestro platform (packs/direct/)
+note: "In the maestro repository this folder is generated: change platform/ and rebuild. Your own copy is yours."

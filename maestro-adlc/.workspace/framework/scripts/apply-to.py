@@ -652,12 +652,29 @@ def build_plan(target: Path, switch: bool, moved: bool = False) -> Plan:
                 plan.add("seed", f"{d}/ (structure of {s_variant})", lambda d=d: seed_tree(S / d, T / d))
         m = re.search(r"(?m)^methodology_default:\s*\"?([\w-]+)", (S / RECORD).read_text(encoding="utf-8"))
         if m:
+            def setting(folder: Path, key: str) -> str:
+                f = folder / f"{WORKSPACE}/methodology.yaml"
+                found = re.search(rf'(?m)^  {key}: "([^"]+)"', f.read_text(encoding="utf-8")) if f.exists() else None
+                return found.group(1) if found else ""
+            # what the guards do with an order of the user belongs to the template, not to the project (R-017-16)
+            orders = setting(S, "user_orders") or "confirm"
+            # the execution mode follows, unless the user chose another one than the old template had
+            was = re.search(r"(?m)^execution_mode_default:\s*\"?([\w-]+)",
+                            (T / RECORD).read_text(encoding="utf-8") if (T / RECORD).exists() else "")
+            own = setting(T, "execution_mode")
+            mode_now = own if own and (not was or own != was.group(1)) else setting(S, "execution_mode")
+
             def do_method(meth=m.group(1)):
                 p = T / f"{WORKSPACE}/methodology.yaml"
                 if p.exists():
-                    p.write_text(re.sub(r'(?m)^methodology: "[^"]+"$', f'methodology: "{meth}"', p.read_text(encoding="utf-8")),
-                                 encoding="utf-8")
-            plan.add("adapt", f"methodology -> {m.group(1)} ({t_variant} -> {s_variant})", do_method, [f"{WORKSPACE}/methodology.yaml"])
+                    txt = re.sub(r'(?m)^methodology: "[^"]+"$', f'methodology: "{meth}"', p.read_text(encoding="utf-8"))
+                    txt = re.sub(r'(?m)^(  execution_mode: )"[^"]+"', rf'\g<1>"{mode_now}"', txt, count=1)
+                    txt, known = re.subn(r'(?m)^  user_orders:.*$', f'  user_orders: "{orders}"', txt)
+                    if not known:
+                        txt = re.sub(r'(?m)^(  execution_mode: .*)$', rf'\1\n  user_orders: "{orders}"', txt, count=1)
+                    p.write_text(txt, encoding="utf-8")
+            plan.add("adapt", f"methodology -> {m.group(1)}, execution mode -> {mode_now}, your orders -> {orders} "
+                     f"({t_variant} -> {s_variant})", do_method, [f"{WORKSPACE}/methodology.yaml"])
     return plan
 
 

@@ -3,11 +3,11 @@ display_name: "Maestro Enterprise"
 purpose: "Agentic Enterprise: governed delivery and production agent operation with compliance, audit, and accountability."
 methodology_default: enterprise-agent-governance
 execution_mode_default: governed
-version: 3.0.0
+version: 3.1.0
 skills: 179
 structure: full
 pruned_groups: []
-content_digest: sha256:96f2df8190dd504317215a81c01dd2c9e17c21d4001b3610980f2c51e8ac0de3
-generated_at: "2026-12-16T09:39:53+00:00"
+content_digest: sha256:56157209108673e7969a49eb835c98948e1636543ad48e9f7b439005b9e9c229
+generated_at: "2026-12-16T11:00:41+00:00"
 source: maestro platform (packs/enterprise/)
 note: "In the maestro repository this folder is generated: change platform/ and rebuild. Your own copy is yours."

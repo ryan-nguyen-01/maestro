@@ -1,0 +1,40 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(apply_patch|Edit|Write)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .workspace/framework/scripts/hooks/scope-guard.py",
+            "statusMessage": "Maestro: source-edit scope (R-000, R-006)",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 .workspace/framework/scripts/hooks/secret-guard.py",
+            "statusMessage": "Maestro: secret check (R-013)",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "^(Bash|shell|local_shell|exec_command|unified_exec)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .workspace/framework/scripts/hooks/destructive-guard.py",
+            "statusMessage": "Maestro: destructive-command check (R-011-07)",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 .workspace/framework/scripts/hooks/secret-guard.py",
+            "statusMessage": "Maestro: secret check (R-013)",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
