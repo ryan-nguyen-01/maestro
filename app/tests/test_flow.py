@@ -52,7 +52,7 @@ class Tasks(Case):
         self.until("answered")
         self.assertEqual([e["text"] for e in job.thread if e["kind"] == "reply"], ["Chào bạn! Bạn muốn làm gì trong dự án này?"])
         self.assertEqual((job.needs(), job.sheet["criteria"], job.brief()["phase"]), ([], [], "done"))  # nothing waits for the user
-        self.assertEqual(self.yaml("task.yaml")["state"], "DONE")
+        wait(lambda: self.yaml("task.yaml")["state"] == "DONE")  # the record follows the sheet a moment later
         self.assertIn("lời chào", self.log("claude", "prompt")[0])
         job.say("Đổi chữ trong app.txt thành mới.")
         self.until("agree")
@@ -61,7 +61,7 @@ class Tasks(Case):
         planner = self.log("claude", "args")[1]
         self.assertEqual(planner[planner.index("--resume") + 1], self.log("claude", "session")[0])  # it remembers the talk
         self.assertIn("Người dùng nói tiếp", self.log("claude", "prompt")[1])
-        self.assertEqual(self.yaml("task.yaml")["state"], "ANALYZED")
+        wait(lambda: self.yaml("task.yaml")["state"] == "ANALYZED")  # the record follows the sheet a moment later
 
     def test_a_greeting_in_a_quick_task(self):
         self.play(claude=[[{"end": "Chào bạn! Bạn muốn làm gì?\nMAESTRO: answer"}], [GOOD, {"end": "Đã đổi.\nMAESTRO: done"}]])
@@ -90,7 +90,7 @@ class Tasks(Case):
         job = self.give(mode="auto")
         sheet = self.until("agree")
         self.assertEqual([(c["id"], c["proof"]["kind"]) for c in sheet["criteria"]], [("AC-01", "command"), ("AC-02", "eye")])
-        self.assertEqual(self.yaml("task.yaml")["state"], "ANALYZED")
+        wait(lambda: self.yaml("task.yaml")["state"] == "ANALYZED")  # the record follows the sheet a moment later
         self.assertEqual((self.root / "app.txt").read_text(encoding="utf-8"), "cũ\n")  # nothing before the user's yes
         self.assertEqual(job.needs()[0]["kind"], "agree")
         self.agree()

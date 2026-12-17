@@ -15,7 +15,10 @@ import actions
 import workspace as ws
 
 WORK = Path(os.path.realpath(tempfile.mkdtemp(prefix="maestro-app-work-")))
-unittest.addModuleCleanup(helpers.shutil.rmtree, WORK, True)
+
+
+def tearDownModule():  # not addModuleCleanup: some 3.9 releases run that when the module before this one ends
+    helpers.shutil.rmtree(WORK, True)
 
 
 def git(root, *args):

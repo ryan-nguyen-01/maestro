@@ -45,6 +45,11 @@ import sys
 import tempfile
 from pathlib import Path
 
+# The check runs scripts inside the templates; a Python that writes __pycache__ beside them would leave the very junk the
+# template selftest refuses. Apple's Python writes it elsewhere, which is why only other machines would see it.
+os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+sys.dont_write_bytecode = True
+
 ROOT = Path(__file__).resolve().parents[1]  # platform/
 REPO = ROOT.parent
 FRAMEWORK = ".workspace/framework"

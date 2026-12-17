@@ -115,19 +115,20 @@ class Proof:
 
     # ---------------------------------------------------------------- a page
     def page(self, name: str, proof: dict) -> dict:
-        chrome = next((b for b in BROWSERS if Path(b).is_file() or not b.startswith("/") and shutil.which(b)), "")
-        if not chrome:
-            return {"state": "fail", "out": "Cần Google Chrome, Edge, Brave hoặc Chromium trên máy để app tự mở trang."}
         url, served = str(proof.get("url", "")).strip(), None
+        host = urlsplit(url).hostname or "" if re.match(r"https?://", url) else "localhost"
+        if host not in ("localhost", "127.0.0.1", "::1") and not host.endswith(".localhost"):
+            return {"state": "fail", "out": f"App chỉ mở trang chạy trên máy này, không mở {url}."}
         try:
             if not re.match(r"https?://", url):
                 served, url = self.files(url)
-            elif (urlsplit(url).hostname or "") not in ("localhost", "127.0.0.1", "::1") and not (urlsplit(url).hostname or "").endswith(".localhost"):
-                return {"state": "fail", "out": f"App chỉ mở trang chạy trên máy này, không mở {url}."}
             elif not answers(url):
                 trouble = self.serve(str(proof.get("serve", "")), url)
                 if trouble:
                     return {"state": "fail", "out": trouble}
+            chrome = next((b for b in BROWSERS if Path(b).is_file() or not b.startswith("/") and shutil.which(b)), "")  # last: what is wrong with the criterion is told on any machine
+            if not chrome:
+                return {"state": "fail", "out": "Cần Google Chrome, Edge, Brave hoặc Chromium trên máy để app tự mở trang."}
             with Browser(shutil.which(chrome) or chrome, self) as browser:
                 return self.look(browser, url, name)
         except Problem as problem:
